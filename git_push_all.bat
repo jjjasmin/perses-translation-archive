@@ -4,19 +4,17 @@ cd /d "%~dp0"
 echo 🚀 全ファイルの変更を main ブランチへプッシュします...
 echo.
 
+:: ▼ 今回のエラー（Deletion of directory...）の元凶である自動ゴミ掃除を無効化
+git config --local gc.auto 0
+
 :: すべての変更をステージング
 git add .
 
 :: コミット（変更がない場合はスキップされます）
 git commit -m "manual: push all changes to main"
 
-:: mainブランチへプッシュ（ロックエラー時は自動応答して1回リトライ）
-echo y | git push origin main
-if %errorlevel% neq 0 (
-    echo ⚠️ プッシュが失敗しました。3秒後に再試行します...
-    timeout /t 3 /nobreak > nul
-    echo y | git push origin main
-)
+:: mainブランチへプッシュ（確認プロンプトが出ずにそのまま完了します）
+git push origin main
 
 echo.
 echo ------------------------------------------
