@@ -1,29 +1,57 @@
 @echo off
-REM バッチファイル自身のディレクトリに移動（相対パス対策）
+chcp 65001 > nul
 cd /d "%~dp0"
 
-REM ▼ この1行で、呼び出す全バッチの「pause」を自動でスキップさせます
+REM ▼ 子バッチ側の「pause > nul」を自動スキップさせる目印をセット
 set AUTO_RUN=1
 
-echo URLと字幕取得バッチ実行
+echo ==================================================
+echo 🚀 自動更新パイプラインを開始します
+echo ==================================================
+echo.
+
+
+REM --------------------------------------------------
+REM [STEP 1] ChromeでYouTube文字起こし自動取得
+REM --------------------------------------------------
+echo 🌐 Chromeを起動して処理を開始します...
 call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat00_step2YOUTUBEからURLを取得 再生リストのみ、最新のみ取得.bat"
+echo ⏳ 3分間（180秒）待機します...Tampermonkeyの処理完了（タブ自動クローズ）を待機中...
+REM ▼ 全件完了するとJS側の window.close() でタブが自動で閉じます。
+REM   念のため、最大待機時間（例：180秒＝3分）を設定して次の処理へ進みます。
+timeout /t 180 /nobreak > nul
+echo.
 
-echo [2/4] 2つ目のバッチを実行中...
-call "C:\path\to\batch2.bat"
+REM --------------------------------------------------
+REM [STEP 2] 翻訳Pythonバッチ
+REM --------------------------------------------------
+echo [1/4] Pythonバッチを実行中...
+REM ▼ 実行したいバッチの数だけ call を並べてください
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat01_一時ファイル（チャンク・ライト）生成.bat"
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat01_一時ファイル（チャンク・通常）生成.bat"
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat03_step1単語マスタ登録.bat"
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat03_step2単語ファイルwords_xx生成（通常）.bat"
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat05_多言語字幕（チャンク・ライト）生成.bat"
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat06_キーワード更新.bat"
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat07_要点作成.bat"
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat08_動画タイトル翻訳再生成.bat" 
+echo.
 
-echo [3/4] GitHubへプッシュ中...
-cd /d "C:\path\to\your\repo"
+REM --------------------------------------------------
+REM [STEP 3] GitHubへプッシュ（gc.auto無効化済みバッチ）bat98_git push all.bat - ショートカット
+REM --------------------------------------------------
+echo [3/4] GitHubへ変更をプッシュ中...
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\git_push_all.bat"
+echo.
 
-REM 1回目のプッシュ（yを自動入力してプロンプトを突破）
-echo y | git push origin main
-if %errorlevel% neq 0 (
-    echo プッシュが中断・失敗しました。3秒後に再試行します...
-    timeout /t 3 /nobreak > nul
-    echo y | git push origin main
-)
-
+REM --------------------------------------------------
+REM [STEP 4] ビルドバッチの実行　bat99_手動ビルド.bat
+REM --------------------------------------------------
 echo [4/4] ビルドバッチを実行中...
-call "C:\path\to\build.bat"
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat99_手動ビルド.bat"
+echo.
 
-echo すべての処理が完了しました。
+echo ==================================================
+echo 🎉 すべての自動処理が完了しました！
+echo ==================================================
 exit /b 0
