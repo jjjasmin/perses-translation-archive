@@ -7,5 +7,7 @@ python 01_generate_raw_chunks.py
 
 echo.
 echo ------------------------------------------
-echo 処理が完了しました。何かキーを押すと閉じます。
-pause > nul
+if not "%AUTO_RUN%"=="1" (
+    echo 処理が完了しました。何かキーを押すと閉じます。
+    pause > nul
+)

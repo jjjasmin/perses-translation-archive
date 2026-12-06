@@ -1,0 +1,29 @@
+@echo off
+REM バッチファイル自身のディレクトリに移動（相対パス対策）
+cd /d "%~dp0"
+
+REM ▼ この1行で、呼び出す全バッチの「pause」を自動でスキップさせます
+set AUTO_RUN=1
+
+echo URLと字幕取得バッチ実行
+call "C:\Users\user\OneDrive\ドキュメント\010program\yttranslation\main\src\bat00_step2YOUTUBEからURLを取得 再生リストのみ、最新のみ取得.bat"
+
+echo [2/4] 2つ目のバッチを実行中...
+call "C:\path\to\batch2.bat"
+
+echo [3/4] GitHubへプッシュ中...
+cd /d "C:\path\to\your\repo"
+
+REM 1回目のプッシュ（yを自動入力してプロンプトを突破）
+echo y | git push origin main
+if %errorlevel% neq 0 (
+    echo プッシュが中断・失敗しました。3秒後に再試行します...
+    timeout /t 3 /nobreak > nul
+    echo y | git push origin main
+)
+
+echo [4/4] ビルドバッチを実行中...
+call "C:\path\to\build.bat"
+
+echo すべての処理が完了しました。
+exit /b 0
