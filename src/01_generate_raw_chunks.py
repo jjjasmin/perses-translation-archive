@@ -28,6 +28,10 @@ raw_keys = os.getenv("GEMINI_API_KEYS", "")
 # ==========================================
 # 0. トークン管理クラス
 # ==========================================
+class QuotaExhaustedError(Exception):
+    """全APIキー・全モデルの上限到達により処理を即座に終了するための例外"""
+    pass
+
 class TokenTracker:
     def __init__(self):
         self.total_input = 0
@@ -246,16 +250,16 @@ def validate_chunk_data(data, expected_ids: set, is_first_chunk: bool = False) -
 
 def call_gemini_api_with_retry(prompt: str, chunk_info: str = "", default_model_idx: int = None, model_name: str = None):
     global current_key_index, current_model_index, client
+
+    max_503_retries = 10      # 503や通信エラーの連続許容回数
+    max_full_cycles = 1       # 全キー・全モデルを1周して60秒待つ処理の最大回数（無限ループ防止）
     
-    max_retries = 25
-    base_backoff = 5
+    error_count = 0
+    full_cycle_count = 0
 
     time.sleep(1)
 
-    for attempt in range(1, max_retries + 1):
-        # 1. 直接 model_name が指定されている場合はそれを優先（リペア時など）
-        # 2. default_model_idx が指定されている場合はそのインデックスのモデルを使用
-        # 3. 指定がなければグローバルの current_model_index を使用
+    while True:
         if model_name:
             target_model = model_name
             model_idx = current_model_index
@@ -267,7 +271,6 @@ def call_gemini_api_with_retry(prompt: str, chunk_info: str = "", default_model_
             target_model = AVAILABLE_MODELS[model_idx]
 
         try:
-            # 1. 従来の基本設定（3.8-flash 等はこれまでと全く同じ設定で動く）
             gen_config = {
                 "response_mime_type": "application/json",
                 "response_schema": {
@@ -305,7 +308,6 @@ def call_gemini_api_with_retry(prompt: str, chunk_info: str = "", default_model_
                 ],
             }
 
-            # ★ hydrogen の場合のみ思考を LOW に抑え、出力上限を広げる
             if "hydrogen" in target_model:
                 gen_config["max_output_tokens"] = 16384
                 gen_config["thinking_config"] = types.ThinkingConfig(
@@ -319,7 +321,6 @@ def call_gemini_api_with_retry(prompt: str, chunk_info: str = "", default_model_
             )
             tracker.log(response, prefix=f"{chunk_info} ({target_model})")
 
-            # ★ レスポンス本文の検証
             raw_text = getattr(response, "text", None)
             if raw_text is None:
                 finish_reason = ""
@@ -331,7 +332,6 @@ def call_gemini_api_with_retry(prompt: str, chunk_info: str = "", default_model_
             return raw_text.strip()
 
         except ValueError as e:
-            # ★ 空応答の場合はリトライせず即座に例外を投げて呼び出し元へ渡す
             if str(e) == "EMPTY_RESPONSE":
                 raise e
 
@@ -343,44 +343,47 @@ def call_gemini_api_with_retry(prompt: str, chunk_info: str = "", default_model_
             if is_429:
                 print(f"⚠️ [429 制限検知] モデル: {target_model} | キーIndex: {current_key_index}")
                 
-                # ① まだ次のAPIキーが残っている場合 ➔ キーを切り替え
+                # ① 次のAPIキーへ切り替え
                 if current_key_index + 1 < len(API_KEYS):
                     current_key_index += 1
                     print(f"🔄 APIキーを Index {current_key_index} に切り替えて再試行します...")
                     client = get_client(current_key_index)
-                    time.sleep(5)  # 念のため待機
-                    # 💡 【重要】キーを切り替えたら、リトライ上限で落ちないようにこのループをやり直す
-                    # forループの外で while や再帰を使うか、一時的にループ上限を回避する
-                    return call_gemini_api_with_retry(prompt, chunk_info, default_model_idx, model_name)
+                    time.sleep(3)
+                    continue
                 
-                # ② 全キー使い切り ＆ まだ次のモデルがある場合 ➔ 次のモデル（1, 2...）へ変更してキーをIndex 0に戻す
-                elif model_idx + 1 < len(AVAILABLE_MODELS):
+                # ② 次のモデルへ切り替え（リペア時の固定モデル指定も解除して続行）
+                elif model_name is None and model_idx + 1 < len(AVAILABLE_MODELS):
                     current_model_index = model_idx + 1
                     current_key_index = 0
                     client = get_client(current_key_index)
                     print(f"🔀 【モデル切り替え】 次のモデル 『{AVAILABLE_MODELS[current_model_index]}』 (キーIndex: 0) へ切替えて続行します！")
-                    time.sleep(5)
-                    return call_gemini_api_with_retry(prompt, chunk_info, default_model_idx=None, model_name=model_name)
+                    time.sleep(3)
+                    continue
                 
-                # ③ 全モデル ＆ 全キーを使い切った場合 ➔ 60秒待機してモデルを「0」に戻し、キーもIndex 0に戻してループ
+                # ③ 全モデル・全キー使い切り ➔ 上限回数まで60秒待機してループバック
                 else:
-                    print("⏳ 全キー・全モデルが制限に達しました。60秒待機後、モデル0・キー0に戻って再試行します...")
+                    full_cycle_count += 1
+                    if full_cycle_count >= max_full_cycles:
+                        raise QuotaExhaustedError(f"全キー・全モデルの上限到達が {max_full_cycles} 周続いたため、処理を完全終了します。")
+
+                    print(f"⏳ 全キー・全モデルが制限に達しました。60秒待機後、モデル0・キー0に戻って再試行します... ({full_cycle_count}/{max_full_cycles}周目)")
                     time.sleep(60)
-                    current_model_index = 0  # 💡 モデルを 0 にループバック
-                    current_key_index = 0    # 💡 キーも 0 にリセット
+                    current_model_index = 0
+                    current_key_index = 0
+                    model_name = None  # リペア固定だった場合もリセット
                     client = get_client(current_key_index)
-                    return call_gemini_api_with_retry(prompt, chunk_info, default_model_idx=None, model_name=model_name)
+                    continue
+
+            # 503やその他のエラーはカウントして上限を超えたら中断
+            error_count += 1
+            if error_count > max_503_retries:
+                raise RuntimeError(f"APIエラーが連続 {max_503_retries} 回発生したため中断します: {e}")
 
             if is_503:
-                # 503は指数バックオフで長めに待機 (5秒、10秒、20秒...)
-                # sleep_time = base_backoff * (2 ** (attempt - 1))
-                # print(f"⚠️ [503 サーバー混雑] {sleep_time}秒待機して再試行します (試行 {attempt}/{max_retries})...")
-                # time.sleep(sleep_time)
-                # 14秒ではRPMを越える
-                print(f"⚠️ [503 サーバー混雑] 18秒待機して再試行します (試行 {attempt}/{max_retries})...")
+                print(f"⚠️ [503 サーバー混雑] 18秒待機して再試行します (エラー {error_count}/{max_503_retries})...")
                 time.sleep(18)
             else:
-                print(f"❌ 予期せぬAPIエラー: {e}")
+                print(f"❌ 予期せぬAPIエラー ({error_count}/{max_503_retries}): {e}")
                 time.sleep(5)
 
     raise RuntimeError("Gemini APIのリトライ上限に達しました。")
@@ -536,6 +539,8 @@ def process_batch_with_split(
 
         try:
             raw_text = call_gemini_api_with_retry(prompt, chunk_info=chunk_info)
+        except QuotaExhaustedError:
+            raise  # ◀ 追加：握りつぶさず main() まで一気に突き抜けさせる
         except ValueError as e:
             if str(e) == "EMPTY_RESPONSE":
                 print(f"{indent}  ⚠️ 空応答を検知したため、バッチ分割処理へ移行します。")
@@ -621,196 +626,201 @@ def main(video_ids_or_urls=None):
         # 変数名を f[0] に修正して抽出
         target_ids = [os.path.basename(f[0]).replace("temp_source_", "").replace(".json", "") for f in temp_files]
 
-    # （※ここにあった二重ソートの target_ids.sort(...) は削除）
-    for video_id in target_ids:
-        if not video_id:
-            continue
+    try:
+        # （※ここにあった二重ソートの target_ids.sort(...) は削除）
+        for video_id in target_ids:
+            if not video_id:
+                continue
+        
+            v_status = status_data.get(video_id, {})
+            ja_status = v_status.get("status", {}).get("ja", {})
+            existing_mode = ja_status.get("mode") or v_status.get("mode", "none")
+            existing_rank = MODE_RANK.get(existing_mode, 0)
+            is_completed = (ja_status.get("generate") or v_status.get("generate")) == "completed"
+            
+            # 自動判定（--force 指定時はすべてスルーして実行）
+            if not args.force:
+                # パターンA: 既に上位のモードで処理されている場合（Lite実行時にStandard既存など）
+                if existing_rank > current_rank:
+                    print(
+                        f"⏭️ スキップ: VIDEO_ID [{video_id}] は既に高精度版 ({existing_mode}) で作成済みのため保護されました。"
+                    )
+                    continue
+            
+                # パターンB: 同等モードで既に完了している場合
+                if existing_rank == current_rank and is_completed:
+                    print(
+                        f"⏭️ スキップ: VIDEO_ID [{video_id}] は既に {current_mode} モードで完了しています。"
+                    )
+                    continue
+            
+            # ★【追加】アップグレードまたは --force 実行時の初期化フラグ
+            is_upgrade_or_force = args.force or (existing_rank < current_rank and existing_rank > 0)
+            
+            if is_upgrade_or_force and existing_rank > 0:
+                print(
+                    f"🔄 アップグレード: VIDEO_ID [{video_id}] を {existing_mode} ➔ {current_mode} (高品質) へ上書き生成します！"
+                )
     
-        v_status = status_data.get(video_id, {})
-        ja_status = v_status.get("status", {}).get("ja", {})
-        existing_mode = ja_status.get("mode") or v_status.get("mode", "none")
-        existing_rank = MODE_RANK.get(existing_mode, 0)
-        is_completed = (ja_status.get("generate") or v_status.get("generate")) == "completed"
-        
-        # 自動判定（--force 指定時はすべてスルーして実行）
-        if not args.force:
-            # パターンA: 既に上位のモードで処理されている場合（Lite実行時にStandard既存など）
-            if existing_rank > current_rank:
-                print(
-                    f"⏭️ スキップ: VIDEO_ID [{video_id}] は既に高精度版 ({existing_mode}) で作成済みのため保護されました。"
-                )
+            # 事前取得済みの一時ファイルを読み込む（TEMP_DIR になければ ARCHIVE_DIR から読み込み）
+            temp_source_file = os.path.join(TEMP_DIR, f"temp_source_{video_id}.json")
+            if not os.path.exists(temp_source_file):
+                archive_source_file = os.path.join(ARCHIVE_DIR, f"temp_source_{video_id}.json")
+                if current_mode == "standard" and os.path.exists(archive_source_file):
+                    temp_source_file = archive_source_file
+                else:
+                    print(f"⚠️ 一時ファイル 『{temp_source_file}』 が見つかりません。スキップします。")
+                    continue
+    
+            try:
+                with open(temp_source_file, "r", encoding="utf-8") as f:
+                    src_data = json.load(f)
+                    original_title = src_data.get("original_title", "")
+                    upload_date = src_data.get("upload_date", "")
+                    raw_tags = src_data.get("raw_tags", [])
+                    transcript_list = src_data.get("transcript", [])
+    
+                # ---------------------------------------------------------
+                # 💡 【修正】字幕本文のタイ文字判定（タイ語なし・完全英語時のフラグ付与）
+                # ---------------------------------------------------------
+                full_text = "".join([item.get("text", "") for item in transcript_list])
+                has_thai = bool(re.search(r'[\u0E00-\u0E7F]', full_text))
+    
+                if not has_thai:
+                    print(f"ℹ️ タイ語なし（完全英語）字幕を検知: VIDEO_ID [{video_id}] に english_sub を設定して通常処理を続行します。")
+                    if video_id not in status_data:
+                        status_data[video_id] = {"status": {"ja": {}}}
+                    elif "status" not in status_data[video_id]:
+                        status_data[video_id]["status"] = {"ja": {}}
+                    elif "ja" not in status_data[video_id]["status"]:
+                        status_data[video_id]["status"]["ja"] = {}
+    
+                    status_data[video_id]["status"]["ja"]["english_sub"] = True
+                    save_pipeline_status(status_data)
+                # ---------------------------------------------------------
+    
+            except Exception as e:
+                print(f"❌ 一時ファイル読み込みエラー (VIDEO_ID = {video_id}): {e}")
                 continue
+    
+            print(f"\n==========================================")
+            print(f"🎬 処理開始: VIDEO_ID = {video_id}")
+            print(f"==========================================")
         
-            # パターンB: 同等モードで既に完了している場合
-            if existing_rank == current_rank and is_completed:
-                print(
-                    f"⏭️ スキップ: VIDEO_ID [{video_id}] は既に {current_mode} モードで完了しています。"
-                )
-                continue
+            chunks = [transcript_list[i : i + CHUNK_SIZE] for i in range(0, len(transcript_list), CHUNK_SIZE)]
+            total_chunks = len(chunks)
+            parsed_chunks_data = []
         
-        # ★【追加】アップグレードまたは --force 実行時の初期化フラグ
-        is_upgrade_or_force = args.force or (existing_rank < current_rank and existing_rank > 0)
-        
-        if is_upgrade_or_force and existing_rank > 0:
-            print(
-                f"🔄 アップグレード: VIDEO_ID [{video_id}] を {existing_mode} ➔ {current_mode} (高品質) へ上書き生成します！"
-            )
-
-        # 事前取得済みの一時ファイルを読み込む（TEMP_DIR になければ ARCHIVE_DIR から読み込み）
-        temp_source_file = os.path.join(TEMP_DIR, f"temp_source_{video_id}.json")
-        if not os.path.exists(temp_source_file):
-            archive_source_file = os.path.join(ARCHIVE_DIR, f"temp_source_{video_id}.json")
-            if current_mode == "standard" and os.path.exists(archive_source_file):
-                temp_source_file = archive_source_file
+            temp_chunk_file = os.path.join(TEMP_DIR, f"temp_raw_chunks_{video_id}.json")
+    
+            # ★【修正】アップグレード時や --force 時は、過去の再開位置やキャッシュをリセットする
+            if is_upgrade_or_force:
+                start_chunk_idx = 0
+                parsed_chunks_data = []
+                if os.path.exists(temp_chunk_file):
+                    try:
+                        os.remove(temp_chunk_file) # 古いLiteキャッシュを削除
+                    except Exception:
+                        pass
             else:
-                print(f"⚠️ 一時ファイル 『{temp_source_file}』 が見つかりません。スキップします。")
-                continue
-
-        try:
-            with open(temp_source_file, "r", encoding="utf-8") as f:
-                src_data = json.load(f)
-                original_title = src_data.get("original_title", "")
-                upload_date = src_data.get("upload_date", "")
-                raw_tags = src_data.get("raw_tags", [])
-                transcript_list = src_data.get("transcript", [])
-
-            # ---------------------------------------------------------
-            # 💡 【修正】字幕本文のタイ文字判定（タイ語なし・完全英語時のフラグ付与）
-            # ---------------------------------------------------------
-            full_text = "".join([item.get("text", "") for item in transcript_list])
-            has_thai = bool(re.search(r'[\u0E00-\u0E7F]', full_text))
-
-            if not has_thai:
-                print(f"ℹ️ タイ語なし（完全英語）字幕を検知: VIDEO_ID [{video_id}] に english_sub を設定して通常処理を続行します。")
-                if video_id not in status_data:
-                    status_data[video_id] = {"status": {"ja": {}}}
-                elif "status" not in status_data[video_id]:
-                    status_data[video_id]["status"] = {"ja": {}}
-                elif "ja" not in status_data[video_id]["status"]:
-                    status_data[video_id]["status"]["ja"] = {}
-
-                status_data[video_id]["status"]["ja"]["english_sub"] = True
-                save_pipeline_status(status_data)
-            # ---------------------------------------------------------
-
-        except Exception as e:
-            print(f"❌ 一時ファイル読み込みエラー (VIDEO_ID = {video_id}): {e}")
-            continue
-
-        print(f"\n==========================================")
-        print(f"🎬 処理開始: VIDEO_ID = {video_id}")
-        print(f"==========================================")
+                # 同じモードでの「再開（レジューム）」処理
+                start_chunk_idx = ja_status.get("last_processed_chunk", 0)
+                parsed_chunks_data = []
+                if start_chunk_idx > 0 and os.path.exists(temp_chunk_file):
+                    try:
+                        with open(temp_chunk_file, "r", encoding="utf-8") as f:
+                            parsed_chunks_data = json.load(f)
+                        print(f"📂 前回の中断データ（{start_chunk_idx}チャンク完了）を復元しました。")
+                    except Exception:
+                        parsed_chunks_data, start_chunk_idx = [], 0
+        
+            has_unresolved_chunk = False
+            unresolved_chunks_info = []
+        
+            for chunk_idx in range(start_chunk_idx, total_chunks):
+                target_batch = chunks[chunk_idx]
+                is_first = (chunk_idx == 0)
     
-        chunks = [transcript_list[i : i + CHUNK_SIZE] for i in range(0, len(transcript_list), CHUNK_SIZE)]
-        total_chunks = len(chunks)
-        parsed_chunks_data = []
+                # 半減処理に対応したバッチ処理を呼び出し
+                results = process_batch_with_split(
+                    batch=target_batch,
+                    transcript_list=transcript_list,
+                    original_title=original_title,
+                    is_first_chunk=is_first,
+                    chunk_label=f"Chunk {chunk_idx + 1}/{total_chunks}",
+                )
     
-        temp_chunk_file = os.path.join(TEMP_DIR, f"temp_raw_chunks_{video_id}.json")
-
-        # ★【修正】アップグレード時や --force 時は、過去の再開位置やキャッシュをリセットする
-        if is_upgrade_or_force:
-            start_chunk_idx = 0
-            parsed_chunks_data = []
-            if os.path.exists(temp_chunk_file):
-                try:
-                    os.remove(temp_chunk_file) # 古いLiteキャッシュを削除
-                except Exception:
-                    pass
-        else:
-            # 同じモードでの「再開（レジューム）」処理
-            start_chunk_idx = ja_status.get("last_processed_chunk", 0)
-            parsed_chunks_data = []
-            if start_chunk_idx > 0 and os.path.exists(temp_chunk_file):
-                try:
-                    with open(temp_chunk_file, "r", encoding="utf-8") as f:
-                        parsed_chunks_data = json.load(f)
-                    print(f"📂 前回の中断データ（{start_chunk_idx}チャンク完了）を復元しました。")
-                except Exception:
-                    parsed_chunks_data, start_chunk_idx = [], 0
+                # 成功した場合（分割された場合は配列で複数返ってくるため extend で結合）
+                if results is not None:
+                    parsed_chunks_data.extend(results)
     
-        has_unresolved_chunk = False
-        unresolved_chunks_info = []
+                    with open(temp_chunk_file, "w", encoding="utf-8") as f:
+                        json.dump(parsed_chunks_data, f, ensure_ascii=False, indent=2)
     
-        for chunk_idx in range(start_chunk_idx, total_chunks):
-            target_batch = chunks[chunk_idx]
-            is_first = (chunk_idx == 0)
-
-            # 半減処理に対応したバッチ処理を呼び出し
-            results = process_batch_with_split(
-                batch=target_batch,
-                transcript_list=transcript_list,
-                original_title=original_title,
-                is_first_chunk=is_first,
-                chunk_label=f"Chunk {chunk_idx + 1}/{total_chunks}",
-            )
-
-            # 成功した場合（分割された場合は配列で複数返ってくるため extend で結合）
-            if results is not None:
-                parsed_chunks_data.extend(results)
-
-                with open(temp_chunk_file, "w", encoding="utf-8") as f:
-                    json.dump(parsed_chunks_data, f, ensure_ascii=False, indent=2)
-
-                status_data[video_id] = {
-                    "title": {
-                        "ja": original_title
-                    },
-                    "priority": v_status.get("priority", 2),
-                    "status": {
-                        "ja": {
-                            "generate": "in_progress",
-                            "mode": current_mode,
-                            "last_processed_chunk": chunk_idx + 1,
-                            "total_chunks": total_chunks
+                    status_data[video_id] = {
+                        "title": {
+                            "ja": original_title
+                        },
+                        "priority": v_status.get("priority", 2),
+                        "status": {
+                            "ja": {
+                                "generate": "in_progress",
+                                "mode": current_mode,
+                                "last_processed_chunk": chunk_idx + 1,
+                                "total_chunks": total_chunks
+                            }
                         }
                     }
-                }
-                save_pipeline_status(status_data)
-                time.sleep(1)
-            else:
-                # 分割しても解決しなかった場合のみ中断
-                print(f"\n⚠️ チャンク {chunk_idx + 1}/{total_chunks} の取得に失敗しました。")
-                print(f"🔄 直前までに成功した {chunk_idx} チャンク分を保持して処理を中断します。")
-                break
+                    save_pipeline_status(status_data)
+                    time.sleep(1)
+                else:
+                    # 分割しても解決しなかった場合のみ中断
+                    print(f"\n⚠️ チャンク {chunk_idx + 1}/{total_chunks} の取得に失敗しました。")
+                    print(f"🔄 直前までに成功した {chunk_idx} チャンク分を保持して処理を中断します。")
+                    break
+        
+            # チャンク生成完了後の自動判定
+            # 元データの最終IDを取得（例: 1654）
+            last_expected_id = transcript_list[-1]["id"] if transcript_list else 0
     
-        # チャンク生成完了後の自動判定
-        # 元データの最終IDを取得（例: 1654）
-        last_expected_id = transcript_list[-1]["id"] if transcript_list else 0
+            # これまでに取得した全チャンクの中から「最大のID」を探す
+            max_fetched_id = 0
+            for chunk in parsed_chunks_data:
+                items = chunk.get("items", []) if isinstance(chunk, dict) else []
+                for item in items:
+                    if isinstance(item, list) and len(item) > 0:
+                        try:
+                            item_id = int(item[0])
+                            if item_id > max_fetched_id:
+                                max_fetched_id = item_id
+                        except (ValueError, TypeError):
+                            pass
+    
+            # 最終IDまでしっかり取得できている場合のみ 02 を実行
+            if max_fetched_id > 0 and max_fetched_id == last_expected_id:
+                print(
+                    f"\n🎉 最終ID ({last_expected_id}) まで全ての翻訳が完了しました！ 自動で 02 (データ結合処理) を呼び出します..."
+                )
+                if build_final_json(
+                    video_id, original_title, upload_date, raw_tags, transcript_list
+                ):
+                    if "status" not in status_data[video_id]:
+                        status_data[video_id]["status"] = {}
+                    if "ja" not in status_data[video_id]["status"]:
+                        status_data[video_id]["status"]["ja"] = {}
+    
+                    status_data[video_id]["status"]["ja"]["generate"] = "completed"
+                    status_data[video_id]["status"]["ja"]["mode"] = current_mode
+                    save_pipeline_status(status_data)
+                    completed_count += 1
+            else:
+                print(
+                    f"\n⏸️ 動画 [{video_id}] は未完了です（到達ID: {max_fetched_id} / 最終ID: {last_expected_id}）。02の自動結合をスキップします。"
+                )
 
-        # これまでに取得した全チャンクの中から「最大のID」を探す
-        max_fetched_id = 0
-        for chunk in parsed_chunks_data:
-            items = chunk.get("items", []) if isinstance(chunk, dict) else []
-            for item in items:
-                if isinstance(item, list) and len(item) > 0:
-                    try:
-                        item_id = int(item[0])
-                        if item_id > max_fetched_id:
-                            max_fetched_id = item_id
-                    except (ValueError, TypeError):
-                        pass
-
-        # 最終IDまでしっかり取得できている場合のみ 02 を実行
-        if max_fetched_id > 0 and max_fetched_id == last_expected_id:
-            print(
-                f"\n🎉 最終ID ({last_expected_id}) まで全ての翻訳が完了しました！ 自動で 02 (データ結合処理) を呼び出します..."
-            )
-            if build_final_json(
-                video_id, original_title, upload_date, raw_tags, transcript_list
-            ):
-                if "status" not in status_data[video_id]:
-                    status_data[video_id]["status"] = {}
-                if "ja" not in status_data[video_id]["status"]:
-                    status_data[video_id]["status"]["ja"] = {}
-
-                status_data[video_id]["status"]["ja"]["generate"] = "completed"
-                status_data[video_id]["status"]["ja"]["mode"] = current_mode
-                save_pipeline_status(status_data)
-                completed_count += 1
-        else:
-            print(
-                f"\n⏸️ 動画 [{video_id}] は未完了です（到達ID: {max_fetched_id} / 最終ID: {last_expected_id}）。02の自動結合をスキップします。"
-            )
+    except QuotaExhaustedError as e:
+        print(f"\n🛑 {e}")
+        print("💾 途中までの進捗は保存済みです。残りの動画IDはスキップして処理を終了します。")
     
     tracker.print_summary()
     

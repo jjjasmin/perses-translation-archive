@@ -23,22 +23,22 @@
           "breakdown_explanation": "「ปรบ（叩く）」＋「มือ（手）」で、手を叩く、つまり拍手することを意味します。"
         },
         {
-          "text": "ให้กับ",
-          "meaning": "〜に与える・提供する",
-          "pronunciation_kana": "ハイ・ガップ",
+          "text": "ให้",
+          "meaning": "〜させる・〜してあげる",
+          "pronunciation_kana": "ハイ",
           "pos": "verb",
-          "components": [
-            {
-              "text": "ให้",
-              "meaning": "与える・〜させる"
-            },
-            {
-              "text": "กับ",
-              "meaning": "〜に・〜と"
-            }
-          ],
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「ให้（与える）」＋「กับ（〜に）」で、〜のために・〜に与えるという意味になります。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "กับ",
+          "meaning": "〜と",
+          "pronunciation_kana": "ガップ",
+          "pos": "preposition",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
         },
         {
           "text": "น้อง",
@@ -149,9 +149,18 @@
           "breakdown_explanation": "「สด（みずみずしい）」＋「ใส（透明な）」で「明るく生き生きとした様子」を表します。"
         },
         {
-          "text": "เหลือเกิน",
-          "meaning": "非常に、あまりにも",
-          "pronunciation_kana": "ルア・グーン",
+          "text": "เหลือ",
+          "meaning": "残る",
+          "pronunciation_kana": "ルア",
+          "pos": "verb",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เกิน",
+          "meaning": "〜すぎる",
+          "pronunciation_kana": "ガーン",
           "pos": "adverb",
           "components": [],
           "tone": "low",
@@ -424,12 +433,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แล้วกัน",
-          "meaning": "～にしておこう・まあいいか",
-          "pronunciation_kana": "レウ・カン",
-          "pos": "particle",
+          "text": "แล้ว",
+          "meaning": "それから・すでに",
+          "pronunciation_kana": "レーオ",
+          "pos": "adverb",
           "components": [],
           "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "กัน",
+          "meaning": "互いに、一緒に",
+          "pronunciation_kana": "ガン",
+          "pos": "pronoun",
+          "components": [],
+          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -469,22 +487,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ตอนนี้",
-          "meaning": "今・現在",
-          "pronunciation_kana": "トーン・ニー",
+          "text": "ตอน",
+          "meaning": "〜の時",
+          "pronunciation_kana": "トーン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "ตอน",
-              "meaning": "時期・時間"
-            },
-            {
-              "text": "นี้",
-              "meaning": "この"
-            }
-          ],
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นี้",
+          "meaning": "この、ここ",
+          "pronunciation_kana": "ニー",
+          "pos": "determiner",
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「ตอน（時期）」＋「นี้（この）」で、現在・今を意味します。"
+          "breakdown_explanation": ""
         },
         {
           "text": "เกำลัง",
@@ -528,10 +546,19 @@
       "id": 3,
       "words": [
         {
-          "text": "อาจจะ",
+          "text": "อาจ",
           "meaning": "〜かもしれない",
-          "pronunciation_kana": "アージャ",
+          "pronunciation_kana": "アート",
           "pos": "auxiliary",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "จะ",
+          "meaning": "〜だろう・〜する予定だ",
+          "pronunciation_kana": "チャ",
+          "pos": "auxiliary verb",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -717,10 +744,19 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ไม่ได้",
-          "meaning": "〜ではない・できなかった",
-          "pronunciation_kana": "マイ・ダイ",
-          "pos": "aux",
+          "text": "ไม่",
+          "meaning": "〜ない（否定）",
+          "pronunciation_kana": "マイ",
+          "pos": "adverb",
+          "components": [],
+          "tone": "falling",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ได้",
+          "meaning": "〜できる、得る",
+          "pronunciation_kana": "ダイ",
+          "pos": "auxiliary",
           "components": [],
           "tone": "falling",
           "breakdown_explanation": ""
@@ -1101,22 +1137,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "น่าจะ",
-          "meaning": "～かもしれない・～するはずだ",
-          "pronunciation_kana": "ナー・ジャ",
-          "pos": "auxiliary verb",
-          "components": [
-            {
-              "text": "น่า",
-              "meaning": "～に値する"
-            },
-            {
-              "text": "จะ",
-              "meaning": "～だろう"
-            }
-          ],
+          "text": "น่า",
+          "meaning": "〜しそうである",
+          "pronunciation_kana": "ナー",
+          "pos": "prefix",
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「น่า（～に値する）」＋「จะ（～だろう）」で、推量を表す「～かもしれない」という意味になります。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "จะ",
+          "meaning": "〜だろう・〜する予定だ",
+          "pronunciation_kana": "チャ",
+          "pos": "auxiliary verb",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
         },
         {
           "text": "เป็น",
@@ -1146,22 +1182,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพราะว่า",
-          "meaning": "なぜなら～だから",
-          "pronunciation_kana": "プロ・ワア",
+          "text": "เพราะ",
+          "meaning": "なぜなら・〜だから",
+          "pronunciation_kana": "プロ",
           "pos": "conjunction",
-          "components": [
-            {
-              "text": "เพราะ",
-              "meaning": "理由"
-            },
-            {
-              "text": "ว่า",
-              "meaning": "～ということ"
-            }
-          ],
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ว่า",
+          "meaning": "〜ということ",
+          "pronunciation_kana": "ワ",
+          "pos": "conjunction",
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「เพราะ（～のせいで）」＋「ว่า（～ということ）」で、なぜなら～だからという意味の接続詞です。"
+          "breakdown_explanation": ""
         }
       ]
     },
@@ -1187,21 +1223,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ออน",
-          "meaning": "オンラインになる・公開される",
+          "text": "ออนส",
+          "meaning": "放送（On airの変形）",
           "pronunciation_kana": "オン",
           "pos": "verb",
           "components": [],
-          "tone": "mid",
+          "tone": "low",
           "breakdown_explanation": ""
         },
         {
-          "text": "สar",
-          "meaning": "（文字化け・誤字部分）",
-          "pronunciation_kana": "-",
-          "pos": "unknown",
+          "text": "ar",
+          "meaning": "（音声上の発音の断片）",
+          "pronunciation_kana": "アー",
+          "pos": "interjection",
           "components": [],
-          "tone": "rising",
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -1327,39 +1363,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เปล่า",
-          "meaning": "いいえ、〜ない",
-          "pronunciation_kana": "プラーオ",
-          "pos": "particle",
+          "text": "เปล่าวินทวิน",
+          "meaning": "ウィン・タウィン（名前がくっついた表記）",
+          "pronunciation_kana": "プラーオ・ウィン・タウィン",
+          "pos": "noun",
           "components": [],
           "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "วิน",
-          "meaning": "ウィン（勝者・名前の一部）",
-          "pronunciation_kana": "ウィン",
-          "pos": "proper noun",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ท",
-          "meaning": "（タイ語の綴りミスまたは略字）",
-          "pronunciation_kana": "トー",
-          "pos": "unknown",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "วิน",
-          "meaning": "ウィン（勝者・名前の一部）",
-          "pronunciation_kana": "ウィン",
-          "pos": "proper noun",
-          "components": [],
-          "tone": "high",
           "breakdown_explanation": ""
         },
         {
@@ -1422,12 +1431,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "i",
-          "meaning": "ミニマルの続き",
-          "pronunciation_kana": "アイ",
-          "pos": "suffix",
+          "text": "นี่",
+          "meaning": "これ・ここ",
+          "pronunciation_kana": "ニー",
+          "pos": "pronoun",
           "components": [],
-          "tone": "mid",
+          "tone": "falling",
           "breakdown_explanation": ""
         },
         {
@@ -1602,31 +1611,40 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แล้วกัน",
-          "meaning": "～にしておこう・まあいいか",
-          "pronunciation_kana": "レウ・カン",
+          "text": "แล้ว",
+          "meaning": "それから・すでに",
+          "pronunciation_kana": "レーオ",
+          "pos": "adverb",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "กัน",
+          "meaning": "互いに、一緒に",
+          "pronunciation_kana": "ガン",
+          "pos": "pronoun",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นะ",
+          "meaning": "〜ね（文末詞）",
+          "pronunciation_kana": "ナ",
           "pos": "particle",
           "components": [],
           "tone": "high",
           "breakdown_explanation": ""
         },
         {
-          "text": "นะครับ",
-          "meaning": "～ですね（丁寧）",
-          "pronunciation_kana": "ナ・クラップ",
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
           "pos": "particle",
-          "components": [
-            {
-              "text": "นะ",
-              "meaning": "～ね"
-            },
-            {
-              "text": "ครับ",
-              "meaning": "～です・ます"
-            }
-          ],
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นะ（～ね）」＋「ครับ（丁寧語）」の複合表現です。"
+          "breakdown_explanation": ""
         },
         {
           "text": "จะ",
@@ -1701,22 +1719,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "วันนี้",
-          "meaning": "今日",
-          "pronunciation_kana": "ワン・ニー",
+          "text": "วัน",
+          "meaning": "日",
+          "pronunciation_kana": "ワン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "วัน",
-              "meaning": "日"
-            },
-            {
-              "text": "นี้",
-              "meaning": "この"
-            }
-          ],
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「วัน（日）」＋「นี้（この）」で「今日」を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นี้",
+          "meaning": "この、ここ",
+          "pronunciation_kana": "ニー",
+          "pos": "determiner",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         },
         {
           "text": "เลือก",
@@ -1791,18 +1809,9 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ท",
-          "meaning": "（タイ語の綴りミスまたは略字）",
-          "pronunciation_kana": "トー",
-          "pos": "unknown",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "นนท์",
-          "meaning": "ノン（人名）",
-          "pronunciation_kana": "ノン",
+          "text": "ทนนท์",
+          "meaning": "タノン（人名）",
+          "pronunciation_kana": "タノン",
           "pos": "noun",
           "components": [],
           "tone": "mid",
@@ -1868,22 +1877,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นักร้อง",
-          "meaning": "歌手",
-          "pronunciation_kana": "ナック・ローン",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "นัก",
-              "meaning": "〜家、専門家"
-            },
-            {
-              "text": "ร้อง",
-              "meaning": "歌う"
-            }
-          ],
+          "text": "นัก",
+          "meaning": "〜家・専門家・愛好家",
+          "pronunciation_kana": "ナック",
+          "pos": "prefix",
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นัก（〜する人）」＋「ร้อง（歌う）」で「歌手」を表す複合語です。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ร้อง",
+          "meaning": "叫ぶ、歌う",
+          "pronunciation_kana": "ローン",
+          "pos": "verb",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         },
         {
           "text": "หลัง",
@@ -1904,12 +1913,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "หมายเลข",
-          "meaning": "番号、ナンバー",
-          "pronunciation_kana": "マイレーク",
+          "text": "หมาย",
+          "meaning": "意味する・目印",
+          "pronunciation_kana": "マアイ",
+          "pos": "verb",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เลข",
+          "meaning": "番号・数字",
+          "pronunciation_kana": "レーク",
           "pos": "noun",
           "components": [],
-          "tone": "low",
+          "tone": "falling",
           "breakdown_explanation": ""
         },
         {
@@ -2071,12 +2089,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เท่าไร",
-          "meaning": "どれくらい",
-          "pronunciation_kana": "タウライ",
-          "pos": "adverb",
+          "text": "เท่า",
+          "meaning": "～ほど",
+          "pronunciation_kana": "タオ",
+          "pos": "preposition",
           "components": [],
           "tone": "falling",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ไร",
+          "meaning": "何（อะไรの略）",
+          "pronunciation_kana": "ライ",
+          "pos": "pronoun",
+          "components": [],
+          "tone": "mid",
           "breakdown_explanation": ""
         }
       ]
@@ -2248,12 +2275,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ครับผม",
-          "meaning": "～です・ます（丁寧な強調表現）",
-          "pronunciation_kana": "クラップ・ポム",
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
           "pos": "particle",
           "components": [],
           "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ผม",
+          "meaning": "私（男性の自称）・髪の毛",
+          "pronunciation_kana": "プム",
+          "pos": "pronoun",
+          "components": [],
+          "tone": "rising",
           "breakdown_explanation": ""
         },
         {
@@ -2631,12 +2667,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ครับผม",
-          "meaning": "～です・ます（丁寧な強調表現）",
-          "pronunciation_kana": "クラップ・ポム",
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
           "pos": "particle",
           "components": [],
           "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ผม",
+          "meaning": "私（男性の自称）・髪の毛",
+          "pronunciation_kana": "プム",
+          "pos": "pronoun",
+          "components": [],
+          "tone": "rising",
           "breakdown_explanation": ""
         },
         {
@@ -2685,40 +2730,40 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ที่สำคัญ",
-          "meaning": "重要なことに",
-          "pronunciation_kana": "ティー・サムカン",
-          "pos": "adverb",
-          "components": [
-            {
-              "text": "ที่",
-              "meaning": "〜ところ"
-            },
-            {
-              "text": "สำคัญ",
-              "meaning": "重要"
-            }
-          ],
+          "text": "ที่",
+          "meaning": "〜という場所・こと",
+          "pronunciation_kana": "ティー",
+          "pos": "conjunction",
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「ที่（〜な）」＋「สำคัญ（重要）」で「重要なことに」という副詞句を形成します。"
+          "breakdown_explanation": ""
         },
         {
-          "text": "ก็คือ",
-          "meaning": "つまり〜ということだ",
-          "pronunciation_kana": "ゴー・ク―",
-          "pos": "conjunction",
-          "components": [
-            {
-              "text": "ก็",
-              "meaning": "〜も"
-            },
-            {
-              "text": "คือ",
-              "meaning": "〜である"
-            }
-          ],
-          "tone": "low",
-          "breakdown_explanation": "「ก็（〜も）」＋「คือ（＝である）」で「つまり」の意味になります。"
+          "text": "สำคัญ",
+          "meaning": "重要である",
+          "pronunciation_kana": "サムカン",
+          "pos": "adjective",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ก็",
+          "meaning": "〜もまた・それなら",
+          "pronunciation_kana": "ゴー",
+          "pos": "adverb",
+          "components": [],
+          "tone": "falling",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "คือ",
+          "meaning": "〜である",
+          "pronunciation_kana": "クー",
+          "pos": "verb",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         }
       ]
     },
@@ -2807,40 +2852,40 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แต่ว่า",
+          "text": "แต่",
           "meaning": "しかし",
-          "pronunciation_kana": "テー・ワー",
-          "pos": "conj",
-          "components": [
-            {
-              "text": "แต่",
-              "meaning": "しかし"
-            },
-            {
-              "text": "ว่า",
-              "meaning": "〜という"
-            }
-          ],
-          "tone": "falling",
-          "breakdown_explanation": "「แต่（しかし）」＋「ว่า（〜という）」で、逆接の接続詞です。"
+          "pronunciation_kana": "テー",
+          "pos": "conjunction",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
         },
         {
-          "text": "ตอนนี้",
-          "meaning": "今・現在",
-          "pronunciation_kana": "トーン・ニー",
+          "text": "ว่า",
+          "meaning": "〜ということ",
+          "pronunciation_kana": "ワ",
+          "pos": "conjunction",
+          "components": [],
+          "tone": "falling",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ตอน",
+          "meaning": "〜の時",
+          "pronunciation_kana": "トーン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "ตอน",
-              "meaning": "時期・時間"
-            },
-            {
-              "text": "นี้",
-              "meaning": "この"
-            }
-          ],
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นี้",
+          "meaning": "この、ここ",
+          "pronunciation_kana": "ニー",
+          "pos": "determiner",
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「ตอน（時期）」＋「นี้（この）」で、現在・今を意味します。"
+          "breakdown_explanation": ""
         },
         {
           "text": "เนี่ย",
@@ -3046,19 +3091,37 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "อีเว",
-          "meaning": "イベント（途中で切れた形）",
-          "pronunciation_kana": "イーヴェ",
+          "text": "อี",
+          "meaning": "もう~（อีกの崩れた発音）",
+          "pronunciation_kana": "イー",
+          "pos": "adverb",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เว",
+          "meaning": "ウェ（音節）",
+          "pronunciation_kana": "ウェー",
           "pos": "noun",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
         },
         {
-          "text": "น์",
-          "meaning": "〜ン（記号）",
-          "pronunciation_kana": "ン",
+          "text": "น",
+          "meaning": "〜たち（英語の複数形sに相当する音写等の一部）",
+          "pronunciation_kana": "ヌ",
           "pos": "particle",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "์",
+          "meaning": "（タイ文字のガーランタ/沈音符）",
+          "pronunciation_kana": "",
+          "pos": "symbol",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -3181,12 +3244,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แค่ไหน",
-          "meaning": "どれくらい",
-          "pronunciation_kana": "ケア・ナイ",
+          "text": "แค่",
+          "meaning": "ただ〜だけ",
+          "pronunciation_kana": "ケー",
           "pos": "adverb",
           "components": [],
           "tone": "falling",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ไหน",
+          "meaning": "どこ、どの",
+          "pronunciation_kana": "ナイ",
+          "pos": "pronoun",
+          "components": [],
+          "tone": "rising",
           "breakdown_explanation": ""
         },
         {
@@ -3330,9 +3402,18 @@
           "breakdown_explanation": "「เคล็ด（コツ）」＋「ลับ（秘密）」で「秘訣・コツ」を意味します。"
         },
         {
-          "text": "ยังไง",
-          "meaning": "どのように・どう",
-          "pronunciation_kana": "ヤン・ガイ",
+          "text": "ยัง",
+          "meaning": "まだ",
+          "pronunciation_kana": "ヤン",
+          "pos": "adverb",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ไง",
+          "meaning": "どうやって・どのように",
+          "pronunciation_kana": "ガイ",
           "pos": "pronoun",
           "components": [],
           "tone": "mid",
@@ -3528,22 +3609,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ข้างนอก",
-          "meaning": "外",
-          "pronunciation_kana": "カーン・ノーク",
+          "text": "ข้าง",
+          "meaning": "傍・側",
+          "pronunciation_kana": "カーン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "ข้าง",
-              "meaning": "側・方"
-            },
-            {
-              "text": "นอก",
-              "meaning": "外"
-            }
-          ],
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「ข้าง（側）」＋「นอก（外）」で「外側・外」を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นอก",
+          "meaning": "外",
+          "pronunciation_kana": "ノーク",
+          "pos": "preposition",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         },
         {
           "text": "ทั้ง",
@@ -3677,12 +3758,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ครับผม",
-          "meaning": "～です・ます（丁寧な強調表現）",
-          "pronunciation_kana": "クラップ・ポム",
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
           "pos": "particle",
           "components": [],
           "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ผม",
+          "meaning": "私（男性の自称）・髪の毛",
+          "pronunciation_kana": "プム",
+          "pos": "pronoun",
+          "components": [],
+          "tone": "rising",
           "breakdown_explanation": ""
         },
         {
@@ -3695,10 +3785,19 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ามี",
+          "text": "า",
           "meaning": "（文字の断片）",
-          "pronunciation_kana": "-",
-          "pos": "unknown",
+          "pronunciation_kana": "アー",
+          "pos": "particle",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "มี",
+          "meaning": "ある、持つ",
+          "pronunciation_kana": "ミー",
+          "pos": "verb",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -3812,22 +3911,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นะครับ",
-          "meaning": "～ですね（丁寧）",
-          "pronunciation_kana": "ナ・クラップ",
+          "text": "นะ",
+          "meaning": "〜ね（文末詞）",
+          "pronunciation_kana": "ナ",
           "pos": "particle",
-          "components": [
-            {
-              "text": "นะ",
-              "meaning": "～ね"
-            },
-            {
-              "text": "ครับ",
-              "meaning": "～です・ます"
-            }
-          ],
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นะ（～ね）」＋「ครับ（丁寧語）」の複合表現です。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
+          "pos": "particle",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         },
         {
           "text": "และ",
@@ -3889,12 +3988,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ระหว่าง",
-          "meaning": "〜の間",
-          "pronunciation_kana": "ラワーング",
+          "text": "ระว่าง",
+          "meaning": "〜の間（ระหว่างの変則的な発音・表記）",
+          "pronunciation_kana": "ラワーン",
           "pos": "preposition",
           "components": [],
-          "tone": "low",
+          "tone": "falling",
           "breakdown_explanation": ""
         },
         {
@@ -3907,22 +4006,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นะครับ",
-          "meaning": "～ですね（丁寧）",
-          "pronunciation_kana": "ナ・クラップ",
+          "text": "นะ",
+          "meaning": "〜ね（文末詞）",
+          "pronunciation_kana": "ナ",
           "pos": "particle",
-          "components": [
-            {
-              "text": "นะ",
-              "meaning": "～ね"
-            },
-            {
-              "text": "ครับ",
-              "meaning": "～です・ます"
-            }
-          ],
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นะ（～ね）」＋「ครับ（丁寧語）」の複合表現です。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
+          "pos": "particle",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         },
         {
           "text": "ทำ",
@@ -3943,40 +4042,40 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "รู้สึก",
-          "meaning": "感じる",
-          "pronunciation_kana": "ルースック",
+          "text": "รู้",
+          "meaning": "知る、分かる",
+          "pronunciation_kana": "ルー",
           "pos": "verb",
-          "components": [
-            {
-              "text": "รู้",
-              "meaning": "知る"
-            },
-            {
-              "text": "สึก",
-              "meaning": "感覚する"
-            }
-          ],
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「รู้（知る）」＋「สึก（感覚する）」で、感じるという意味になります。"
+          "breakdown_explanation": ""
         },
         {
-          "text": "มั่นใจ",
-          "meaning": "自信がある",
-          "pronunciation_kana": "マン・ジャイ",
+          "text": "สึก",
+          "meaning": "（感じるの構成要素）",
+          "pronunciation_kana": "スック",
           "pos": "verb",
-          "components": [
-            {
-              "text": "มั่น",
-              "meaning": "しっかりした"
-            },
-            {
-              "text": "ใจ",
-              "meaning": "心"
-            }
-          ],
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "มั่น",
+          "meaning": "確固たる・確実な",
+          "pronunciation_kana": "マン",
+          "pos": "adjective",
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「มั่น（確固たる）」＋「ใจ（心）」で、自信を持つことを意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ใจ",
+          "meaning": "心",
+          "pronunciation_kana": "ジャイ",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "ตลอด",
@@ -4015,40 +4114,40 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นะครับ",
-          "meaning": "～ですね（丁寧）",
-          "pronunciation_kana": "ナ・クラップ",
+          "text": "นะ",
+          "meaning": "〜ね（文末詞）",
+          "pronunciation_kana": "ナ",
           "pos": "particle",
-          "components": [
-            {
-              "text": "นะ",
-              "meaning": "～ね"
-            },
-            {
-              "text": "ครับ",
-              "meaning": "～です・ます"
-            }
-          ],
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นะ（～ね）」＋「ครับ（丁寧語）」の複合表現です。"
+          "breakdown_explanation": ""
         },
         {
-          "text": "ที่สำคัญ",
-          "meaning": "重要なことに",
-          "pronunciation_kana": "ティー・サムカン",
-          "pos": "adverb",
-          "components": [
-            {
-              "text": "ที่",
-              "meaning": "〜ところ"
-            },
-            {
-              "text": "สำคัญ",
-              "meaning": "重要"
-            }
-          ],
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
+          "pos": "particle",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ที่",
+          "meaning": "〜という場所・こと",
+          "pronunciation_kana": "ティー",
+          "pos": "conjunction",
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「ที่（〜な）」＋「สำคัญ（重要）」で「重要なことに」という副詞句を形成します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "สำคัญ",
+          "meaning": "重要である",
+          "pronunciation_kana": "サムカン",
+          "pos": "adjective",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
         },
         {
           "text": "เนี่ย",
@@ -4227,40 +4326,40 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นะครับ",
-          "meaning": "～ですね（丁寧）",
-          "pronunciation_kana": "ナ・クラップ",
+          "text": "นะ",
+          "meaning": "〜ね（文末詞）",
+          "pronunciation_kana": "ナ",
           "pos": "particle",
-          "components": [
-            {
-              "text": "นะ",
-              "meaning": "～ね"
-            },
-            {
-              "text": "ครับ",
-              "meaning": "～です・ます"
-            }
-          ],
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นะ（～ね）」＋「ครับ（丁寧語）」の複合表現です。"
+          "breakdown_explanation": ""
         },
         {
-          "text": "เพราะว่า",
-          "meaning": "なぜなら～だから",
-          "pronunciation_kana": "プロ・ワア",
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
+          "pos": "particle",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เพราะ",
+          "meaning": "なぜなら・〜だから",
+          "pronunciation_kana": "プロ",
           "pos": "conjunction",
-          "components": [
-            {
-              "text": "เพราะ",
-              "meaning": "理由"
-            },
-            {
-              "text": "ว่า",
-              "meaning": "～ということ"
-            }
-          ],
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ว่า",
+          "meaning": "〜ということ",
+          "pronunciation_kana": "ワ",
+          "pos": "conjunction",
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「เพราะ（～のせいで）」＋「ว่า（～ということ）」で、なぜなら～だからという意味の接続詞です。"
+          "breakdown_explanation": ""
         },
         {
           "text": "ตัว",
@@ -4371,22 +4470,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ที่ร่ม",
-          "meaning": "日陰・室内",
-          "pronunciation_kana": "ティー・ロム",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "ที่",
-              "meaning": "場所"
-            },
-            {
-              "text": "ร่ม",
-              "meaning": "日陰の・涼しい"
-            }
-          ],
+          "text": "ที่",
+          "meaning": "〜という場所・こと",
+          "pronunciation_kana": "ティー",
+          "pos": "conjunction",
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「ที่（場所）」＋「ร่ม（日陰の）」で、日光の当たらない場所や室内を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ร่ม",
+          "meaning": "傘",
+          "pronunciation_kana": "ロム",
+          "pos": "noun",
+          "components": [],
+          "tone": "falling",
+          "breakdown_explanation": ""
         },
         {
           "text": "ได้",
@@ -4416,22 +4515,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นะครับ",
-          "meaning": "～ですね（丁寧）",
-          "pronunciation_kana": "ナ・クラップ",
+          "text": "นะ",
+          "meaning": "〜ね（文末詞）",
+          "pronunciation_kana": "ナ",
           "pos": "particle",
-          "components": [
-            {
-              "text": "นะ",
-              "meaning": "～ね"
-            },
-            {
-              "text": "ครับ",
-              "meaning": "～です・ます"
-            }
-          ],
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นะ（～ね）」＋「ครับ（丁寧語）」の複合表現です。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ครับ",
+          "meaning": "（男性の）～です・ます（丁寧語の語尾）",
+          "pronunciation_kana": "クラップ",
+          "pos": "particle",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         }
       ]
     },
@@ -4703,19 +4802,68 @@
     },
     {
       "id": 22,
-      "words": []
+      "words": [
+        {
+          "text": "ปรบมือ",
+          "meaning": "拍手する",
+          "pronunciation_kana": "プロプ・ムー",
+          "pos": "verb",
+          "components": [
+            {
+              "text": "ปรบ",
+              "meaning": "叩く"
+            },
+            {
+              "text": "มือ",
+              "meaning": "手"
+            }
+          ],
+          "tone": "mid",
+          "breakdown_explanation": "「ปรบ（叩く）」＋「มือ（手）」で、手を叩く、つまり拍手することを意味します。"
+        }
+      ]
     },
     {
       "id": 23,
-      "words": []
+      "words": [
+        {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        }
+      ]
     },
     {
       "id": 24,
-      "words": []
+      "words": [
+        {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        }
+      ]
     },
     {
       "id": 25,
-      "words": []
+      "words": [
+        {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        }
+      ]
     },
     {
       "id": 26,
@@ -4805,7 +4953,26 @@
     },
     {
       "id": 27,
-      "words": []
+      "words": [
+        {
+          "text": "เสียง",
+          "meaning": "声、音",
+          "pronunciation_kana": "シアン",
+          "pos": "noun",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เชียร์",
+          "meaning": "応援する",
+          "pronunciation_kana": "チアー",
+          "pos": "verb",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": "英語の cheer に由来する外来語です。"
+        }
+      ]
     },
     {
       "id": 28,
@@ -4978,10 +5145,19 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แต",
-          "meaning": "（英語のブザーやホーンなどの音、またはその当て字）",
-          "pronunciation_kana": "テー",
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
           "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "แต่",
+          "meaning": "しかし",
+          "pronunciation_kana": "テー",
+          "pos": "conjunction",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -5117,6 +5293,33 @@
     {
       "id": 30,
       "words": [
+        {
+          "text": "เสียง",
+          "meaning": "声、音",
+          "pronunciation_kana": "シアン",
+          "pos": "noun",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เชียร์",
+          "meaning": "応援する",
+          "pronunciation_kana": "チアー",
+          "pos": "verb",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": "英語の cheer に由来する外来語です。"
+        },
+        {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
         {
           "text": "เรา",
           "meaning": "私たち",
@@ -5339,6 +5542,15 @@
           "breakdown_explanation": ""
         },
         {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
           "text": "ยาก",
           "meaning": "難しい",
           "pronunciation_kana": "ヤーーク",
@@ -5452,6 +5664,15 @@
           "breakdown_explanation": ""
         },
         {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
           "text": "จะ",
           "meaning": "〜だろう・〜する予定だ",
           "pronunciation_kana": "チャ",
@@ -5493,6 +5714,15 @@
           "breakdown_explanation": ""
         },
         {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
           "text": "สบาย",
           "meaning": "楽な、快適な",
           "pronunciation_kana": "サバーイ",
@@ -5517,6 +5747,33 @@
           "pos": "particle",
           "components": [],
           "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เสียง",
+          "meaning": "声、音",
+          "pronunciation_kana": "シアン",
+          "pos": "noun",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "กรีด",
+          "meaning": "引く・切る・（アイラインなどを）入れる",
+          "pronunciation_kana": "グリート",
+          "pos": "verb",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ร้อง",
+          "meaning": "叫ぶ、歌う",
+          "pronunciation_kana": "ローン",
+          "pos": "verb",
+          "components": [],
+          "tone": "high",
           "breakdown_explanation": ""
         },
         {
@@ -5545,6 +5802,24 @@
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
+        },
+        {
+          "text": "เสียง",
+          "meaning": "声、音",
+          "pronunciation_kana": "シアン",
+          "pos": "noun",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เชียร์",
+          "meaning": "応援する",
+          "pronunciation_kana": "チアー",
+          "pos": "verb",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": "英語の cheer に由来する外来語です。"
         }
       ]
     },
@@ -5558,6 +5833,15 @@
           "pos": "verb",
           "components": [],
           "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -5622,6 +5906,24 @@
           "components": [],
           "tone": "rising",
           "breakdown_explanation": ""
+        },
+        {
+          "text": "เสียง",
+          "meaning": "声、音",
+          "pronunciation_kana": "シアン",
+          "pos": "noun",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เชียร์",
+          "meaning": "応援する",
+          "pronunciation_kana": "チアー",
+          "pos": "verb",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": "英語の cheer に由来する外来語です。"
         }
       ]
     },
@@ -5701,22 +6003,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ไม่",
-          "meaning": "〜ない（否定）",
-          "pronunciation_kana": "マイ",
-          "pos": "adverb",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "มี",
-          "meaning": "ある、持つ",
-          "pronunciation_kana": "ミー",
+          "text": "ไม่มี",
+          "meaning": "ない",
+          "pronunciation_kana": "マイ・ミー",
           "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "components": [
+            {
+              "text": "ไม่",
+              "meaning": "〜ない"
+            },
+            {
+              "text": "มี",
+              "meaning": "ある・いる"
+            }
+          ],
+          "tone": "falling",
+          "breakdown_explanation": "「ไม่（〜ない）」＋「มี（ある）」で、存在しないことを表します。"
         },
         {
           "text": "ฉัน",
@@ -5737,10 +6039,46 @@
           "breakdown_explanation": ""
         },
         {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
           "text": "เธอ",
           "meaning": "あなた・彼女",
           "pronunciation_kana": "ター",
           "pos": "pronoun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เสียง",
+          "meaning": "声、音",
+          "pronunciation_kana": "シアン",
+          "pos": "noun",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ร้อง",
+          "meaning": "叫ぶ、歌う",
+          "pronunciation_kana": "ローン",
+          "pos": "verb",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -5891,6 +6229,15 @@
           "breakdown_explanation": ""
         },
         {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
           "text": "กับ",
           "meaning": "〜と",
           "pronunciation_kana": "ガップ",
@@ -6017,6 +6364,15 @@
           "breakdown_explanation": ""
         },
         {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
           "text": "ยิ้ม",
           "meaning": "微笑む、笑う",
           "pronunciation_kana": "イム",
@@ -6115,7 +6471,26 @@
     },
     {
       "id": 39,
-      "words": []
+      "words": [
+        {
+          "text": "เสียง",
+          "meaning": "声、音",
+          "pronunciation_kana": "シアン",
+          "pos": "noun",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เชียร์",
+          "meaning": "応援する",
+          "pronunciation_kana": "チアー",
+          "pos": "verb",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": "英語の cheer に由来する外来語です。"
+        }
+      ]
     },
     {
       "id": 40,
@@ -6127,6 +6502,15 @@
           "pos": "noun",
           "components": [],
           "tone": "rising",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -6193,12 +6577,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "คังวอน",
-          "meaning": "江原（地名などの誤認識・音写の可能性）",
-          "pronunciation_kana": "カン・ウォン",
+          "text": "คัง",
+          "meaning": "カン（固有名詞の一部）",
+          "pronunciation_kana": "カン",
           "pos": "noun",
           "components": [],
           "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "วอน",
+          "meaning": "ウォン（人名の一部）",
+          "pronunciation_kana": "ウォン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -6217,6 +6610,15 @@
           "pos": "verb",
           "components": [],
           "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เพลง",
+          "meaning": "歌・曲",
+          "pronunciation_kana": "ペーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -6329,15 +6731,6 @@
       "id": 42,
       "words": [
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "ชีวิต",
           "meaning": "命・人生",
           "pronunciation_kana": "チーウィット",
@@ -6442,15 +6835,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "ก็",
           "meaning": "〜もまた・それなら",
           "pronunciation_kana": "ゴー",
@@ -6496,13 +6880,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ซ้ำๆ",
-          "meaning": "繰り返し",
-          "pronunciation_kana": "サム・サム",
-          "pos": "adverb",
+          "text": "ซ้ำ",
+          "meaning": "繰り返す・再び",
+          "pronunciation_kana": "サム",
+          "pos": "verb",
           "components": [],
           "tone": "high",
-          "breakdown_explanation": "「ซ้ำ（繰り返す）」の重ね型（畳語）で、何度も繰り返す様子を表します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ๆ",
+          "meaning": "（畳語の繰り返し記号）",
+          "pronunciation_kana": "（直前の言葉を繰り返す）",
+          "pos": "particle",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "ก็",
@@ -6602,15 +6995,6 @@
           ],
           "tone": "rising",
           "breakdown_explanation": "「สุข（幸福）」＋「ใจ（心）」で、心が満たされ幸せであることを表します。"
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
         }
       ]
     },
@@ -6708,15 +7092,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "เรา",
           "meaning": "私たち",
           "pronunciation_kana": "ラオ",
@@ -6758,30 +7133,39 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เสียงเชียร์",
-          "meaning": "声援・歓声",
-          "pronunciation_kana": "シアン・チーア",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "เสียง",
-              "meaning": "声"
-            },
-            {
-              "text": "เชียร์",
-              "meaning": "応援する"
-            }
-          ],
-          "tone": "rising",
-          "breakdown_explanation": "「เสียง（声）」＋「เชียร์（英語のcheer由来の応援）」で、声援を意味します。"
-        },
-        {
-          "text": "วิ้ววิๆๆ",
-          "meaning": "ひゅーひゅー（歓声のオノマトペ）",
-          "pronunciation_kana": "ウィー・ウィー",
+          "text": "วิ้ว",
+          "meaning": "ヒュー（歓声）",
+          "pronunciation_kana": "ウィウ",
           "pos": "interjection",
           "components": [],
           "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "วิ",
+          "meaning": "ウィ（省略形）",
+          "pronunciation_kana": "ウィ",
+          "pos": "noun",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ๆ",
+          "meaning": "（畳語の繰り返し記号）",
+          "pronunciation_kana": "（直前の言葉を繰り返す）",
+          "pos": "particle",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ๆ",
+          "meaning": "（畳語の繰り返し記号）",
+          "pronunciation_kana": "（直前の言葉を繰り返す）",
+          "pos": "particle",
+          "components": [],
+          "tone": "mid",
           "breakdown_explanation": ""
         }
       ]
@@ -7218,22 +7602,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นักร้อง",
-          "meaning": "歌手",
-          "pronunciation_kana": "ナック・ローン",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "นัก",
-              "meaning": "〜家、専門家"
-            },
-            {
-              "text": "ร้อง",
-              "meaning": "歌う"
-            }
-          ],
+          "text": "นัก",
+          "meaning": "〜家・専門家・愛好家",
+          "pronunciation_kana": "ナック",
+          "pos": "prefix",
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นัก（〜する人）」＋「ร้อง（歌う）」で「歌手」を表す複合語です。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ร้อง",
+          "meaning": "叫ぶ、歌う",
+          "pronunciation_kana": "ローン",
+          "pos": "verb",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         },
         {
           "text": "ด้วย",
@@ -7268,22 +7652,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นักแสดง",
-          "meaning": "俳優・役者",
-          "pronunciation_kana": "ナック・萨戴ング",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "นัก",
-              "meaning": "～家（専門家）"
-            },
-            {
-              "text": "แสดง",
-              "meaning": "演じる・表現する"
-            }
-          ],
+          "text": "นัก",
+          "meaning": "〜家・専門家・愛好家",
+          "pronunciation_kana": "ナック",
+          "pos": "prefix",
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นัก（～する人）」＋「แสดง（演じる）」で俳優を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "แสดง",
+          "meaning": "表す・示す・表現する",
+          "pronunciation_kana": "サダーン",
+          "pos": "verb",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
         },
         {
           "text": "ด้วย",
@@ -7985,22 +8369,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "มากๆ",
+          "text": "มาก",
           "meaning": "とても",
-          "pronunciation_kana": "マーク・マーク",
+          "pronunciation_kana": "マーク",
           "pos": "adverb",
-          "components": [
-            {
-              "text": "มาก",
-              "meaning": "とても"
-            },
-            {
-              "text": "ๆ",
-              "meaning": "畳語記号"
-            }
-          ],
+          "components": [],
+          "tone": "falling",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ๆ",
+          "meaning": "（畳語の繰り返し記号）",
+          "pronunciation_kana": "（直前の言葉を繰り返す）",
+          "pos": "particle",
+          "components": [],
           "tone": "mid",
-          "breakdown_explanation": "「มาก（とても）」の繰り返しで、程度をさらに強調しています。"
+          "breakdown_explanation": ""
         },
         {
           "text": "ร่วม",
@@ -8039,22 +8423,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "มากๆ",
+          "text": "มาก",
           "meaning": "とても",
-          "pronunciation_kana": "マーク・マーク",
+          "pronunciation_kana": "マーク",
           "pos": "adverb",
-          "components": [
-            {
-              "text": "มาก",
-              "meaning": "とても"
-            },
-            {
-              "text": "ๆ",
-              "meaning": "畳語記号"
-            }
-          ],
+          "components": [],
+          "tone": "falling",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ๆ",
+          "meaning": "（畳語の繰り返し記号）",
+          "pronunciation_kana": "（直前の言葉を繰り返す）",
+          "pos": "particle",
+          "components": [],
           "tone": "mid",
-          "breakdown_explanation": "「มาก（とても）」の繰り返しで、程度をさらに強調しています。"
+          "breakdown_explanation": ""
         },
         {
           "text": "ด้วย",
@@ -8152,15 +8536,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เสียงหัวเราะ",
-          "meaning": "笑い声",
-          "pronunciation_kana": "シアン・フアロア",
-          "pos": "noun",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "ถึง",
           "meaning": "到達する、着く",
           "pronunciation_kana": "トゥン",
@@ -8170,22 +8545,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นักร้อง",
-          "meaning": "歌手",
-          "pronunciation_kana": "ナック・ローン",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "นัก",
-              "meaning": "〜家、専門家"
-            },
-            {
-              "text": "ร้อง",
-              "meaning": "歌う"
-            }
-          ],
+          "text": "นัก",
+          "meaning": "〜家・専門家・愛好家",
+          "pronunciation_kana": "ナック",
+          "pos": "prefix",
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นัก（〜する人）」＋「ร้อง（歌う）」で「歌手」を表す複合語です。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ร้อง",
+          "meaning": "叫ぶ、歌う",
+          "pronunciation_kana": "ローン",
+          "pos": "verb",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         },
         {
           "text": "หลัง",
@@ -8331,44 +8706,7 @@
     },
     {
       "id": 54,
-      "words": [
-        {
-          "text": "เสียงเชียร์",
-          "meaning": "声援・歓声",
-          "pronunciation_kana": "シアン・チーア",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "เสียง",
-              "meaning": "声"
-            },
-            {
-              "text": "เชียร์",
-              "meaning": "応援する"
-            }
-          ],
-          "tone": "rising",
-          "breakdown_explanation": "「เสียง（声）」＋「เชียร์（英語のcheer由来の応援）」で、声援を意味します。"
-        },
-        {
-          "text": "เสียงกรีดร้อง",
-          "meaning": "悲鳴・歓声",
-          "pronunciation_kana": "シアン・キリート・ローン",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "เสียง",
-              "meaning": "声・音"
-            },
-            {
-              "text": "กรีดร้อง",
-              "meaning": "叫ぶ"
-            }
-          ],
-          "tone": "high",
-          "breakdown_explanation": "「เสียง（声）」＋「กรีดร้อง（叫ぶ）」で、歓声や悲鳴を表します。"
-        }
-      ]
+      "words": []
     },
     {
       "id": 55,
@@ -8437,13 +8775,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ดีๆ",
-          "meaning": "良い、素晴らしい",
-          "pronunciation_kana": "ディー・ディー",
+          "text": "ดี",
+          "meaning": "良い",
+          "pronunciation_kana": "ディー",
           "pos": "adjective",
           "components": [],
           "tone": "mid",
-          "breakdown_explanation": "「ดี（良い）」の重ね型で、より良いことやたくさんの良いものを表します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ๆ",
+          "meaning": "（畳語の繰り返し記号）",
+          "pronunciation_kana": "（直前の言葉を繰り返す）",
+          "pos": "particle",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "ดี",
@@ -8708,15 +9055,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เสียงหัวเราะ",
-          "meaning": "笑い声",
-          "pronunciation_kana": "シアン・フアロア",
-          "pos": "noun",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "เก่ง",
           "meaning": "得意な、上手な",
           "pronunciation_kana": "ゲーン",
@@ -8913,15 +9251,6 @@
           "components": [],
           "tone": "high",
           "breakdown_explanation": ""
-        },
-        {
-          "text": "เสียงหัวเราะ",
-          "meaning": "笑い声",
-          "pronunciation_kana": "シアン・フアロア",
-          "pos": "noun",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
         }
       ]
     },
@@ -9046,22 +9375,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นักแสดง",
-          "meaning": "俳優・役者",
-          "pronunciation_kana": "ナック・萨戴ング",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "นัก",
-              "meaning": "～家（専門家）"
-            },
-            {
-              "text": "แสดง",
-              "meaning": "演じる・表現する"
-            }
-          ],
+          "text": "นัก",
+          "meaning": "〜家・専門家・愛好家",
+          "pronunciation_kana": "ナック",
+          "pos": "prefix",
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นัก（～する人）」＋「แสดง（演じる）」で俳優を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "แสดง",
+          "meaning": "表す・示す・表現する",
+          "pronunciation_kana": "サダーン",
+          "pos": "verb",
+          "components": [],
+          "tone": "rising",
+          "breakdown_explanation": ""
         },
         {
           "text": "ว่า",
@@ -9082,22 +9411,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นักร้อง",
-          "meaning": "歌手",
-          "pronunciation_kana": "ナック・ローン",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "นัก",
-              "meaning": "〜家、専門家"
-            },
-            {
-              "text": "ร้อง",
-              "meaning": "歌う"
-            }
-          ],
+          "text": "นัก",
+          "meaning": "〜家・専門家・愛好家",
+          "pronunciation_kana": "ナック",
+          "pos": "prefix",
+          "components": [],
           "tone": "high",
-          "breakdown_explanation": "「นัก（〜する人）」＋「ร้อง（歌う）」で「歌手」を表す複合語です。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ร้อง",
+          "meaning": "叫ぶ、歌う",
+          "pronunciation_kana": "ローン",
+          "pos": "verb",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
         }
       ]
     },
@@ -9112,49 +9441,12 @@
           "components": [],
           "tone": "high",
           "breakdown_explanation": ""
-        },
-        {
-          "text": "เสียงกรีดร้อง",
-          "meaning": "悲鳴・歓声",
-          "pronunciation_kana": "シアン・キリート・ローン",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "เสียง",
-              "meaning": "声・音"
-            },
-            {
-              "text": "กรีดร้อง",
-              "meaning": "叫ぶ"
-            }
-          ],
-          "tone": "high",
-          "breakdown_explanation": "「เสียง（声）」＋「กรีดร้อง（叫ぶ）」で、歓声や悲鳴を表します。"
         }
       ]
     },
     {
       "id": 60,
-      "words": [
-        {
-          "text": "เสียงเชียร์",
-          "meaning": "声援・歓声",
-          "pronunciation_kana": "シアン・チーア",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "เสียง",
-              "meaning": "声"
-            },
-            {
-              "text": "เชียร์",
-              "meaning": "応援する"
-            }
-          ],
-          "tone": "rising",
-          "breakdown_explanation": "「เสียง（声）」＋「เชียร์（英語のcheer由来の応援）」で、声援を意味します。"
-        }
-      ]
+      "words": []
     },
     {
       "id": 61,
@@ -9444,27 +9736,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เอา",
-          "meaning": "取る、欲しい",
-          "pronunciation_kana": "アオ",
-          "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "จริงๆ",
-          "meaning": "本当に",
-          "pronunciation_kana": "ジン・ジン",
+          "text": "เอาจริงๆ",
+          "meaning": "本当に、正直に言って",
+          "pronunciation_kana": "アオ・ジンジン",
           "pos": "adverb",
           "components": [
             {
+              "text": "เอา",
+              "meaning": "取る・する"
+            },
+            {
               "text": "จริง",
-              "meaning": "本当"
+              "meaning": "本当の"
             }
           ],
-          "tone": "low",
-          "breakdown_explanation": "「จริง（本当）」を重ねて強調した表現です。"
+          "tone": "mid",
+          "breakdown_explanation": "「เอา（～にする）」＋「จริง（本当）」の繰り返しで、本気で・マジでという意味になります。"
         },
         {
           "text": "มี",
@@ -9698,24 +9985,6 @@
       "id": 65,
       "words": [
         {
-          "text": "ๆ",
-          "meaning": "（畳語の繰り返し記号）",
-          "pronunciation_kana": "（直前の言葉を繰り返す）",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ๆ",
-          "meaning": "（畳語の繰り返し記号）",
-          "pronunciation_kana": "（直前の言葉を繰り返す）",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "คน",
           "meaning": "人",
           "pronunciation_kana": "コン",
@@ -9880,24 +10149,6 @@
           "pos": "interjection",
           "components": [],
           "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
-          "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "หัวเราะ",
-          "meaning": "笑う",
-          "pronunciation_kana": "フワ・ロラ",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -10104,12 +10355,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โฟิร์ท",
+          "text": "โฟร์ท",
           "meaning": "フォート（人名）",
           "pronunciation_kana": "フォート",
           "pos": "noun",
           "components": [],
-          "tone": "high",
+          "tone": "falling",
           "breakdown_explanation": ""
         },
         {
@@ -10194,12 +10445,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โฟิร์ท",
+          "text": "โฟร์ท",
           "meaning": "フォート（人名）",
           "pronunciation_kana": "フォート",
           "pos": "noun",
           "components": [],
-          "tone": "high",
+          "tone": "falling",
           "breakdown_explanation": ""
         },
         {
@@ -10830,22 +11081,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ตอน",
-          "meaning": "〜の時",
-          "pronunciation_kana": "トーン",
+          "text": "ตอนนี้",
+          "meaning": "今・現在",
+          "pronunciation_kana": "トーン・ニー",
           "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "นี้",
-          "meaning": "この、ここ",
-          "pronunciation_kana": "ニー",
-          "pos": "determiner",
-          "components": [],
+          "components": [
+            {
+              "text": "ตอน",
+              "meaning": "時期・時間"
+            },
+            {
+              "text": "นี้",
+              "meaning": "この"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ตอน（時期）」＋「นี้（この）」で、現在・今を意味します。"
         },
         {
           "text": "คุณ",
@@ -11453,22 +11704,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ไม่",
-          "meaning": "〜ない（否定）",
-          "pronunciation_kana": "マイ",
-          "pos": "adverb",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ใช่",
-          "meaning": "そうだ・～ではないか",
-          "pronunciation_kana": "チャイ",
+          "text": "ไม่ใช่",
+          "meaning": "違う、そうではない",
+          "pronunciation_kana": "マイ・チャイ",
           "pos": "verb",
-          "components": [],
+          "components": [
+            {
+              "text": "ไม่",
+              "meaning": "〜ない"
+            },
+            {
+              "text": "ใช่",
+              "meaning": "そうだ"
+            }
+          ],
           "tone": "falling",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ไม่（〜ない）」＋「ใช่（そうだ）」で、そうではないことを表します。"
         },
         {
           "text": "บอยแบนด์",
@@ -12265,9 +12516,9 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โฟิร์ท",
-          "meaning": "フォート（人名）",
-          "pronunciation_kana": "フォート",
+          "text": "ฟอร์ด",
+          "meaning": "フォード（人名）",
+          "pronunciation_kana": "フォード",
           "pos": "noun",
           "components": [],
           "tone": "high",
@@ -12751,22 +13002,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ร้อน",
-          "meaning": "暑い・熱い",
-          "pronunciation_kana": "ローン",
-          "pos": "adjective",
-          "components": [],
+          "text": "ร้อนใน",
+          "meaning": "口内炎",
+          "pronunciation_kana": "ローン・ナイ",
+          "pos": "noun",
+          "components": [
+            {
+              "text": "ร้อน",
+              "meaning": "熱い"
+            },
+            {
+              "text": "ใน",
+              "meaning": "中"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ใน",
-          "meaning": "〜の中・〜において",
-          "pronunciation_kana": "ナイ",
-          "pos": "preposition",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ร้อน（熱い）」＋「ใน（中）」で、口の中にできる口内炎を指す慣用表現です。"
         },
         {
           "text": "สวา",
@@ -13144,30 +13395,12 @@
       "id": 85,
       "words": [
         {
-          "text": "[",
-          "meaning": "[",
-          "pronunciation_kana": "-",
-          "pos": "symbol",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เสียงหัวเราะ",
-          "meaning": "笑い声",
-          "pronunciation_kana": "シアン・フアロア",
-          "pos": "noun",
+          "text": "[เสียงหัวเราะ]",
+          "meaning": "（笑い声）",
+          "pronunciation_kana": "シアン・フワロハ",
+          "pos": "interjection",
           "components": [],
           "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "]",
-          "meaning": "]",
-          "pronunciation_kana": "-",
-          "pos": "symbol",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         }
       ]
@@ -14342,21 +14575,10 @@
           "breakdown_explanation": "「ใน（〜において）」＋「การ（名詞化）」で「〜することにおいて」という意味を作ります。"
         },
         {
-          "text": "แบ",
-          "meaning": "〜のような（スラング的短縮形）",
-          "pronunciation_kana": "ベ",
-          "pos": "noun",
+          "text": "แบโย",
+          "pos": "unknown",
           "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "โย",
-          "meaning": "Yo!",
-          "pronunciation_kana": "ヨー",
-          "pos": "interjection",
-          "components": [],
-          "tone": "mid",
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -14369,12 +14591,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ใช่มั้",
-          "meaning": "そうですよね？",
-          "pronunciation_kana": "チャイ・マ",
-          "pos": "particle",
+          "text": "ใชมั้",
+          "pos": "unknown",
           "components": [],
-          "tone": "high",
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -14586,37 +14806,39 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "วัน",
-          "meaning": "日",
-          "pronunciation_kana": "ワン",
+          "text": "วันนี้",
+          "meaning": "今日",
+          "pronunciation_kana": "ワン・ニー",
           "pos": "noun",
-          "components": [],
+          "components": [
+            {
+              "text": "วัน",
+              "meaning": "日"
+            },
+            {
+              "text": "นี้",
+              "meaning": "この"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「วัน（日）」＋「นี้（この）」で「今日」を意味します。"
         },
         {
-          "text": "นี้",
-          "meaning": "この、ここ",
-          "pronunciation_kana": "ニー",
-          "pos": "determiner",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "โฟ",
-          "meaning": "フォア（フォアグラのフォア）",
-          "pronunciation_kana": "フォー",
+          "text": "โฟส",
+          "meaning": "フォース（人名）",
+          "pronunciation_kana": "フォース",
           "pos": "noun",
           "components": [],
           "tone": "falling",
           "breakdown_explanation": ""
         },
         {
-          "text": "สลอง",
-          "pos": "unknown",
+          "text": "ลอง",
+          "meaning": "試す・～してみる",
+          "pronunciation_kana": "ローン",
+          "pos": "verb",
           "components": [],
-          "tone": "",
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -14755,21 +14977,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ขุด",
-          "meaning": "掘る",
-          "pronunciation_kana": "クット",
-          "pos": "verb",
+          "text": "ขุดพล",
+          "pos": "unknown",
           "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "พล",
-          "meaning": "軍・力",
-          "pronunciation_kana": "ポン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -14884,10 +15095,21 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "รู้นาย",
-          "pos": "unknown",
+          "text": "รู้",
+          "meaning": "知る、分かる",
+          "pronunciation_kana": "ルー",
+          "pos": "verb",
           "components": [],
-          "tone": "",
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นาย",
+          "meaning": "氏・ミスター",
+          "pronunciation_kana": "ナーイ",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -15329,49 +15551,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "องค์ชาย",
-          "meaning": "王子",
-          "pronunciation_kana": "オン・チャาย",
+          "text": "องค์",
+          "meaning": "体・要素（องค์ประกอบの一部）",
+          "pronunciation_kana": "オン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "องค์",
-              "meaning": "身分が高いものの数え方・身体"
-            },
-            {
-              "text": "ชาย",
-              "meaning": "男性"
-            }
-          ],
+          "components": [],
           "tone": "mid",
-          "breakdown_explanation": "「องค์（尊称）」＋「ชาย（男性）」で、王子を意味します。"
-        },
-        {
-          "text": "เป็น",
-          "meaning": "〜である、なる",
-          "pronunciation_kana": "ペン",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
           "breakdown_explanation": ""
         },
         {
-          "text": "นายแบบ",
-          "meaning": "男性モデル",
-          "pronunciation_kana": "ナーイ・バエプ",
+          "text": "ชาย",
+          "meaning": "男・男性",
+          "pronunciation_kana": "チャーイ",
           "pos": "noun",
-          "components": [
-            {
-              "text": "นาย",
-              "meaning": "男性・氏"
-            },
-            {
-              "text": "แบบ",
-              "meaning": "モデル・型"
-            }
-          ],
-          "tone": "falling",
-          "breakdown_explanation": "「นาย（男性）」＋「แบบ（モデル）」で、男性モデルを意味する複合語です。"
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "เป็น",
@@ -15383,22 +15578,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ผู้ชาย",
-          "meaning": "男性",
-          "pronunciation_kana": "プー・チャาย",
+          "text": "นาย",
+          "meaning": "氏・ミスター",
+          "pronunciation_kana": "ナーイ",
           "pos": "noun",
-          "components": [
-            {
-              "text": "ผู้",
-              "meaning": "人"
-            },
-            {
-              "text": "ชาย",
-              "meaning": "男"
-            }
-          ],
-          "tone": "falling",
-          "breakdown_explanation": "「ผู้（人）」＋「ชาย（男）」で、男性を意味します。"
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "แบบ",
+          "meaning": "型、このように",
+          "pronunciation_kana": "ベープ",
+          "pos": "noun",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
         },
         {
           "text": "เป็น",
@@ -15410,9 +15605,45 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ดีเจ",
-          "meaning": "DJ",
-          "pronunciation_kana": "ディージェー",
+          "text": "ผู้",
+          "meaning": "者、人（接頭辞）",
+          "pronunciation_kana": "プウ",
+          "pos": "prefix",
+          "components": [],
+          "tone": "falling",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ชาย",
+          "meaning": "男・男性",
+          "pronunciation_kana": "チャーイ",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เป็น",
+          "meaning": "〜である、なる",
+          "pronunciation_kana": "ペン",
+          "pos": "verb",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ดี",
+          "meaning": "良い",
+          "pronunciation_kana": "ディー",
+          "pos": "adjective",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เจ",
+          "meaning": "ジェー（人名）",
+          "pronunciation_kana": "ジェー",
           "pos": "noun",
           "components": [],
           "tone": "mid",
@@ -15753,31 +15984,40 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ว่าเป็น",
-          "meaning": "〜ということである",
-          "pronunciation_kana": "ワー・ペン",
+          "text": "ว่า",
+          "meaning": "〜ということ",
+          "pronunciation_kana": "ワ",
           "pos": "conjunction",
           "components": [],
           "tone": "falling",
           "breakdown_explanation": ""
         },
         {
-          "text": "เจ้านาย",
-          "meaning": "主人、ボス",
-          "pronunciation_kana": "ジャオ・ナアイ",
+          "text": "เป็น",
+          "meaning": "〜である、なる",
+          "pronunciation_kana": "ペン",
+          "pos": "verb",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "เจ้า",
+          "meaning": "主人・～ちゃん（愛称接頭辞）",
+          "pronunciation_kana": "チャオ",
           "pos": "noun",
-          "components": [
-            {
-              "text": "เจ้า",
-              "meaning": "持ち主・主"
-            },
-            {
-              "text": "นาย",
-              "meaning": "主人・上司"
-            }
-          ],
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「เจ้า（主）」＋「นาย（主人・上司）」で、ご主人様や上司を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นาย",
+          "meaning": "氏・ミスター",
+          "pronunciation_kana": "ナーイ",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "อ่ะ",
@@ -15798,22 +16038,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เจ้านาย",
-          "meaning": "主人、ボス",
-          "pronunciation_kana": "ジャオ・ナアイ",
+          "text": "เจ้า",
+          "meaning": "主人・～ちゃん（愛称接頭辞）",
+          "pronunciation_kana": "チャオ",
           "pos": "noun",
-          "components": [
-            {
-              "text": "เจ้า",
-              "meaning": "持ち主・主"
-            },
-            {
-              "text": "นาย",
-              "meaning": "主人・上司"
-            }
-          ],
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「เจ้า（主）」＋「นาย（主人・上司）」で、ご主人様や上司を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นาย",
+          "meaning": "氏・ミスター",
+          "pronunciation_kana": "ナーイ",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "เพราะ",
@@ -15843,22 +16083,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เจ้านาย",
-          "meaning": "主人、ボス",
-          "pronunciation_kana": "ジャオ・ナアイ",
+          "text": "เจ้า",
+          "meaning": "主人・～ちゃん（愛称接頭辞）",
+          "pronunciation_kana": "チャオ",
           "pos": "noun",
-          "components": [
-            {
-              "text": "เจ้า",
-              "meaning": "持ち主・主"
-            },
-            {
-              "text": "นาย",
-              "meaning": "主人・上司"
-            }
-          ],
+          "components": [],
           "tone": "falling",
-          "breakdown_explanation": "「เจ้า（主）」＋「นาย（主人・上司）」で、ご主人様や上司を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นาย",
+          "meaning": "氏・ミスター",
+          "pronunciation_kana": "ナーイ",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "เป็น",
@@ -16157,21 +16397,21 @@
       "id": 101,
       "words": [
         {
-          "text": "เ้า",
-          "meaning": "（発音のゆらぎ・フィラー）",
-          "pronunciation_kana": "オオ",
-          "pos": "particle",
+          "text": "เข้า",
+          "meaning": "入る",
+          "pronunciation_kana": "カオ",
+          "pos": "verb",
           "components": [],
           "tone": "falling",
           "breakdown_explanation": ""
         },
         {
-          "text": "แรป",
-          "meaning": "ラップする",
+          "text": "แร็ป",
+          "meaning": "ラップ",
           "pronunciation_kana": "ラップ",
-          "pos": "verb",
+          "pos": "noun",
           "components": [],
-          "tone": "mid",
+          "tone": "high",
           "breakdown_explanation": ""
         },
         {
@@ -16202,15 +16442,6 @@
           "breakdown_explanation": "「อย่างนี้（このように）」の口語的な短縮形で、カジュアルに「〜みたいな感じ」を表します。"
         },
         {
-          "text": "เ",
-          "meaning": "（音声の断片）",
-          "pronunciation_kana": "エ",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "เป็น",
           "meaning": "〜である、なる",
           "pronunciation_kana": "ペン",
@@ -16220,31 +16451,26 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นัก",
-          "meaning": "〜家・専門家・愛好家",
-          "pronunciation_kana": "ナック",
-          "pos": "prefix",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "แต่ง",
-          "meaning": "飾る・化粧する",
-          "pronunciation_kana": "ターン",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
+          "text": "นักแต่งเพลง",
+          "meaning": "作詞・作曲家、ソングライター",
+          "pronunciation_kana": "ナック・テーン・プレーン",
           "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "components": [
+            {
+              "text": "นัก",
+              "meaning": "~家、~者"
+            },
+            {
+              "text": "แต่ง",
+              "meaning": "創る、装飾する"
+            },
+            {
+              "text": "เพลง",
+              "meaning": "歌、曲"
+            }
+          ],
+          "tone": "low",
+          "breakdown_explanation": "「นัก（〜家）」＋「แต่ง（創る）」＋「เพลง（曲）」で、作曲家・作詞家を意味します。"
         },
         {
           "text": "อะไร",
@@ -16472,7 +16698,7 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นพัฒ",
+          "text": "นภัทร",
           "pos": "unknown",
           "components": [],
           "tone": "",
@@ -16493,60 +16719,44 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ปากี้",
-          "meaning": "プラッギー（人名）",
-          "pronunciation_kana": "パーキー",
+          "text": "ปาล์ม",
+          "meaning": "パーム（人名）",
+          "pronunciation_kana": "パーム",
           "pos": "noun",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ไม่",
-          "meaning": "〜ない（否定）",
-          "pronunciation_kana": "マイ",
-          "pos": "adverb",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ใช่",
-          "meaning": "そうだ・～ではないか",
-          "pronunciation_kana": "チャイ",
-          "pos": "verb",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "วิล",
-          "pos": "unknown",
-          "components": [],
-          "tone": "",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "i",
-          "meaning": "ミニマルの続き",
-          "pronunciation_kana": "アイ",
-          "pos": "suffix",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
         },
         {
-          "text": "มไ",
+          "text": "ไม่ใช่",
+          "meaning": "違う、そうではない",
+          "pronunciation_kana": "マイ・チャイ",
+          "pos": "verb",
+          "components": [
+            {
+              "text": "ไม่",
+              "meaning": "〜ない"
+            },
+            {
+              "text": "ใช่",
+              "meaning": "そうだ"
+            }
+          ],
+          "tone": "falling",
+          "breakdown_explanation": "「ไม่（〜ない）」＋「ใช่（そうだ）」で、そうではないことを表します。"
+        },
+        {
+          "text": "วิลเลียม",
           "pos": "unknown",
           "components": [],
           "tone": "",
           "breakdown_explanation": ""
         },
         {
-          "text": "แคน",
-          "meaning": "ハン（人名の一部）",
-          "pronunciation_kana": "ケーン",
-          "pos": "noun",
+          "text": "ไค",
+          "meaning": "（Likeのタイ語表記ゆれ・高評価）",
+          "pronunciation_kana": "カイ",
+          "pos": "foreign",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -16579,21 +16789,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "uck",
-          "meaning": "uck（英語表記の一部）",
-          "pronunciation_kana": "アック",
+          "text": "ฟักกลิ้ง",
           "pos": "unknown",
           "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ี้",
-          "meaning": "（音の連続を示す補助）",
-          "pronunciation_kana": "イー",
-          "pos": "particle",
-          "components": [],
-          "tone": "falling",
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -16624,7 +16823,7 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "บิ้น",
+          "text": "บิ๊น",
           "pos": "unknown",
           "components": [],
           "tone": "",
@@ -16649,21 +16848,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เชา",
-          "meaning": "（固有名詞の一部、またはチュウ・イーロン等の中国名のタイ語転写の断片）",
-          "pronunciation_kana": "チャオ",
-          "pos": "noun",
+          "text": "เชาเชา",
+          "pos": "unknown",
           "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ๆ",
-          "meaning": "（畳語の繰り返し記号）",
-          "pronunciation_kana": "（直前の言葉を繰り返す）",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -16690,18 +16878,9 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ยัง",
-          "meaning": "まだ",
-          "pronunciation_kana": "ヤン",
-          "pos": "adverb",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ไง",
-          "meaning": "どうやって・どのように",
-          "pronunciation_kana": "ガイ",
+          "text": "ยังไง",
+          "meaning": "どのように・どう",
+          "pronunciation_kana": "ヤン・ガイ",
           "pos": "pronoun",
           "components": [],
           "tone": "mid",
@@ -16717,22 +16896,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ตัว",
-          "meaning": "体、自分",
-          "pronunciation_kana": "トゥア",
+          "text": "ตัวละคร",
+          "meaning": "キャラクター・登場人物",
+          "pronunciation_kana": "トゥア・ラコーン",
           "pos": "noun",
-          "components": [],
+          "components": [
+            {
+              "text": "ตัว",
+              "meaning": "体・〜体（分類名詞）"
+            },
+            {
+              "text": "ละคร",
+              "meaning": "劇・ドラマ"
+            }
+          ],
           "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ละคร",
-          "meaning": "ドラマ",
-          "pronunciation_kana": "ラコーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ตัว（体・実体）」＋「ละคร（劇）」で、劇の登場人物やキャラクターを意味します。"
         },
         {
           "text": "ลับ",
@@ -16744,22 +16923,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ม้า",
-          "meaning": "馬",
-          "pronunciation_kana": "マー",
+          "text": "ม้ามืด",
+          "meaning": "ダークホース",
+          "pronunciation_kana": "マー・ムート",
           "pos": "noun",
-          "components": [],
+          "components": [
+            {
+              "text": "ม้า",
+              "meaning": "馬"
+            },
+            {
+              "text": "มืด",
+              "meaning": "暗い"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "มืด",
-          "meaning": "暗い",
-          "pronunciation_kana": "ムート",
-          "pos": "adjective",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ม้า（馬）」＋「มืด（暗い）」で、予期せぬ活躍をする「ダークホース」を意味する慣用句です。"
         },
         {
           "text": "พี่",
@@ -16798,15 +16977,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "พ",
-          "meaning": "ポ（文字の断片）",
-          "pronunciation_kana": "ポー",
-          "pos": "particle",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "คิม",
           "meaning": "キム",
           "pronunciation_kana": "キム",
@@ -16816,10 +16986,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "จิง",
-          "meaning": "本当の（จริงの誤記）",
+          "text": "จิน",
+          "meaning": "（人名や固有名詞・音声の断片）",
           "pronunciation_kana": "ジン",
-          "pos": "adjective",
+          "pos": "unknown",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -16841,21 +17011,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "จิน",
-          "meaning": "（人名や固有名詞・音声の断片）",
-          "pronunciation_kana": "ジン",
+          "text": "จินวุก",
           "pos": "unknown",
           "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "วุก",
-          "meaning": "（不明瞭な表現）",
-          "pronunciation_kana": "ウック",
-          "pos": "noun",
-          "components": [],
-          "tone": "high",
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -16882,28 +17041,10 @@
       "id": 104,
       "words": [
         {
-          "text": "อัส",
-          "meaning": "（コーラス/Chorusの一部）",
-          "pronunciation_kana": "アス",
+          "text": "ภูวิน",
+          "meaning": "プーウィン（人名）",
+          "pronunciation_kana": "プー・ウィン",
           "pos": "noun",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ภู",
-          "meaning": "山",
-          "pronunciation_kana": "プー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "วิน",
-          "meaning": "ウィン（勝者・名前の一部）",
-          "pronunciation_kana": "ウィン",
-          "pos": "proper noun",
           "components": [],
           "tone": "high",
           "breakdown_explanation": ""
@@ -16936,22 +17077,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ฟัน",
-          "meaning": "歯・ファン（音声認識のゆれ）",
-          "pronunciation_kana": "ファン",
-          "pos": "noun",
-          "components": [],
+          "text": "ฟันธง",
+          "meaning": "断言する・言い切る",
+          "pronunciation_kana": "ファン・トン",
+          "pos": "verb",
+          "components": [
+            {
+              "text": "ฟัน",
+              "meaning": "切る・斬る"
+            },
+            {
+              "text": "ธง",
+              "meaning": "旗"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ธง",
-          "meaning": "旗",
-          "pronunciation_kana": "トン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ฟัน（切る）」＋「ธง（旗）」で、旗竿を切り倒すような決然とした様子から「断言する」という意味になります。"
         },
         {
           "text": "เลย",
@@ -16972,22 +17113,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "นัก",
-          "meaning": "〜家・専門家・愛好家",
-          "pronunciation_kana": "ナック",
-          "pos": "prefix",
-          "components": [],
+          "text": "นักร้อง",
+          "meaning": "歌手",
+          "pronunciation_kana": "ナック・ローン",
+          "pos": "noun",
+          "components": [
+            {
+              "text": "นัก",
+              "meaning": "〜家、専門家"
+            },
+            {
+              "text": "ร้อง",
+              "meaning": "歌う"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร้อง",
-          "meaning": "叫ぶ、歌う",
-          "pronunciation_kana": "ローン",
-          "pos": "verb",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「นัก（〜する人）」＋「ร้อง（歌う）」で「歌手」を表す複合語です。"
         },
         {
           "text": "กำแพง",
@@ -16999,21 +17140,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "หมาย",
-          "meaning": "意味する・目印",
-          "pronunciation_kana": "マアイ",
-          "pos": "verb",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เลข",
-          "meaning": "番号・数字",
-          "pronunciation_kana": "レーク",
+          "text": "หมายเลข",
+          "meaning": "番号、ナンバー",
+          "pronunciation_kana": "マイレーク",
           "pos": "noun",
           "components": [],
-          "tone": "falling",
+          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -17044,20 +17176,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เจ๊า",
-          "pos": "unknown",
-          "components": [],
-          "tone": "",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "นาย",
-          "meaning": "氏・ミスター",
-          "pronunciation_kana": "ナーイ",
+          "text": "เจ้านาย",
+          "meaning": "主人、ボス",
+          "pronunciation_kana": "ジャオ・ナアイ",
           "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "components": [
+            {
+              "text": "เจ้า",
+              "meaning": "持ち主・主"
+            },
+            {
+              "text": "นาย",
+              "meaning": "主人・上司"
+            }
+          ],
+          "tone": "falling",
+          "breakdown_explanation": "「เจ้า（主）」＋「นาย（主人・上司）」で、ご主人様や上司を意味します。"
         },
         {
           "text": "ครับ",
@@ -17155,10 +17289,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "Fel",
-          "pos": "unknown",
+          "text": "เฟล",
+          "meaning": "失敗する・がっかりする（英語のfailから）",
+          "pronunciation_kana": "フェール",
+          "pos": "verb",
           "components": [],
-          "tone": "",
+          "tone": "mid",
           "breakdown_explanation": ""
         }
       ]
@@ -17194,15 +17330,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "ฉัน",
           "meaning": "私",
           "pronunciation_kana": "シャン",
@@ -17221,12 +17348,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เลื่อน",
-          "meaning": "移動する・ずらす",
-          "pronunciation_kana": "ルアン",
+          "text": "ลืม",
+          "meaning": "忘れる",
+          "pronunciation_kana": "ルーム",
           "pos": "verb",
           "components": [],
-          "tone": "falling",
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -17266,21 +17393,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เท่า",
-          "meaning": "～ほど",
-          "pronunciation_kana": "タオ",
-          "pos": "preposition",
+          "text": "เท่าไร",
+          "meaning": "どれくらい",
+          "pronunciation_kana": "タウライ",
+          "pos": "adverb",
           "components": [],
           "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ไร",
-          "meaning": "何（อะไรの略）",
-          "pronunciation_kana": "ライ",
-          "pos": "pronoun",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         }
       ]
@@ -17289,22 +17407,22 @@
       "id": 107,
       "words": [
         {
-          "text": "ไม่",
-          "meaning": "〜ない（否定）",
-          "pronunciation_kana": "マイ",
-          "pos": "adverb",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "มี",
-          "meaning": "ある、持つ",
-          "pronunciation_kana": "ミー",
+          "text": "ไม่มี",
+          "meaning": "ない",
+          "pronunciation_kana": "マイ・ミー",
           "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "components": [
+            {
+              "text": "ไม่",
+              "meaning": "〜ない"
+            },
+            {
+              "text": "มี",
+              "meaning": "ある・いる"
+            }
+          ],
+          "tone": "falling",
+          "breakdown_explanation": "「ไม่（〜ない）」＋「มี（ある）」で、存在しないことを表します。"
         },
         {
           "text": "วัน",
@@ -17325,15 +17443,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "จะ",
           "meaning": "〜だろう・〜する予定だ",
           "pronunciation_kana": "チャ",
@@ -17343,37 +17452,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
-          "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร้อง",
-          "meaning": "叫ぶ、歌う",
-          "pronunciation_kana": "ローン",
-          "pos": "verb",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "จาย",
-          "meaning": "〜する（方言や崩れた表現）",
-          "pronunciation_kana": "ジャイ",
-          "pos": "verb",
+          "text": "จาง",
+          "meaning": "薄い・かすかな（語調の歪み等）",
+          "pronunciation_kana": "ジャング",
+          "pos": "adjective",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -17391,35 +17473,7 @@
     },
     {
       "id": 108,
-      "words": [
-        {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
-          "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร้อง",
-          "meaning": "叫ぶ、歌う",
-          "pronunciation_kana": "ローン",
-          "pos": "verb",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        }
-      ]
+      "words": []
     },
     {
       "id": 109,
@@ -17488,15 +17542,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ไม่",
-          "meaning": "〜ない（否定）",
-          "pronunciation_kana": "マイ",
-          "pos": "adverb",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "ยัง",
           "meaning": "まだ",
           "pronunciation_kana": "ヤン",
@@ -17538,15 +17583,6 @@
       "id": 110,
       "words": [
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "ก็",
           "meaning": "〜もまた・それなら",
           "pronunciation_kana": "ゴー",
@@ -17565,28 +17601,19 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แ",
-          "meaning": "（文字の切れ端）",
-          "pronunciation_kana": "エ",
-          "pos": "other",
+          "text": "แม้",
+          "meaning": "たとえ〜でも",
+          "pronunciation_kana": "メー",
+          "pos": "conj",
           "components": [],
-          "tone": "mid",
+          "tone": "high",
           "breakdown_explanation": ""
         },
         {
-          "text": "เพีย",
-          "meaning": "（歌詞の誤記：เพียงの変形）",
-          "pronunciation_kana": "ピア",
+          "text": "เพียง",
+          "meaning": "ただ〜だけ",
+          "pronunciation_kana": "ピィン",
           "pos": "adverb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ง",
-          "meaning": "（文字の途切れ）",
-          "pronunciation_kana": "ン",
-          "pos": "unknown",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -17601,21 +17628,30 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ยก",
-          "meaning": "上げる",
-          "pronunciation_kana": "ヨック",
+          "text": "อยู่",
+          "meaning": "いる",
+          "pronunciation_kana": "ユー",
           "pos": "verb",
           "components": [],
-          "tone": "high",
+          "tone": "low",
           "breakdown_explanation": ""
         },
         {
-          "text": "จง",
-          "meaning": "〜せよ",
-          "pronunciation_kana": "チョン",
-          "pos": "auxiliary",
+          "text": "ตรง",
+          "meaning": "ちょうど・まっすぐ・〜の点",
+          "pronunciation_kana": "トン",
+          "pos": "preposition",
           "components": [],
           "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "นี้",
+          "meaning": "この、ここ",
+          "pronunciation_kana": "ニー",
+          "pos": "determiner",
+          "components": [],
+          "tone": "high",
           "breakdown_explanation": ""
         },
         {
@@ -17628,22 +17664,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ไม่",
-          "meaning": "〜ない（否定）",
-          "pronunciation_kana": "マイ",
-          "pos": "adverb",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "มี",
-          "meaning": "ある、持つ",
-          "pronunciation_kana": "ミー",
+          "text": "ไม่มี",
+          "meaning": "ない",
+          "pronunciation_kana": "マイ・ミー",
           "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "components": [
+            {
+              "text": "ไม่",
+              "meaning": "〜ない"
+            },
+            {
+              "text": "มี",
+              "meaning": "ある・いる"
+            }
+          ],
+          "tone": "falling",
+          "breakdown_explanation": "「ไม่（〜ない）」＋「มี（ある）」で、存在しないことを表します。"
         },
         {
           "text": "ฉัน",
@@ -17661,15 +17697,6 @@
           "pos": "noun",
           "components": [],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -17700,22 +17727,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "คิด",
-          "meaning": "考える",
-          "pronunciation_kana": "キット",
+          "text": "คิดถึง",
+          "meaning": "懐かしく思う・恋しく思う",
+          "pronunciation_kana": "キット・トゥン",
           "pos": "verb",
-          "components": [],
+          "components": [
+            {
+              "text": "คิด",
+              "meaning": "思う"
+            },
+            {
+              "text": "ถึง",
+              "meaning": "〜に到達する"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ถึง",
-          "meaning": "到達する、着く",
-          "pronunciation_kana": "トゥン",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「คิด（思う）」＋「ถึง（〜に）」で「恋しい、懐かしい」という意味になります。"
         },
         {
           "text": "จะ",
@@ -17731,33 +17758,6 @@
     {
       "id": 111,
       "words": [
-        {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
-          "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "กรีด",
-          "meaning": "引く・切る・（アイラインなどを）入れる",
-          "pronunciation_kana": "グリート",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร้อง",
-          "meaning": "叫ぶ、歌う",
-          "pronunciation_kana": "ローン",
-          "pos": "verb",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
         {
           "text": "เป็น",
           "meaning": "〜である、なる",
@@ -17804,12 +17804,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เกิน",
-          "meaning": "〜すぎる",
-          "pronunciation_kana": "ガーン",
-          "pos": "adverb",
+          "text": "ลืม",
+          "meaning": "忘れる",
+          "pronunciation_kana": "ルーム",
+          "pos": "verb",
           "components": [],
-          "tone": "low",
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -17822,10 +17822,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ส่า",
-          "meaning": "言う（方言や俗語）",
-          "pronunciation_kana": "サー",
-          "pos": "verb",
+          "text": "หรอก",
+          "meaning": "~ではないさ（打ち消しの強調）",
+          "pronunciation_kana": "ローク",
+          "pos": "particle",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -17834,17 +17834,7 @@
     },
     {
       "id": 112,
-      "words": [
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        }
-      ]
+      "words": []
     },
     {
       "id": 113,
@@ -17886,30 +17876,30 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "คิด",
-          "meaning": "考える",
-          "pronunciation_kana": "キット",
+          "text": "คิดถึง",
+          "meaning": "懐かしく思う・恋しく思う",
+          "pronunciation_kana": "キット・トゥン",
           "pos": "verb",
-          "components": [],
+          "components": [
+            {
+              "text": "คิด",
+              "meaning": "思う"
+            },
+            {
+              "text": "ถึง",
+              "meaning": "〜に到達する"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「คิด（思う）」＋「ถึง（〜に）」で「恋しい、懐かしい」という意味になります。"
         },
         {
-          "text": "ถึง",
-          "meaning": "到達する、着く",
-          "pronunciation_kana": "トゥン",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ไ",
-          "meaning": "（文字・パーツ）",
-          "pronunciation_kana": "タイ",
+          "text": "ไหม",
+          "meaning": "〜か？（疑問詞）",
+          "pronunciation_kana": "マイ",
           "pos": "particle",
           "components": [],
-          "tone": "mid",
+          "tone": "rising",
           "breakdown_explanation": ""
         },
         {
@@ -17940,6 +17930,15 @@
           "breakdown_explanation": ""
         },
         {
+          "text": "ถึง",
+          "meaning": "到達する、着く",
+          "pronunciation_kana": "トゥン",
+          "pos": "verb",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
+        },
+        {
           "text": "เธอ",
           "meaning": "あなた・彼女",
           "pronunciation_kana": "ター",
@@ -17949,21 +17948,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "สวัง",
-          "meaning": "明るい（สว่างの変形等）",
-          "pronunciation_kana": "サワン",
-          "pos": "adjective",
+          "text": "เสมอ",
+          "meaning": "いつも、常に",
+          "pronunciation_kana": "サモーア",
+          "pos": "adverb",
           "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
+          "tone": "rising",
           "breakdown_explanation": ""
         }
       ]
@@ -17981,19 +17971,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพีย",
-          "meaning": "（歌詞の誤記：เพียงの変形）",
-          "pronunciation_kana": "ピア",
+          "text": "เพียง",
+          "meaning": "ただ〜だけ",
+          "pronunciation_kana": "ピィン",
           "pos": "adverb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ง",
-          "meaning": "（文字の途切れ）",
-          "pronunciation_kana": "ン",
-          "pos": "unknown",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -18017,42 +17998,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
-          "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "กรีด",
-          "meaning": "引く・切る・（アイラインなどを）入れる",
-          "pronunciation_kana": "グリート",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร้อง",
-          "meaning": "叫ぶ、歌う",
-          "pronunciation_kana": "ローン",
-          "pos": "verb",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ส",
-          "meaning": "文字の途中で切れたパーツ",
-          "pronunciation_kana": "ソー",
-          "pos": "unknown",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "ใจ",
           "meaning": "心",
           "pronunciation_kana": "ジャイ",
@@ -18068,15 +18013,6 @@
           "pos": "adverb",
           "components": [],
           "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ส",
-          "meaning": "文字の途中で切れたパーツ",
-          "pronunciation_kana": "ソー",
-          "pos": "unknown",
-          "components": [],
-          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -18107,15 +18043,6 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "ยิ้ม",
           "meaning": "微笑む、笑う",
           "pronunciation_kana": "イム",
@@ -18125,12 +18052,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ขา",
-          "meaning": "カー（女性の丁寧な返事や呼びかけの語尾）",
-          "pronunciation_kana": "カー",
-          "pos": "particle",
+          "text": "ได้",
+          "meaning": "〜できる、得る",
+          "pronunciation_kana": "ダイ",
+          "pos": "auxiliary",
           "components": [],
-          "tone": "rising",
+          "tone": "falling",
           "breakdown_explanation": ""
         },
         {
@@ -18175,48 +18102,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
           "text": "กัน",
           "meaning": "互いに、一緒に",
           "pronunciation_kana": "ガン",
           "pos": "pronoun",
           "components": [],
           "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
-          "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร้อง",
-          "meaning": "叫ぶ、歌う",
-          "pronunciation_kana": "ローン",
-          "pos": "verb",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -18261,31 +18152,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ไม่",
-          "meaning": "〜ない（否定）",
-          "pronunciation_kana": "マイ",
-          "pos": "adverb",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "มี",
-          "meaning": "ある、持つ",
-          "pronunciation_kana": "ミー",
+          "text": "ไม่มี",
+          "meaning": "ない",
+          "pronunciation_kana": "マイ・ミー",
           "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "components": [
+            {
+              "text": "ไม่",
+              "meaning": "〜ない"
+            },
+            {
+              "text": "มี",
+              "meaning": "ある・いる"
+            }
+          ],
+          "tone": "falling",
+          "breakdown_explanation": "「ไม่（〜ない）」＋「มี（ある）」で、存在しないことを表します。"
         },
         {
           "text": "เรา",
@@ -18333,39 +18215,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "สง",
-          "meaning": "送る、輝く（※スピーチエラー的な表現）",
-          "pronunciation_kana": "ソン",
-          "pos": "verb",
+          "text": "เหงา",
+          "meaning": "寂しい",
+          "pronunciation_kana": "ガオ",
+          "pos": "adjective",
           "components": [],
           "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
-          "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร้อง",
-          "meaning": "叫ぶ、歌う",
-          "pronunciation_kana": "ローン",
-          "pos": "verb",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -18387,28 +18242,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพีย",
-          "meaning": "（歌詞の誤記：เพียงの変形）",
-          "pronunciation_kana": "ピア",
+          "text": "เพียง",
+          "meaning": "ただ〜だけ",
+          "pronunciation_kana": "ピィン",
           "pos": "adverb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ง",
-          "meaning": "（文字の途切れ）",
-          "pronunciation_kana": "ン",
-          "pos": "unknown",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -18455,22 +18292,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "สบาย",
-          "meaning": "楽な、快適な",
-          "pronunciation_kana": "サバーイ",
+          "text": "สบายดี",
+          "meaning": "元気である",
+          "pronunciation_kana": "サバイ・ディー",
           "pos": "adjective",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ดี",
-          "meaning": "良い",
-          "pronunciation_kana": "ディー",
-          "pos": "adjective",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "components": [
+            {
+              "text": "สบาย",
+              "meaning": "快適な・楽な"
+            },
+            {
+              "text": "ดี",
+              "meaning": "良い"
+            }
+          ],
+          "tone": "rising",
+          "breakdown_explanation": "「สบาย（快適な）」＋「ดี（良い）」で、調子が良い、元気であるという意味になります。"
         },
         {
           "text": "ไหม",
@@ -18496,22 +18333,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "คำ",
-          "meaning": "言葉",
-          "pronunciation_kana": "カム",
+          "text": "คำถาม",
+          "meaning": "質問",
+          "pronunciation_kana": "カム・ターム",
           "pos": "noun",
-          "components": [],
+          "components": [
+            {
+              "text": "คำ",
+              "meaning": "言葉"
+            },
+            {
+              "text": "ถาม",
+              "meaning": "尋ねる"
+            }
+          ],
           "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ถาม",
-          "meaning": "尋ねる・質問する",
-          "pronunciation_kana": "ターム",
-          "pos": "verb",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「คำ（言葉）」＋「ถาม（尋ねる）」で、質問を意味する複合名詞です。"
         },
         {
           "text": "ที่",
@@ -18550,21 +18387,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ซึม",
-          "meaning": "しんみりする・浸る",
-          "pronunciation_kana": "スーム",
-          "pos": "verb",
+          "text": "ซึมๆ",
+          "meaning": "しっとりと・じわじわと",
+          "pronunciation_kana": "スゥム・スゥム",
+          "pos": "adverb",
           "components": [],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ๆ",
-          "meaning": "（畳語の繰り返し記号）",
-          "pronunciation_kana": "（直前の言葉を繰り返す）",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -18586,19 +18414,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เพีย",
-          "meaning": "（歌詞の誤記：เพียงの変形）",
-          "pronunciation_kana": "ピア",
+          "text": "เพียง",
+          "meaning": "ただ〜だけ",
+          "pronunciation_kana": "ピィン",
           "pos": "adverb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ง",
-          "meaning": "（文字の途切れ）",
-          "pronunciation_kana": "ン",
-          "pos": "unknown",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -18640,46 +18459,23 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ที่",
-          "meaning": "〜という場所・こと",
-          "pronunciation_kana": "ティー",
-          "pos": "conjunction",
-          "components": [],
-          "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "มี",
-          "meaning": "ある、持つ",
-          "pronunciation_kana": "ミー",
+          "text": "ที่มี",
+          "meaning": "〜があること、持っていること",
+          "pronunciation_kana": "ティーミー",
           "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ไม่",
-          "meaning": "〜ない（否定）",
-          "pronunciation_kana": "マイ",
-          "pos": "adverb",
-          "components": [],
+          "components": [
+            {
+              "text": "ที่",
+              "meaning": "〜の場所、関係代名詞"
+            },
+            {
+              "text": "มี",
+              "meaning": "ある"
+            }
+          ],
           "tone": "falling",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ที่（〜すること）」＋「มี（ある）」で、〜があることを示します。"
         },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        }
-      ]
-    },
-    {
-      "id": 119,
-      "words": [
         {
           "text": "ฉัน",
           "meaning": "私",
@@ -18688,7 +18484,12 @@
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
-        },
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "words": [
         {
           "text": "ชีวิต",
           "meaning": "命・人生",
@@ -18735,22 +18536,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "คิด",
-          "meaning": "考える",
-          "pronunciation_kana": "キット",
+          "text": "คิดถึง",
+          "meaning": "懐かしく思う・恋しく思う",
+          "pronunciation_kana": "キット・トゥン",
           "pos": "verb",
-          "components": [],
+          "components": [
+            {
+              "text": "คิด",
+              "meaning": "思う"
+            },
+            {
+              "text": "ถึง",
+              "meaning": "〜に到達する"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ถึง",
-          "meaning": "到達する、着く",
-          "pronunciation_kana": "トゥン",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「คิด（思う）」＋「ถึง（〜に）」で「恋しい、懐かしい」という意味になります。"
         },
         {
           "text": "กัน",
@@ -18777,15 +18578,6 @@
           "pos": "particle",
           "components": [],
           "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         }
       ]
@@ -18821,22 +18613,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "คิด",
-          "meaning": "考える",
-          "pronunciation_kana": "キット",
+          "text": "คิดถึง",
+          "meaning": "懐かしく思う・恋しく思う",
+          "pronunciation_kana": "キット・トゥン",
           "pos": "verb",
-          "components": [],
+          "components": [
+            {
+              "text": "คิด",
+              "meaning": "思う"
+            },
+            {
+              "text": "ถึง",
+              "meaning": "〜に到達する"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ถึง",
-          "meaning": "到達する、着く",
-          "pronunciation_kana": "トゥン",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「คิด（思う）」＋「ถึง（〜に）」で「恋しい、懐かしい」という意味になります。"
         },
         {
           "text": "เธอ",
@@ -18857,22 +18649,13 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ซ้ำ",
-          "meaning": "繰り返す・再び",
-          "pronunciation_kana": "サム",
-          "pos": "verb",
+          "text": "ซ้ำๆ",
+          "meaning": "繰り返し",
+          "pronunciation_kana": "サム・サム",
+          "pos": "adverb",
           "components": [],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ๆ",
-          "meaning": "（畳語の繰り返し記号）",
-          "pronunciation_kana": "（直前の言葉を繰り返す）",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ซ้ำ（繰り返す）」の重ね型（畳語）で、何度も繰り返す様子を表します。"
         },
         {
           "text": "เธอ",
@@ -18884,19 +18667,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เซี",
-          "pos": "unknown",
+          "text": "จะ",
+          "meaning": "〜だろう・〜する予定だ",
+          "pronunciation_kana": "チャ",
+          "pos": "auxiliary verb",
           "components": [],
-          "tone": "",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เธอ",
-          "meaning": "あなた・彼女",
-          "pronunciation_kana": "ター",
-          "pos": "pronoun",
-          "components": [],
-          "tone": "mid",
+          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -18931,15 +18707,6 @@
           "meaning": "あなた・彼女",
           "pronunciation_kana": "ター",
           "pos": "pronoun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เพลง",
-          "meaning": "歌・曲",
-          "pronunciation_kana": "ペーン",
-          "pos": "noun",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -18995,22 +18762,22 @@
       "id": 121,
       "words": [
         {
-          "text": "สุขใจ",
-          "meaning": "幸せな気持ち・心が満たされる",
-          "pronunciation_kana": "スック・ジャイ",
-          "pos": "adjective",
-          "components": [
-            {
-              "text": "สุข",
-              "meaning": "幸福"
-            },
-            {
-              "text": "ใจ",
-              "meaning": "心"
-            }
-          ],
-          "tone": "rising",
-          "breakdown_explanation": "「สุข（幸福）」＋「ใจ（心）」で、心が満たされ幸せであることを表します。"
+          "text": "สุข",
+          "meaning": "幸福、幸せ",
+          "pronunciation_kana": "スック",
+          "pos": "noun",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ใจ",
+          "meaning": "心",
+          "pronunciation_kana": "ジャイ",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "ที่",
@@ -19124,7 +18891,26 @@
     },
     {
       "id": 122,
-      "words": []
+      "words": [
+        {
+          "text": "เสียงเชียร์",
+          "meaning": "声援・歓声",
+          "pronunciation_kana": "シアン・チーア",
+          "pos": "noun",
+          "components": [
+            {
+              "text": "เสียง",
+              "meaning": "声"
+            },
+            {
+              "text": "เชียร์",
+              "meaning": "応援する"
+            }
+          ],
+          "tone": "rising",
+          "breakdown_explanation": "「เสียง（声）」＋「เชียร์（英語のcheer由来の応援）」で、声援を意味します。"
+        }
+      ]
     },
     {
       "id": 123,
@@ -19166,12 +18952,19 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ภูทัย",
-          "meaning": "プータイ（固有名詞）",
-          "pronunciation_kana": "プー・タイ",
+          "text": "ภู",
+          "meaning": "山",
+          "pronunciation_kana": "プー",
           "pos": "noun",
           "components": [],
-          "tone": "high",
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ทัย",
+          "pos": "unknown",
+          "components": [],
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -19685,22 +19478,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ไปหมด",
-          "meaning": "すっかり〜してしまう・すべて",
-          "pronunciation_kana": "パイ・モット",
-          "pos": "adverb",
-          "components": [
-            {
-              "text": "ไป",
-              "meaning": "行く"
-            },
-            {
-              "text": "หมด",
-              "meaning": "全て・なくなる"
-            }
-          ],
+          "text": "ไป",
+          "meaning": "行く",
+          "pronunciation_kana": "パイ",
+          "pos": "verb",
+          "components": [],
           "tone": "mid",
-          "breakdown_explanation": "「ไป（行く）」＋「หมด（すべて）」で、すっかり〜し尽くすニュアンスを表します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "หมด",
+          "meaning": "尽きる・なくなる",
+          "pronunciation_kana": "モット",
+          "pos": "verb",
+          "components": [],
+          "tone": "low",
+          "breakdown_explanation": ""
         },
         {
           "text": "เลย",
@@ -20077,75 +19870,37 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แรง",
-          "meaning": "力",
-          "pronunciation_kana": "レーン",
+          "text": "แรงบันดาลใจ",
+          "meaning": "インスピレーション・発想",
+          "pronunciation_kana": "レーン・バンダーン・ジャイ",
           "pos": "noun",
-          "components": [],
+          "components": [
+            {
+              "text": "แรง",
+              "meaning": "力"
+            },
+            {
+              "text": "บันดาลใจ",
+              "meaning": "ひらめかせる・感化する"
+            }
+          ],
           "tone": "mid",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「แรง（力）」＋「บันดาลใจ（インスピレーションを与える）」で、インスピレーションを意味します。"
         },
         {
-          "text": "บันดาล",
-          "meaning": "引き起こす・生み出す",
-          "pronunciation_kana": "バンダーン",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ใจ",
-          "meaning": "心",
-          "pronunciation_kana": "ジャイ",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "n",
-          "meaning": "n",
-          "pronunciation_kana": "エヌ",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "o",
-          "meaning": "（英語の文字）",
-          "pronunciation_kana": "オー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "c",
-          "meaning": "（アルファベットの断片）",
-          "pronunciation_kana": "シー",
+          "text": "นะ",
+          "meaning": "〜ね（文末詞）",
+          "pronunciation_kana": "ナ",
           "pos": "particle",
           "components": [],
-          "tone": "mid",
+          "tone": "high",
           "breakdown_explanation": ""
         },
         {
-          "text": "h",
-          "meaning": "アルファベット",
-          "pronunciation_kana": "エイチ",
+          "text": "อoh",
           "pos": "unknown",
           "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "o",
-          "meaning": "（英語の文字）",
-          "pronunciation_kana": "オー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -20469,21 +20224,12 @@
           "breakdown_explanation": "「รู้（知る）」＋「สึก（感覚する）」で、感じるという意味になります。"
         },
         {
-          "text": "โอ",
-          "meaning": "おお、ねぇ",
-          "pronunciation_kana": "オー",
+          "text": "โอ้โห",
+          "meaning": "うわぁ、おっと",
+          "pronunciation_kana": "オーホー",
           "pos": "interjection",
           "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "โห",
-          "meaning": "うわぁ！・すげえ！（間投詞）",
-          "pronunciation_kana": "ホー",
-          "pos": "interjection",
-          "components": [],
-          "tone": "rising",
+          "tone": "falling",
           "breakdown_explanation": ""
         },
         {
@@ -20672,21 +20418,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โฟ",
-          "meaning": "フォア（フォアグラのフォア）",
-          "pronunciation_kana": "フォー",
+          "text": "โฟส",
+          "meaning": "フォース（人名）",
+          "pronunciation_kana": "フォース",
           "pos": "noun",
           "components": [],
           "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ส",
-          "meaning": "文字の途中で切れたパーツ",
-          "pronunciation_kana": "ソー",
-          "pos": "unknown",
-          "components": [],
-          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -20760,6 +20497,24 @@
           "components": [],
           "tone": "rising",
           "breakdown_explanation": ""
+        },
+        {
+          "text": "ปรบมือ",
+          "meaning": "拍手する",
+          "pronunciation_kana": "プロプ・ムー",
+          "pos": "verb",
+          "components": [
+            {
+              "text": "ปรบ",
+              "meaning": "叩く"
+            },
+            {
+              "text": "มือ",
+              "meaning": "手"
+            }
+          ],
+          "tone": "mid",
+          "breakdown_explanation": "「ปรบ（叩く）」＋「มือ（手）」で、手を叩く、つまり拍手することを意味します。"
         },
         {
           "text": "ก็",
@@ -21155,21 +20910,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โฟ",
-          "meaning": "フォア（フォアグラのフォア）",
-          "pronunciation_kana": "フォー",
+          "text": "โฟต",
+          "meaning": "フォート（人名）",
+          "pronunciation_kana": "フォート",
           "pos": "noun",
           "components": [],
           "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ต",
-          "meaning": "ト（子音文字）",
-          "pronunciation_kana": "トー",
-          "pos": "noun",
-          "components": [],
-          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -21471,30 +21217,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โพ",
-          "meaning": "菩提樹・ポ（人名の一部）",
-          "pronunciation_kana": "ポー",
-          "pos": "noun",
+          "text": "โพสต",
+          "meaning": "投稿する（ポストする）",
+          "pronunciation_kana": "ポースト",
+          "pos": "verb",
           "components": [],
           "tone": "falling",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ส",
-          "meaning": "文字の途中で切れたパーツ",
-          "pronunciation_kana": "ソー",
-          "pos": "unknown",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ต",
-          "meaning": "ト（子音文字）",
-          "pronunciation_kana": "トー",
-          "pos": "noun",
-          "components": [],
-          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -21557,22 +21285,22 @@
       "id": 131,
       "words": [
         {
-          "text": "แข็ง",
-          "meaning": "硬い",
-          "pronunciation_kana": "ケン",
+          "text": "แข็งแรง",
+          "meaning": "強い、頑丈な、健康な",
+          "pronunciation_kana": "ケーン・ラング",
           "pos": "adjective",
-          "components": [],
+          "components": [
+            {
+              "text": "แข็ง",
+              "meaning": "硬い"
+            },
+            {
+              "text": "แรง",
+              "meaning": "力"
+            }
+          ],
           "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "แรง",
-          "meaning": "力",
-          "pronunciation_kana": "レーン",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「แข็ง（硬い）」＋「แรง（力）」で、力強く頑丈である、健康であることを表します。"
         },
         {
           "text": "มาก",
@@ -21629,6 +21357,24 @@
           "breakdown_explanation": ""
         },
         {
+          "text": "ปรบมือ",
+          "meaning": "拍手する",
+          "pronunciation_kana": "プロプ・ムー",
+          "pos": "verb",
+          "components": [
+            {
+              "text": "ปรบ",
+              "meaning": "叩く"
+            },
+            {
+              "text": "มือ",
+              "meaning": "手"
+            }
+          ],
+          "tone": "mid",
+          "breakdown_explanation": "「ปรบ（叩く）」＋「มือ（手）」で、手を叩く、つまり拍手することを意味します。"
+        },
+        {
           "text": "ฝาก",
           "meaning": "預ける・委託する（宣伝などで「よろしく頼む」の意）",
           "pronunciation_kana": "ファーク",
@@ -21638,22 +21384,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ผลงาน",
-          "meaning": "作品、成果",
-          "pronunciation_kana": "ポンガーン",
+          "text": "ผล",
+          "meaning": "結果・影響",
+          "pronunciation_kana": "ポン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "ผล",
-              "meaning": "結果"
-            },
-            {
-              "text": "งาน",
-              "meaning": "仕事"
-            }
-          ],
+          "components": [],
           "tone": "rising",
-          "breakdown_explanation": "「ผล（結果・成果）」＋「งาน（仕事・作業）」で、仕事の成果である「作品」を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "งาน",
+          "meaning": "仕事・イベント・催し",
+          "pronunciation_kana": "ガーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "กัน",
@@ -21809,22 +21555,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ผลงาน",
-          "meaning": "作品、成果",
-          "pronunciation_kana": "ポンガーン",
+          "text": "ผล",
+          "meaning": "結果・影響",
+          "pronunciation_kana": "ポン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "ผล",
-              "meaning": "結果"
-            },
-            {
-              "text": "งาน",
-              "meaning": "仕事"
-            }
-          ],
+          "components": [],
           "tone": "rising",
-          "breakdown_explanation": "「ผล（結果・成果）」＋「งาน（仕事・作業）」で、仕事の成果である「作品」を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "งาน",
+          "meaning": "仕事・イベント・催し",
+          "pronunciation_kana": "ガーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "เร็ว",
@@ -21940,84 +21686,39 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "t",
-          "meaning": "t（英語のt）",
-          "pronunciation_kana": "ティー",
+          "text": "the",
+          "meaning": "その",
+          "pronunciation_kana": "ザ",
+          "pos": "article",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ม",
+          "meaning": "（音声の途切れ）",
+          "pronunciation_kana": "ム",
+          "pos": "other",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "mus",
+          "meaning": "（英語の綴りの一部）",
+          "pronunciation_kana": "mus",
+          "pos": "other",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ิว",
+          "meaning": "デューの略",
+          "pronunciation_kana": "ウ",
           "pos": "noun",
           "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "h",
-          "meaning": "アルファベット",
-          "pronunciation_kana": "エイチ",
-          "pos": "unknown",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "e",
-          "meaning": "英語の「e」",
-          "pronunciation_kana": "イー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "m",
-          "meaning": "〜である（英語の短縮形）",
-          "pronunciation_kana": "エム",
-          "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "m",
-          "meaning": "〜である（英語の短縮形）",
-          "pronunciation_kana": "エム",
-          "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "u",
-          "meaning": "あなた",
-          "pronunciation_kana": "ユー",
-          "pos": "pronoun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "s",
-          "meaning": "～である（短縮形）",
-          "pronunciation_kana": "ズ",
-          "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "i",
-          "meaning": "ミニマルの続き",
-          "pronunciation_kana": "アイ",
-          "pos": "suffix",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "w",
-          "meaning": "W",
-          "pronunciation_kana": "ダブリュー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
+          "tone": "high",
           "breakdown_explanation": ""
         },
         {
@@ -22341,22 +22042,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ผลงาน",
-          "meaning": "作品、成果",
-          "pronunciation_kana": "ポンガーン",
+          "text": "ผล",
+          "meaning": "結果・影響",
+          "pronunciation_kana": "ポン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "ผล",
-              "meaning": "結果"
-            },
-            {
-              "text": "งาน",
-              "meaning": "仕事"
-            }
-          ],
+          "components": [],
           "tone": "rising",
-          "breakdown_explanation": "「ผล（結果・成果）」＋「งาน（仕事・作業）」で、仕事の成果である「作品」を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "งาน",
+          "meaning": "仕事・イベント・催し",
+          "pronunciation_kana": "ガーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "เพลง",
@@ -22395,22 +22096,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ผลงาน",
-          "meaning": "作品、成果",
-          "pronunciation_kana": "ポンガーン",
+          "text": "ผล",
+          "meaning": "結果・影響",
+          "pronunciation_kana": "ポン",
           "pos": "noun",
-          "components": [
-            {
-              "text": "ผล",
-              "meaning": "結果"
-            },
-            {
-              "text": "งาน",
-              "meaning": "仕事"
-            }
-          ],
+          "components": [],
           "tone": "rising",
-          "breakdown_explanation": "「ผล（結果・成果）」＋「งาน（仕事・作業）」で、仕事の成果である「作品」を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "งาน",
+          "meaning": "仕事・イベント・催し",
+          "pronunciation_kana": "ガーン",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "การ",
@@ -22458,180 +22159,27 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "S",
-          "meaning": "S",
-          "pronunciation_kana": "エス",
-          "pos": "letter",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "c",
-          "meaning": "（アルファベットの断片）",
-          "pronunciation_kana": "シー",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "a",
-          "meaning": "英語由来の表現",
-          "pronunciation_kana": "ア",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "r",
-          "meaning": "r",
-          "pronunciation_kana": "アール",
+          "text": "Scarlet",
+          "meaning": "スカーレット（英語名）",
+          "pronunciation_kana": "スカーレット",
           "pos": "noun",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
         },
         {
-          "text": "l",
-          "meaning": "l",
-          "pronunciation_kana": "エル",
+          "text": "Heart",
+          "meaning": "ハート",
+          "pronunciation_kana": "ハート",
           "pos": "noun",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
         },
         {
-          "text": "e",
-          "meaning": "英語の「e」",
-          "pronunciation_kana": "イー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "t",
-          "meaning": "t（英語のt）",
-          "pronunciation_kana": "ティー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "H",
-          "meaning": "H（アルファベット）",
-          "pronunciation_kana": "エイチ",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "e",
-          "meaning": "英語の「e」",
-          "pronunciation_kana": "イー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "a",
-          "meaning": "英語由来の表現",
-          "pronunciation_kana": "ア",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "r",
-          "meaning": "r",
-          "pronunciation_kana": "アール",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "t",
-          "meaning": "t（英語のt）",
-          "pronunciation_kana": "ティー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "T",
-          "meaning": "T",
-          "pronunciation_kana": "ティー",
-          "pos": "proper noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "h",
-          "meaning": "アルファベット",
-          "pronunciation_kana": "エイチ",
-          "pos": "unknown",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "a",
-          "meaning": "英語由来の表現",
-          "pronunciation_kana": "ア",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "i",
-          "meaning": "ミニマルの続き",
-          "pronunciation_kana": "アイ",
-          "pos": "suffix",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "l",
-          "meaning": "l",
-          "pronunciation_kana": "エル",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "a",
-          "meaning": "英語由来の表現",
-          "pronunciation_kana": "ア",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "n",
-          "meaning": "n",
-          "pronunciation_kana": "エヌ",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "d",
-          "meaning": "（アルファベット）",
-          "pronunciation_kana": "ディー",
+          "text": "Thailand",
+          "meaning": "タイランド",
+          "pronunciation_kana": "タイランド",
           "pos": "noun",
           "components": [],
           "tone": "mid",
@@ -22796,22 +22344,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "กำลังใจ",
-          "meaning": "励まし・応援・気力",
-          "pronunciation_kana": "ガラン・ジャイ",
-          "pos": "noun",
-          "components": [
-            {
-              "text": "กำลัง",
-              "meaning": "力"
-            },
-            {
-              "text": "ใจ",
-              "meaning": "心"
-            }
-          ],
+          "text": "กำลัง",
+          "meaning": "〜しているところだ",
+          "pronunciation_kana": "ガラン",
+          "pos": "auxiliary verb",
+          "components": [],
           "tone": "mid",
-          "breakdown_explanation": "「กำลัง（力）」＋「ใจ（心）」で、精神的な力や「応援・励まし」を意味します。"
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ใจ",
+          "meaning": "心",
+          "pronunciation_kana": "ジャイ",
+          "pos": "noun",
+          "components": [],
+          "tone": "mid",
+          "breakdown_explanation": ""
         },
         {
           "text": "ให้",
@@ -22985,21 +22533,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โอ",
-          "meaning": "おお、ねぇ",
-          "pronunciation_kana": "オー",
+          "text": "โอเค",
+          "meaning": "オッケー",
+          "pronunciation_kana": "オーケー",
           "pos": "interjection",
           "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เค",
-          "meaning": "OK（短縮形）",
-          "pronunciation_kana": "ケー",
-          "pos": "interjection",
-          "components": [],
-          "tone": "falling",
+          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -23152,100 +22691,19 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "a",
-          "meaning": "英語由来の表現",
-          "pronunciation_kana": "ア",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "t",
-          "meaning": "t（英語のt）",
-          "pronunciation_kana": "ティー",
+          "text": "attack",
+          "meaning": "アタック（商品名）",
+          "pronunciation_kana": "アタック",
           "pos": "noun",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
         },
         {
-          "text": "t",
-          "meaning": "t（英語のt）",
-          "pronunciation_kana": "ティー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "a",
-          "meaning": "英語由来の表現",
-          "pronunciation_kana": "ア",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "c",
-          "meaning": "（アルファベットの断片）",
-          "pronunciation_kana": "シー",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "k",
-          "meaning": "K",
-          "pronunciation_kana": "ケー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "c",
-          "meaning": "（アルファベットの断片）",
-          "pronunciation_kana": "シー",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "l",
-          "meaning": "l",
-          "pronunciation_kana": "エル",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "o",
-          "meaning": "（英語の文字）",
-          "pronunciation_kana": "オー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "s",
-          "meaning": "～である（短縮形）",
-          "pronunciation_kana": "ズ",
-          "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "e",
-          "meaning": "英語の「e」",
-          "pronunciation_kana": "イー",
-          "pos": "noun",
+          "text": "close",
+          "meaning": "近い（英語）",
+          "pronunciation_kana": "クロース",
+          "pos": "adjective",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -23386,30 +22844,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แ",
-          "meaning": "（文字の切れ端）",
-          "pronunciation_kana": "エ",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "a",
-          "meaning": "英語由来の表現",
-          "pronunciation_kana": "ア",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ท",
-          "meaning": "（タイ語の綴りミスまたは略字）",
-          "pronunciation_kana": "トー",
+          "text": "แaท",
           "pos": "unknown",
           "components": [],
-          "tone": "high",
+          "tone": "",
           "breakdown_explanation": ""
         },
         {
@@ -23589,9 +23027,18 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ยังไง",
-          "meaning": "どのように・どう",
-          "pronunciation_kana": "ヤン・ガイ",
+          "text": "ยัง",
+          "meaning": "まだ",
+          "pronunciation_kana": "ヤン",
+          "pos": "adverb",
+          "components": [],
+          "tone": "high",
+          "breakdown_explanation": ""
+        },
+        {
+          "text": "ไง",
+          "meaning": "どうやって・どのように",
+          "pronunciation_kana": "ガイ",
           "pos": "pronoun",
           "components": [],
           "tone": "mid",
@@ -23760,28 +23207,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "แ",
-          "meaning": "（文字の切れ端）",
-          "pronunciation_kana": "エ",
+          "text": "แag",
+          "meaning": "タイ語入力の誤り等による断片文字",
+          "pronunciation_kana": "-",
           "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "a",
-          "meaning": "英語由来の表現",
-          "pronunciation_kana": "ア",
-          "pos": "other",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "g",
-          "meaning": "g",
-          "pronunciation_kana": "ジー",
-          "pos": "noun",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -23792,10 +23221,10 @@
       "id": 137,
       "words": [
         {
-          "text": "มี",
-          "meaning": "ある、持つ",
+          "text": "เมี",
+          "meaning": "（発音の断片）",
           "pronunciation_kana": "ミー",
-          "pos": "verb",
+          "pos": "particle",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -23936,19 +23365,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "Q",
-          "meaning": "Q",
-          "pronunciation_kana": "キュー",
+          "text": "QR",
+          "meaning": "QR",
+          "pronunciation_kana": "キューアール",
           "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "R",
-          "meaning": "R",
-          "pronunciation_kana": "アール",
-          "pos": "letter",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -24026,21 +23446,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โอ",
-          "meaning": "おお、ねぇ",
-          "pronunciation_kana": "オー",
+          "text": "โอเค",
+          "meaning": "オッケー",
+          "pronunciation_kana": "オーケー",
           "pos": "interjection",
           "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เค",
-          "meaning": "OK（短縮形）",
-          "pronunciation_kana": "ケー",
-          "pos": "interjection",
-          "components": [],
-          "tone": "falling",
+          "tone": "low",
           "breakdown_explanation": ""
         },
         {
@@ -24065,7 +23476,26 @@
     },
     {
       "id": 138,
-      "words": []
+      "words": [
+        {
+          "text": "ปรบมือ",
+          "meaning": "拍手する",
+          "pronunciation_kana": "プロプ・ムー",
+          "pos": "verb",
+          "components": [
+            {
+              "text": "ปรบ",
+              "meaning": "叩く"
+            },
+            {
+              "text": "มือ",
+              "meaning": "手"
+            }
+          ],
+          "tone": "mid",
+          "breakdown_explanation": "「ปรบ（叩く）」＋「มือ（手）」で、手を叩く、つまり拍手することを意味します。"
+        }
+      ]
     },
     {
       "id": 139,
@@ -24274,63 +23704,18 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "C",
-          "meaning": "カバー（Cover）の略",
-          "pronunciation_kana": "シー",
-          "pos": "noun",
+          "text": "CH",
+          "meaning": "チェンジ（英語 change の略）",
+          "pronunciation_kana": "シー・エイチ",
+          "pos": "verb",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
         },
         {
-          "text": "H",
-          "meaning": "H（アルファベット）",
-          "pronunciation_kana": "エイチ",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "V",
-          "meaning": "V（英語の文字）",
-          "pronunciation_kana": "ウィー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "o",
-          "meaning": "（英語の文字）",
-          "pronunciation_kana": "オー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "i",
-          "meaning": "ミニマルの続き",
-          "pronunciation_kana": "アイ",
-          "pos": "suffix",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "c",
-          "meaning": "（アルファベットの断片）",
-          "pronunciation_kana": "シー",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "e",
-          "meaning": "英語の「e」",
-          "pronunciation_kana": "イー",
+          "text": "Voice",
+          "meaning": "Voice（英語）",
+          "pronunciation_kana": "ボイス",
           "pos": "noun",
           "components": [],
           "tone": "mid",
@@ -24933,19 +24318,10 @@
           "breakdown_explanation": "「แก้（直す・解く）」＋「ตัว（自分）」で、自分の立場を守るために弁解する・言い訳するという意味になります。"
         },
         {
-          "text": "นะ",
-          "meaning": "〜ね（文末詞）",
-          "pronunciation_kana": "ナ",
+          "text": "นะฮะ",
+          "meaning": "~ですね（話し言葉の語気助詞）",
+          "pronunciation_kana": "ナ・ハ",
           "pos": "particle",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ฮะ",
-          "meaning": "はい（笑い声・相槌）",
-          "pronunciation_kana": "ハ",
-          "pos": "interjection",
           "components": [],
           "tone": "high",
           "breakdown_explanation": ""
@@ -25208,19 +24584,10 @@
           "breakdown_explanation": "「ขอบ（感謝する）」＋「คุณ（あなた）」で、感謝を表します。"
         },
         {
-          "text": "นะ",
-          "meaning": "〜ね（文末詞）",
-          "pronunciation_kana": "ナ",
+          "text": "นะฮะ",
+          "meaning": "~ですね（話し言葉の語気助詞）",
+          "pronunciation_kana": "ナ・ハ",
           "pos": "particle",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ฮะ",
-          "meaning": "はい（笑い声・相槌）",
-          "pronunciation_kana": "ハ",
-          "pos": "interjection",
           "components": [],
           "tone": "high",
           "breakdown_explanation": ""
@@ -25235,31 +24602,22 @@
           "breakdown_explanation": "元々は「客」の意味ですが、タイでは南アジアや中東系の人々を指す言葉としても使われます。"
         },
         {
-          "text": "รับ",
-          "meaning": "受け取る",
-          "pronunciation_kana": "ラップ",
-          "pos": "verb",
-          "components": [],
+          "text": "รับเชิญ",
+          "meaning": "ゲスト、招待された",
+          "pronunciation_kana": "ラップ・チェーン",
+          "pos": "adjective",
+          "components": [
+            {
+              "text": "รับ",
+              "meaning": "受ける"
+            },
+            {
+              "text": "เชิญ",
+              "meaning": "招待する"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เชิ",
-          "meaning": "外国語の断片",
-          "pronunciation_kana": "チュー",
-          "pos": "unknown",
-          "components": [],
-          "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "อ",
-          "meaning": "あー、えー",
-          "pronunciation_kana": "オー",
-          "pos": "interjection",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「รับ（受ける）」＋「เชิญ（招待する）」で、ゲストとして招待されることを意味します。"
         },
         {
           "text": "ของเรา",
@@ -25316,22 +24674,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "มา",
-          "meaning": "来る",
-          "pronunciation_kana": "マー",
+          "text": "มาร่วม",
+          "meaning": "参加する、加わる",
+          "pronunciation_kana": "マー・ルアム",
           "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร่วม",
-          "meaning": "参加する・一緒に",
-          "pronunciation_kana": "ルワム",
-          "pos": "verb",
-          "components": [],
+          "components": [
+            {
+              "text": "มา",
+              "meaning": "来る"
+            },
+            {
+              "text": "ร่วม",
+              "meaning": "参加する"
+            }
+          ],
           "tone": "falling",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「มา（来る）」＋「ร่วม（参加する）」で、コラボレーション等に加わることを意味します。"
         },
         {
           "text": "รายการ",
@@ -25853,19 +25211,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "สว",
-          "meaning": "上院議員（元老院議員）",
-          "pronunciation_kana": "ソー・ウー",
-          "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": "タイの「สมาชิกวุฒิสภา（上院議員）」の略語です。"
-        },
-        {
-          "text": "ผี",
-          "meaning": "幽霊・おばけ",
-          "pronunciation_kana": "ピー",
-          "pos": "noun",
+          "text": "สวผี",
+          "meaning": "誤記（おそらく歌詞や入力のミス）",
+          "pronunciation_kana": "サワピー",
+          "pos": "unknown",
           "components": [],
           "tone": "rising",
           "breakdown_explanation": ""
@@ -26223,21 +25572,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ซุป",
-          "meaning": "スープ",
-          "pronunciation_kana": "スープ",
+          "text": "ซุปตา",
+          "meaning": "スーパースター（略語）",
+          "pronunciation_kana": "スープ・ター",
           "pos": "noun",
           "components": [],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ตา",
-          "meaning": "目",
-          "pronunciation_kana": "ダー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -26340,21 +25680,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ซุป",
-          "meaning": "スープ",
-          "pronunciation_kana": "スープ",
+          "text": "ซุปตา",
+          "meaning": "スーパースター（略語）",
+          "pronunciation_kana": "スープ・ター",
           "pos": "noun",
           "components": [],
           "tone": "high",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ตา",
-          "meaning": "目",
-          "pronunciation_kana": "ダー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         }
       ]
@@ -26674,21 +26005,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "อัส",
-          "meaning": "（コーラス/Chorusの一部）",
-          "pronunciation_kana": "アス",
+          "text": "อัสดา",
+          "meaning": "アッサダー（人名）",
+          "pronunciation_kana": "アッサダー",
           "pos": "noun",
           "components": [],
           "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ดา",
-          "meaning": "（文脈上の固有の単語・または聞き取りの揺れ）",
-          "pronunciation_kana": "ダー",
-          "pos": "noun",
-          "components": [],
-          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
@@ -26701,21 +26023,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "อู๋",
-          "meaning": "ウー (Ou - 名前の一部)",
+          "text": "อู๋ว",
+          "meaning": "ウー（愛称）",
           "pronunciation_kana": "ウー",
-          "pos": "proper noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ว",
-          "meaning": "V（イニシャル等）",
-          "pronunciation_kana": "ウォー",
           "pos": "noun",
           "components": [],
-          "tone": "mid",
+          "tone": "rising",
           "breakdown_explanation": ""
         },
         {
@@ -28139,22 +27452,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ตัว",
-          "meaning": "体、自分",
-          "pronunciation_kana": "トゥア",
-          "pos": "noun",
-          "components": [],
+          "text": "ตัวเอง",
+          "meaning": "自分",
+          "pronunciation_kana": "トゥワ・エーン",
+          "pos": "pronoun",
+          "components": [
+            {
+              "text": "ตัว",
+              "meaning": "体・身"
+            },
+            {
+              "text": "เอง",
+              "meaning": "自身"
+            }
+          ],
           "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เอง",
-          "meaning": "自分自身",
-          "pronunciation_kana": "エーン",
-          "pos": "particle",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「ตัว（体）」＋「เอง（自身）」で、自分自身を意味します。"
         },
         {
           "text": "ว้าย",
@@ -28653,19 +27966,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
+          "text": "เสียงหัวเราะ",
+          "meaning": "笑い声",
+          "pronunciation_kana": "シアン・フアロア",
           "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "หัวเราะ",
-          "meaning": "笑う",
-          "pronunciation_kana": "フワ・ロラ",
-          "pos": "verb",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -28830,19 +28134,10 @@
       "id": 166,
       "words": [
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
+          "text": "เสียงหัวเราะ",
+          "meaning": "笑い声",
+          "pronunciation_kana": "シアン・フアロア",
           "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "หัวเราะ",
-          "meaning": "笑う",
-          "pronunciation_kana": "フワ・ロラ",
-          "pos": "verb",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -28889,10 +28184,12 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ระหวา่ง",
-          "pos": "unknown",
+          "text": "ระว่าง",
+          "meaning": "〜の間（ระหว่างの変則的な発音・表記）",
+          "pronunciation_kana": "ラワーン",
+          "pos": "preposition",
           "components": [],
-          "tone": "",
+          "tone": "falling",
           "breakdown_explanation": ""
         },
         {
@@ -29420,49 +28717,40 @@
       "id": 171,
       "words": [
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
+          "text": "เสียงกรีดร้อง",
+          "meaning": "悲鳴・歓声",
+          "pronunciation_kana": "シアン・キリート・ローン",
           "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "กรีด",
-          "meaning": "引く・切る・（アイラインなどを）入れる",
-          "pronunciation_kana": "グリート",
-          "pos": "verb",
-          "components": [],
-          "tone": "low",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "ร้อง",
-          "meaning": "叫ぶ、歌う",
-          "pronunciation_kana": "ローン",
-          "pos": "verb",
-          "components": [],
+          "components": [
+            {
+              "text": "เสียง",
+              "meaning": "声・音"
+            },
+            {
+              "text": "กรีดร้อง",
+              "meaning": "叫ぶ"
+            }
+          ],
           "tone": "high",
-          "breakdown_explanation": ""
+          "breakdown_explanation": "「เสียง（声）」＋「กรีดร้อง（叫ぶ）」で、歓声や悲鳴を表します。"
         },
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
+          "text": "เสียงเชียร์",
+          "meaning": "声援・歓声",
+          "pronunciation_kana": "シアン・チーア",
           "pos": "noun",
-          "components": [],
+          "components": [
+            {
+              "text": "เสียง",
+              "meaning": "声"
+            },
+            {
+              "text": "เชียร์",
+              "meaning": "応援する"
+            }
+          ],
           "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เชียร์",
-          "meaning": "応援する",
-          "pronunciation_kana": "チアー",
-          "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": "英語の cheer に由来する外来語です。"
+          "breakdown_explanation": "「เสียง（声）」＋「เชียร์（英語のcheer由来の応援）」で、声援を意味します。"
         },
         {
           "text": "เ้",
@@ -29763,22 +29051,22 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
+          "text": "เสียงเชียร์",
+          "meaning": "声援・歓声",
+          "pronunciation_kana": "シアン・チーア",
           "pos": "noun",
-          "components": [],
+          "components": [
+            {
+              "text": "เสียง",
+              "meaning": "声"
+            },
+            {
+              "text": "เชียร์",
+              "meaning": "応援する"
+            }
+          ],
           "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เชียร์",
-          "meaning": "応援する",
-          "pronunciation_kana": "チアー",
-          "pos": "verb",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": "英語の cheer に由来する外来語です。"
+          "breakdown_explanation": "「เสียง（声）」＋「เชียร์（英語のcheer由来の応援）」で、声援を意味します。"
         },
         {
           "text": "โทษ",
@@ -29953,19 +29241,10 @@
       "id": 175,
       "words": [
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
+          "text": "เสียงหัวเราะ",
+          "meaning": "笑い声",
+          "pronunciation_kana": "シアン・フアロア",
           "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "หัวเราะ",
-          "meaning": "笑う",
-          "pronunciation_kana": "フワ・ロラ",
-          "pos": "verb",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -30440,10 +29719,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "โ",
-          "meaning": "おー（感嘆詞の一部）",
+          "text": "o",
+          "meaning": "（英語の文字）",
           "pronunciation_kana": "オー",
-          "pos": "interjection",
+          "pos": "noun",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""
@@ -30454,19 +29733,10 @@
       "id": 178,
       "words": [
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
+          "text": "เสียงหัวเราะ",
+          "meaning": "笑い声",
+          "pronunciation_kana": "シアン・フアロア",
           "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "หัวเราะ",
-          "meaning": "笑う",
-          "pronunciation_kana": "フワ・ロラ",
-          "pos": "verb",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -30522,18 +29792,18 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "ใช่",
-          "meaning": "そうだ・～ではないか",
+          "text": "ใชั",
+          "meaning": "使う（誤記）",
           "pronunciation_kana": "チャイ",
           "pos": "verb",
           "components": [],
-          "tone": "falling",
+          "tone": "mid",
           "breakdown_explanation": ""
         },
         {
-          "text": "มั้",
-          "meaning": "～か（疑問の助詞）",
-          "pronunciation_kana": "マッ",
+          "text": "มั",
+          "meaning": "〜か（疑問の表現）",
+          "pronunciation_kana": "マ",
           "pos": "particle",
           "components": [],
           "tone": "high",
@@ -30689,19 +29959,10 @@
           "breakdown_explanation": ""
         },
         {
-          "text": "เสียง",
-          "meaning": "声、音",
-          "pronunciation_kana": "シアン",
+          "text": "เสียงหัวเราะ",
+          "meaning": "笑い声",
+          "pronunciation_kana": "シアン・フアロア",
           "pos": "noun",
-          "components": [],
-          "tone": "rising",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "หัวเราะ",
-          "meaning": "笑う",
-          "pronunciation_kana": "フワ・ロラ",
-          "pos": "verb",
           "components": [],
           "tone": "low",
           "breakdown_explanation": ""
@@ -31167,15 +30428,6 @@
           "meaning": "壁",
           "pronunciation_kana": "ガンペーン",
           "pos": "noun",
-          "components": [],
-          "tone": "mid",
-          "breakdown_explanation": ""
-        },
-        {
-          "text": "เ",
-          "meaning": "（音声の断片）",
-          "pronunciation_kana": "エ",
-          "pos": "particle",
           "components": [],
           "tone": "mid",
           "breakdown_explanation": ""

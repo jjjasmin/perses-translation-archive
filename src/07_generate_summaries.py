@@ -466,32 +466,27 @@ def main():
         prev_starts = {}
 
         if isinstance(existing, dict):
-            done_fields = set(existing.get("_done_fields", []))
             prev_starts = dict(existing.get("_prev_starts", {}))
             rejected_starts = list(existing.get("rejected_timestamps", []))
 
             need_topics = not bool(existing.get("topics"))
             need_digest = not bool(existing.get("episode_digest"))
 
-            # laugh: 中身があれば完了。nullの場合、過去に生成済み(_done_fieldsにある)なら手動やり直しと判定
-            if isinstance(existing.get("laugh"), dict):
-                need_laugh = False
-            elif "laugh" in done_fields:
+            # laugh: キーが存在し、値が "retry" でなければ完了扱い（null も完了とみなす）
+            if "laugh" not in existing or existing.get("laugh") == "retry":
                 need_laugh = True
                 if "laugh" in prev_starts and prev_starts["laugh"] not in rejected_starts:
                     rejected_starts.append(prev_starts["laugh"])
             else:
-                need_laugh = True
+                need_laugh = False
 
             # quote: 同上
-            if isinstance(existing.get("quote"), dict):
-                need_quote = False
-            elif "quote" in done_fields:
+            if "quote" not in existing or existing.get("quote") == "retry":
                 need_quote = True
                 if "quote" in prev_starts and prev_starts["quote"] not in rejected_starts:
                     rejected_starts.append(prev_starts["quote"])
             else:
-                need_quote = True
+                need_quote = False
 
         if not (need_topics or need_digest or need_laugh or need_quote):
             # published_at が未反映、または旧キー published_date が残っている場合だけ同期
