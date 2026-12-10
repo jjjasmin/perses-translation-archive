@@ -216,6 +216,36 @@ def check_id_completeness(raw_text: str, expected_ids: set) -> bool:
         
     return expected_ids.issubset(found_ids)
 
+def load_perses_keywords() -> list[str]:
+    """tags.json から #PERSES のキーワード一覧（空文字除外済み）を読み込む"""
+    possible_paths = [
+        os.path.abspath(os.path.join(BASE_DIR, "..", "tags.json")),
+        os.path.join(DATA_DIR, "tags.json"),
+    ]
+    for path in possible_paths:
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    tags_data = json.load(f)
+                raw_list = tags_data.get("MEMBERS/GROUPS", {}).get("#PERSES", [])
+                # 空文字("")を除外して返す
+                return [kw.strip() for kw in raw_list if isinstance(kw, str) and kw.strip()]
+            except Exception as e:
+                print(f"⚠️ tags.json 読み込みエラー ({path}): {e}")
+    print("⚠️ tags.json が見つかりませんでした。priority判定はデフォルト値を使用します。")
+    return []
+
+PERSES_KEYWORDS = load_perses_keywords()
+
+def get_initial_priority(title: str, default_priority: int = 2) -> int:
+    """タイトルに #PERSES の単語が含まれていれば 0、それ以外は default_priority を返す"""
+    if not title or not PERSES_KEYWORDS:
+        return default_priority
+    lower_title = title.lower()
+    if any(kw.lower() in lower_title for kw in PERSES_KEYWORDS):
+        return 0
+    return default_priority
+
 def validate_chunk_data(data, expected_ids: set, is_first_chunk: bool = False) -> bool:
     """JSONの構造とIDの完全性を検証"""
     if not isinstance(data, dict):
@@ -679,6 +709,11 @@ def main(video_ids_or_urls=None):
                     upload_date = src_data.get("upload_date", "")
                     raw_tags = src_data.get("raw_tags", [])
                     transcript_list = src_data.get("transcript", [])
+
+                # 既存の priority があれば維持し、なければタイトルから初期値を判定
+                initial_priority = v_status.get(
+                    "priority", get_initial_priority(original_title, default_priority=2)
+                )
     
                 # ---------------------------------------------------------
                 # 💡 【修正】字幕本文のタイ文字判定（タイ語なし・完全英語時のフラグ付与）
@@ -688,12 +723,10 @@ def main(video_ids_or_urls=None):
     
                 if not has_thai:
                     print(f"ℹ️ タイ語なし（完全英語）字幕を検知: VIDEO_ID [{video_id}] に english_sub を設定して通常処理を続行します。")
-                    if video_id not in status_data:
-                        status_data[video_id] = {"status": {"ja": {}}}
-                    elif "status" not in status_data[video_id]:
-                        status_data[video_id]["status"] = {"ja": {}}
-                    elif "ja" not in status_data[video_id]["status"]:
-                        status_data[video_id]["status"]["ja"] = {}
+                    v_entry = status_data.setdefault(video_id, {})
+                    v_entry.setdefault("priority", initial_priority)
+                    v_entry.setdefault("status", {}).setdefault("ja", {})["english_sub"] = True
+                    save_pipeline_status(status_data)
     
                     status_data[video_id]["status"]["ja"]["english_sub"] = True
                     save_pipeline_status(status_data)
@@ -761,7 +794,7 @@ def main(video_ids_or_urls=None):
                         "title": {
                             "ja": original_title
                         },
-                        "priority": v_status.get("priority", 2),
+                        "priority": initial_priority,
                         "status": {
                             "ja": {
                                 "generate": "in_progress",
