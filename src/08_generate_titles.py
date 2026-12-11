@@ -2,6 +2,7 @@ import os
 import json
 import time
 import re
+from datetime import datetime, timedelta  # ★ 追加
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
@@ -16,11 +17,12 @@ STATUS_FILE_PATH = '../pipeline_status.json'
 MODEL_NAME = "gemini-3.5-flash-lite"
 TARGET_LANGS = ["ja", "en", "ko", "zh-TW", "id", "pt"]
 
-# 1回のAPIリクエストでまとめて翻訳する件数（類似タイトル同士を並べて処理）
 BATCH_SIZE = 5
 
-# ★ ひとまず全件やり直すため True に設定（完了後は False に変更してください）
-FORCE_REGENERATE = False
+# === 再翻訳コントロール設定 ===
+FORCE_REGENERATE = False     # True: 全件強制再翻訳
+FORCE_LATEST_COUNT = 0       # 最新〇件を強制再翻訳（0で無効）
+FORCE_YESTERDAY = True       # published_at が昨日の動画を強制再翻訳
 
 
 # === 曲名・番組名の統一対応表 ===
@@ -176,6 +178,11 @@ SONG_AND_SHOW_RULES = [
         "keywords": ["Safe Zone"],
         "ja": "Safe Zone (มีเธอมีฉัน) | ミー・トゥー・ミー・チャン | 君がいて僕がいる-GMMグラミー オールスターズ",
         "other": "Safe Zone (มีเธอมีฉัน) | mee thoe mee chan (Safe Zone) - ruam sinlapin GMM Grammy",
+    },    
+    {
+        "keywords": ["SMOOSH (บดส์)"],
+        "ja": "SMOOSH (ボッㇲ) | スムッシュ（押しつぶして）",
+        "other": "SMOOSH (bot-s) ",
     },
     ## === 公式コンテンツ・オリジナル番組名 === --- 番組名などの追加例（必要に応じて追記してください） ---
     {
@@ -553,7 +560,9 @@ def build_translation_prompt(batch_items, reference_videos):
 
 
 def main():
-    print(f"🚀 多言語タイトル生成を開始します (使用モデル: {MODEL_NAME} / APIキー数: {len(API_KEYS)}個 / FORCE_REGENERATE={FORCE_REGENERATE})")
+    print(f"🚀 多言語タイトル生成を開始します (使用モデル: {MODEL_NAME} / APIキー数: {len(API_KEYS)}個)")
+    print(f"   設定: FORCE_REGENERATE={FORCE_REGENERATE} / FORCE_LATEST_COUNT={FORCE_LATEST_COUNT} / FORCE_YESTERDAY={FORCE_YESTERDAY}")
+
     videos = load_json(VIDEOS_JSON_PATH, [])
     if not videos:
         print(f"❌ {VIDEOS_JSON_PATH} が見つからないか空です。")
@@ -566,18 +575,46 @@ def main():
         vid = v.get("id", "")
         return videos_status.get(vid, {}).get("priority", 999999)
 
-    # 対象動画の抽出
+    # --- 強制再翻訳対象のインデックスを特定 ---
+    force_indices = set()
+
+    # 1. 最新〇件のインデックスを特定（videos.json の並び順で先頭から取得）
+    if FORCE_LATEST_COUNT > 0:
+        valid_indices = [
+            i for i, v in enumerate(videos)
+            if v.get("original_title", "").strip()
+        ]
+        latest_indices = valid_indices[-FORCE_LATEST_COUNT:]
+        force_indices.update(latest_indices)
+
+    # 2. published_at が昨日のインデックスを特定
+    yesterday_str = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    if FORCE_YESTERDAY:
+        for i, v in enumerate(videos):
+            pub = str(v.get("published_at", "")).strip()
+            if pub.startswith(yesterday_str):
+                force_indices.add(i)
+
+    # --- 対象動画の抽出 ---
     target_indices = []
+    force_target_ids = set()
     skipped_count = 0
+
     for idx, v in enumerate(videos):
         orig = v.get("original_title", "").strip()
         if not orig:
             skipped_count += 1
             continue
-        if not FORCE_REGENERATE and is_title_valid(v):
+
+        is_forced = FORCE_REGENERATE or (idx in force_indices)
+
+        if not is_forced and is_title_valid(v):
             skipped_count += 1
             continue
+
         target_indices.append(idx)
+        if is_forced:
+            force_target_ids.add(v.get("id"))
 
     if not target_indices:
         print(f"🎉 翻訳対象の動画はありませんでした（スキップ: {skipped_count} 件）。")
@@ -589,7 +626,6 @@ def main():
         sig = extract_series_signature(videos[idx]["original_title"])
         series_groups.setdefault(sig, []).append(idx)
 
-    # 各グループ内は original_title 昇順（EP順など）に並べ、グループ同士は最小priority順に並べる
     sorted_groups = sorted(
         series_groups.values(),
         key=lambda grp: min(get_priority(videos[i]) for i in grp)
@@ -599,9 +635,8 @@ def main():
         grp_sorted = sorted(grp, key=lambda i: videos[i]["original_title"])
         ordered_indices.extend(grp_sorted)
 
-    print(f"📋 翻訳対象: {len(ordered_indices)} 件 / スキップ: {skipped_count} 件（{BATCH_SIZE}件ずつバッチ処理します）")
+    print(f"📋 翻訳対象: {len(ordered_indices)} 件（うち強制再翻訳: {len(force_target_ids)} 件） / スキップ: {skipped_count} 件")
 
-    # すでに処理済みのIDを追跡（FORCE_REGENERATE=True の場合でも、直前に処理したバッチの結果を後続バッチが参照できるようにする）
     newly_translated_ids = set()
     updated_count = 0
 
@@ -614,13 +649,11 @@ def main():
 
         print(f"\n📦 バッチ処理中 ({start + 1}〜{start + len(batch_items)} / {len(ordered_indices)} 件):")
         for item in batch_items:
-            print(f"   - [{item['id']}] {item['original_title']}")
+            tag = " [FORCE]" if item["id"] in force_target_ids else ""
+            print(f"   - [{item['id']}]{tag} {item['original_title']}")
 
-        # FORCE_REGENERATE=True のときは、まだ再翻訳していない古いタイトルを参考にしないよう除外する
-        if FORCE_REGENERATE:
-            exclude_ids = {videos[i]["id"] for i in ordered_indices if videos[i]["id"] not in newly_translated_ids}
-        else:
-            exclude_ids = {item["id"] for item in batch_items}
+        # 強制再翻訳対象のうち、まだ今回の実行で再翻訳していない古いタイトルは参考例から除外する
+        exclude_ids = {item["id"] for item in batch_items} | (force_target_ids - newly_translated_ids)
 
         ref_videos = find_similar_translated_examples(batch_items, videos, exclude_ids, max_examples=4)
         if ref_videos:

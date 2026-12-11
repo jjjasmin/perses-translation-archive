@@ -238,12 +238,12 @@ def load_perses_keywords() -> list[str]:
 PERSES_KEYWORDS = load_perses_keywords()
 
 def get_initial_priority(title: str, default_priority: int = 2) -> int:
-    """タイトルに #PERSES の単語が含まれていれば 0、それ以外は default_priority を返す"""
+    """タイトルに #PERSES の単語が含まれていれば 1、それ以外は default_priority を返す"""
     if not title or not PERSES_KEYWORDS:
         return default_priority
     lower_title = title.lower()
     if any(kw.lower() in lower_title for kw in PERSES_KEYWORDS):
-        return 0
+        return 1
     return default_priority
 
 def validate_chunk_data(data, expected_ids: set, is_first_chunk: bool = False) -> bool:
