@@ -216,8 +216,21 @@ def check_id_completeness(raw_text: str, expected_ids: set) -> bool:
         
     return expected_ids.issubset(found_ids)
 
-def load_perses_keywords() -> list[str]:
-    """tags.json から #PERSES のキーワード一覧（空文字除外済み）を読み込む"""
+def _extract_tag_keywords(tags_data: dict, target_tag: str) -> list[str]:
+    """tags.json の辞書から指定タグのキーワード一覧（空文字除外済み）を抽出する"""
+    members_groups = tags_data.get("MEMBERS/GROUPS", {})
+    if isinstance(members_groups, dict) and target_tag in members_groups:
+        raw_list = members_groups[target_tag]
+    else:
+        raw_list = []
+        for category_tags in tags_data.values():
+            if isinstance(category_tags, dict) and target_tag in category_tags:
+                raw_list = category_tags[target_tag]
+                break
+    return [kw.strip() for kw in raw_list if isinstance(kw, str) and kw.strip()]
+
+def load_group_keywords() -> tuple[list[str], list[str]]:
+    """tags.json から #PERSES と #NexT1DE のキーワード一覧を読み込む"""
     possible_paths = [
         os.path.abspath(os.path.join(BASE_DIR, "..", "tags.json")),
         os.path.join(DATA_DIR, "tags.json"),
@@ -227,23 +240,25 @@ def load_perses_keywords() -> list[str]:
             try:
                 with open(path, "r", encoding="utf-8") as f:
                     tags_data = json.load(f)
-                raw_list = tags_data.get("MEMBERS/GROUPS", {}).get("#PERSES", [])
-                # 空文字("")を除外して返す
-                return [kw.strip() for kw in raw_list if isinstance(kw, str) and kw.strip()]
+                perses_kws = _extract_tag_keywords(tags_data, "#PERSES")
+                next1de_kws = _extract_tag_keywords(tags_data, "#NexT1DE")
+                return perses_kws, next1de_kws
             except Exception as e:
                 print(f"⚠️ tags.json 読み込みエラー ({path}): {e}")
     print("⚠️ tags.json が見つかりませんでした。priority判定はデフォルト値を使用します。")
-    return []
+    return [], []
 
-PERSES_KEYWORDS = load_perses_keywords()
+PERSES_KEYWORDS, NEXT1DE_KEYWORDS = load_group_keywords()
 
 def get_initial_priority(title: str, default_priority: int = 2) -> int:
-    """タイトルに #PERSES の単語が含まれていれば 1、それ以外は default_priority を返す"""
-    if not title or not PERSES_KEYWORDS:
+    """タイトルに #PERSES の単語が含まれていれば 1、#NexT1DE の単語が含まれていれば 999999、それ以外は default_priority を返す"""
+    if not title:
         return default_priority
     lower_title = title.lower()
-    if any(kw.lower() in lower_title for kw in PERSES_KEYWORDS):
+    if PERSES_KEYWORDS and any(kw.lower() in lower_title for kw in PERSES_KEYWORDS):
         return 1
+    if NEXT1DE_KEYWORDS and any(kw.lower() in lower_title for kw in NEXT1DE_KEYWORDS):
+        return 999999
     return default_priority
 
 def validate_chunk_data(data, expected_ids: set, is_first_chunk: bool = False) -> bool:

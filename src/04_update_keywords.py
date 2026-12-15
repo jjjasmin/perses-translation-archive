@@ -15,6 +15,7 @@ LANG_TAG_MAP = {
     "zh-TW": "#TW_繁體中文",
     "id": "#ID_BahasaIndonesia",
     "pt": "#PT_Português",
+    "th": "#TH_ภาษาไทย",
 }
 
 

@@ -31,7 +31,7 @@ def get_client(key_index: int):
 
 client = get_client(current_key_index)
 
-# 翻訳対象言語の定義
+# 基本翻訳対象言語の定義
 TARGET_LANGS = {
     "en": "English",
     "ko": "Korean (한국어)",
@@ -40,10 +40,17 @@ TARGET_LANGS = {
     "pt": "Portuguese (Português)"
 }
 
+# priority == 999999 の場合に追加される言語
+PRIORITY_999999_LANGS = {
+    "th": "Thai (ภาษาไทย)"
+}
+
+ALL_TARGET_LANGS = {**TARGET_LANGS, **PRIORITY_999999_LANGS}
+
 parser = argparse.ArgumentParser(description="YouTube字幕の多言語翻訳スクリプト")
 parser.add_argument("--lite", "-l", action="store_true", help="Gemini Flash Lite モードで高速生成")
 parser.add_argument("--force", "-f", action="store_true", help="強制再生成")
-parser.add_argument("--lang", type=str, help="特定言語のみ実行する場合（例: en, ko, zh-TW, id, pt）")
+parser.add_argument("--lang", type=str, help="特定言語のみ実行する場合（例: en, ko, zh-TW, id, pt, th）")
 args = parser.parse_args()
 
 AVAILABLE_MODELS = ["gemini-3.5-flash-lite"] if args.lite else ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash"]
@@ -136,7 +143,7 @@ def call_gemini_api_with_retry(prompt: str, chunk_info: str = ""):
     max_retries = 20
 
     for attempt in range(1, max_retries + 1):
-        print("✨ 処理中:gemini呼び出し　4秒待機 ✨")
+        print("✨ 処理中:gemini呼び出し 4秒待機 ✨")
         # 15 RPM 制限（1分15回＝4秒に1回）を絶対超えないよう、呼び出し直前に必ずインターバルを置く
         time.sleep(4)
 
@@ -261,18 +268,35 @@ Strict Rules:
 
 def main():
     status_data = load_pipeline_status()
+
+    if args.lang and args.lang not in ALL_TARGET_LANGS:
+        print(f"❌ エラー: 未対応の言語コードです: {args.lang}（対応言語: {', '.join(ALL_TARGET_LANGS.keys())}）")
+        sys.exit(1)
     
     # 既存の video_*.json から取得するように変更
     video_files = glob.glob(os.path.join(TRANSCRIPTS_DIR, "video_*.json"))
-    target_langs = {args.lang: TARGET_LANGS[args.lang]} if args.lang and args.lang in TARGET_LANGS else TARGET_LANGS
 
     for file_path in video_files:
         video_id = os.path.basename(file_path).replace("video_", "").replace(".json", "")
+        video_status_info = status_data.get(video_id, {})
         
-        ja_status = status_data.get(video_id, {}).get("status", {}).get("ja", {})
+        ja_status = video_status_info.get("status", {}).get("ja", {})
         if ja_status.get("mode") != "standard" or ja_status.get("generate") != "completed":
             print(f"⏭️ スキップ [{video_id}] - 日本語(ja)のstandard完了データが存在しません。")
             continue
+
+        # priority が 999999 の場合はタイ語を翻訳対象に追加
+        video_langs = dict(TARGET_LANGS)
+        if video_status_info.get("priority") == 999999:
+            video_langs.update(PRIORITY_999999_LANGS)
+
+        if args.lang:
+            if args.lang not in video_langs:
+                print(f"⏭️ スキップ [{video_id}] - 指定言語 ({args.lang}) の翻訳対象外です。")
+                continue
+            target_langs = {args.lang: video_langs[args.lang]}
+        else:
+            target_langs = video_langs
 
         with open(file_path, "r", encoding="utf-8") as f:
             v_data = json.load(f)
@@ -292,7 +316,7 @@ def main():
 
         for lang_code, lang_name in target_langs.items():
             # ステータスチェック
-            v_status = status_data.get(video_id, {}).get("status", {}).get(lang_code, {})
+            v_status = video_status_info.get("status", {}).get(lang_code, {})
             if v_status.get("generate") == "completed" and not args.force:
                 print(f"⏭️ スキップ [{video_id}] - {lang_code} は完了済みです。")
                 continue
