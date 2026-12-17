@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PERSES Episode Archive</title>
+
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="menu.css">
+  <script src="menu.js" defer></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 20px;
+      background-color: #f9f9f9;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    h1 {
+      font-size: 1.1rem;
+      margin: 0 0 1rem;
+    }
+
+    /* Layout Container */
+    .container {
+      margin-bottom: 110px;
+    }
+
+    @media screen and (min-width: 769px) {
+      .container {
+        margin-left: 60px;
+        margin-bottom: 80px;
+        max-width: 1320px;
+        transition: margin-left 0.3s ease;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      body {
+        margin: 14px;
+      }
+    }
+
+    /* Header & Status Summary */
+    .page-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .page-header h1 {
+      margin: 0;
+    }
+    .summary-bar {
+      font-size: 0.72rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Control Sections (videos_list.html 統一トーン) */
+    .control-section {
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .control-title {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #666;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Accordion */
+    .accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .accordion-header:hover {
+      color: #333;
+    }
+    .accordion-header.collapsed {
+      margin-bottom: 0;
+    }
+    .accordion-body.collapsed {
+      display: none;
+    }
+
+    /* Buttons Styling */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      border: 1px solid #ccc;
+      background-color: #fff;
+      color: #333;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn:hover {
+      background-color: #f0f0f0;
+    }
+    .btn.active {
+      background-color: #333;
+      color: #fff;
+      border-color: #333;
+    }
+
+    .btn-count {
+      display: inline-block;
+      padding: 1px 5px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background-color: #f1f5f9;
+      color: #475569;
+    }
+    .btn.active .btn-count {
+      background-color: rgba(255,255,255,0.22);
+      color: #fff;
+    }
+
+    .btn-toggle {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+      color: #64748b;
+    }
+    .btn-toggle:hover {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+    }
+    .btn-toggle.active {
+      background-color: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    /* Toolbar (Search / Sort / View Mode) */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 180px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 7px 30px 7px 10px;
+      font-size: 0.78rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #333;
+      background-color: #fff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+      display: none;
+    }
+    .search-clear-btn:hover {
+      color: #333;
+    }
+
+    .sort-select {
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #fff;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Active Filters Bar */
+    .active-filters {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .active-filters.has-items {
+      display: flex;
+    }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: #1e40af;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+    }
+    .filter-pill button {
+      border: none;
+      background: transparent;
+      color: #1e40af;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.78rem;
+      line-height: 1;
+    }
+    .filter-pill button:hover {
+      color: #1e3a8a;
+    }
+    .btn-reset-all {
+      padding: 4px 8px;
+      font-size: 0.68rem;
+      font-weight: bold;
+      color: #64748b;
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-reset-all:hover {
+      background-color: #f1f5f9;
+      color: #333;
+    }
+
+    /* Loading & Empty States */
+    .status-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .status-box.error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    /* Card Grid */
+    .episode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+      gap: 12px;
+    }
+
+    /* Episode Card */
+    .episode-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .episode-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      font-size: 0.65rem;
+      font-weight: bold;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+      border: 1px solid transparent;
+    }
+    .cat-song {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .cat-place {
+      background-color: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .cat-member {
+      background-color: #fdf2f8;
+      color: #be185d;
+      border-color: #fbcfe8;
+    }
+    .cat-other {
+      background-color: #f3f4f6;
+      color: #374151;
+      border-color: #d1d5db;
+    }
+
+    .target-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: #1f2937;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      word-break: break-word;
+      text-align: left;
+    }
+    .target-chip:hover {
+      background-color: #e2e8f0;
+    }
+
+    .card-date {
+      font-size: 0.68rem;
+      color: #64748b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-summary {
+      font-size: 0.82rem;
+      color: #1f2937;
+      font-weight: 500;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    /* Dialogue quote (videos_list.html 統一スタイル) */
+    .highlight-dialogue {
+      font-size: 0.72rem;
+      color: #4b5563;
+      background-color: #f8fafc;
+      border-left: 2px solid #cbd5e1;
+      padding: 6px 9px;
+      border-radius: 0 4px 4px 0;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .hide-dialogue .highlight-dialogue {
+      display: none;
+    }
+
+    /* Video Source Meta */
+    .card-video-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-top: 6px;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .video-title-link {
+      font-size: 0.71rem;
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .video-title-link:hover {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+    .video-orig-sub {
+      font-size: 0.66rem;
+      color: #6b7280;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Card Footer Actions */
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+    .card-footer-left {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .highlight-time-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .highlight-time-link:hover {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+
+    .btn-filter-video {
+      padding: 3px 8px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: #475569;
+      background-color: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-filter-video:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* X Share Button (videos_list.html 統一デザイン) */
+    .btn-x-share {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 8px;
+      font-size: 0.65rem;
+      font-weight: bold;
+      line-height: 1.2;
+      color: #fff;
+      background-color: #0f1419;
+      border: 1px solid #0f1419;
+      border-radius: 4px;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+    .btn-x-share:hover {
+      opacity: 1;
+    }
+    .btn-x-share:active {
+      transform: scale(0.95);
+    }
+
+    /* Grouped View */
+    .group-section {
+      margin-bottom: 18px;
+    }
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border-left: 4px solid #333;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .group-header.cat-border-song { border-left-color: #2563eb; }
+    .group-header.cat-border-place { border-left-color: #059669; }
+    .group-header.cat-border-member { border-left-color: #db2777; }
+
+    .group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .group-title {
+      font-size: 0.88rem;
+      font-weight: bold;
+      color: #1f2937;
+    }
+  </style>
+</head>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DK62NQHXGB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DK62NQHXGB');
+</script>
+
+<body>
+
+
+
+<div class="container">
+  <div class="page-header">
+    <h1>PERSES Episode Archive</h1>
+    <div id="summary-bar" class="summary-bar">読み込み中...</div>
+  </div>
+
+  <!-- Category Selector -->
+  <div class="control-section">
+    <div class="control-title">Theme Category</div>
+    <div class="button-group" id="category-buttons">
+      <!-- Dynamic -->
+    </div>
+  </div>
+
+  <!-- Target Filter Chips (Accordion) -->
+  <div class="control-section">
+    <div class="control-title accordion-header" id="target-accordion-header">
+      <span>Target Filter（曲名・場所・メンバー等）</span>
+      <span id="target-accordion-icon">▼</span>
+    </div>
+    <div class="accordion-body" id="target-accordion-body">
+      <div class="button-group" id="target-buttons">
+        <!-- Dynamic -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Search / Sort / View Controls -->
+  <div class="control-section">
+    <div class="toolbar">
+      <div class="search-box">
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="キーワード検索（要約・セリフ・対象・動画タイトル）"
+          autocomplete="off"
+        >
+        <button type="button" id="search-clear-btn" class="search-clear-btn" title="クリア">×</button>
+      </div>
+
+      <select id="sort-select" class="sort-select" aria-label="並び替え">
+        <option value="date_desc">新しい順 (Date ↓)</option>
+        <option value="date_asc">古い順 (Date ↑)</option>
+        <option value="timestamp_asc">動画・時間順</option>
+        <option value="target_asc">対象名順 (A-Z / あ-ん)</option>
+      </select>
+
+      <div class="toolbar-actions">
+        <button type="button" id="view-cards-btn" class="btn btn-toggle active">カード</button>
+        <button type="button" id="view-grouped-btn" class="btn btn-toggle">対象別グループ</button>
+        <button type="button" id="toggle-dialogue-btn" class="btn btn-toggle active">Dialogue表示</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Filter Pills -->
+  <div id="active-filters" class="active-filters"></div>
+
+  <!-- Status / Error -->
+  <div id="status" class="status-box">Loading episode data...</div>
+
+  <!-- Episode List Container -->
+  <div id="episode-container"></div>
+</div>
+
+<script>
+// ==========================================
+// Category & Display Configuration
+// ==========================================
+const PREFERRED_CATEGORY_ORDER = ['song', 'place', 'member', 'food', 'fashion'];
+
+const CATEGORY_META = {
+  song:    { label: 'SONG',    icon: '🎵', badgeClass: 'cat-song',   borderClass: 'cat-border-song' },
+  place:   { label: 'PLACE',   icon: '📍', badgeClass: 'cat-place',  borderClass: 'cat-border-place' },
+  member:  { label: 'MEMBER',  icon: '👤', badgeClass: 'cat-member', borderClass: 'cat-border-member' },
+  food:    { label: 'FOOD',    icon: '🍽️', badgeClass: 'cat-other',  borderClass: '' },
+  fashion: { label: 'FASHION', icon: '👗', badgeClass: 'cat-other',  borderClass: '' }
+};
+
+const MEMBER_EMOJIS = {
+  KRITTIN: '🦈',
+  NAY: '🐒',
+  JUNG: '🦥',
+  PALM: '🐕️',
+  PLUGGY: '🐈️'
+};
+
+// State
+let allEpisodes = [];
+let scannedVideoCount = 0;
+let availableCategories = [];
+let videosMetaMap = {};
+
+let state = {
+  cat: 'ALL',
+  target: 'ALL',
+  videoId: '',
+  query: '',
+  sort: 'date_desc',
+  view: 'cards',
+  showDialogue: true
+};
+
+let searchDebounceTimer = null;
+
+// ==========================================
+// Helpers
+// ==========================================
+function getCategoryMeta(cat) {
+  const key = String(cat || '').toLowerCase();
+  if (CATEGORY_META[key]) return CATEGORY_META[key];
+  return {
+    label: key ? key.toUpperCase() : 'OTHER',
+    icon: '🏷️',
+    badgeClass: 'cat-other',
+    borderClass: ''
+  };
+}
+
+function formatTargetLabel(target, category) {
+  const t = String(target || '').trim();
+  if (!t) return '';
+  if (String(category || '').toLowerCase() === 'member') {
+    const emoji = MEMBER_EMOJIS[t.toUpperCase()];
+    if (emoji) return `${emoji} ${t}`;
+  }
+  return t;
+}
+
+function cleanTitleText(str) {
+  if (!str || typeof str !== 'string') return String(str || '');
+  return str.replace(/^\{\s*translation:\s*/, '').replace(/\s*\}$/, '').trim();
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function buildVideoUrl(videoId, startSec) {
+  const sec = Math.max(0, Math.floor(Number(startSec) || 0));
+  return `/index.html?v=${encodeURIComponent(videoId)}${sec > 0 ? `&t=${sec}` : ''}`;
+}
+
+function openVideoPage(videoId, startSec) {
+  const targetUrl = buildVideoUrl(videoId, startSec);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isStandalone) {
+    window.location.href = targetUrl;
+  } else {
+    window.open(targetUrl, '_blank', 'noopener');
+  }
+}
+
+function getVideoDisplayTitle(ep) {
+  if (ep.title_ja) return ep.title_ja;
+  return ep.original_title || ep.video_id;
+}
+
+// ==========================================
+// URL Parameters Sync
+// ==========================================
+function readUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const cat = params.get('cat');
+  const target = params.get('target');
+  const v = params.get('v');
+  const q = params.get('q');
+  const sort = params.get('sort');
+  const view = params.get('view');
+
+  if (cat && (cat === 'ALL' || availableCategories.includes(cat.toLowerCase()))) {
+    state.cat = cat === 'ALL' ? 'ALL' : cat.toLowerCase();
+  }
+  if (target) state.target = target;
+  if (v) state.videoId = v.trim();
+  if (q) state.query = q.trim();
+  if (['date_desc', 'date_asc', 'timestamp_asc', 'target_asc'].includes(sort)) {
+    state.sort = sort;
+  }
+  if (view === 'grouped' || view === 'cards') {
+    state.view = view;
+  }
+}
+
+function syncUrlParams() {
+  const url = new URL(window.location.href);
+  const setOrDel = (key, val, defaultVal) => {
+    if (!val || val === defaultVal) {
+      url.searchParams.delete(key);
+    } else {
+      url.searchParams.set(key, val);
+    }
+  };
+
+  setOrDel('cat', state.cat, 'ALL');
+  setOrDel('target', state.target, 'ALL');
+  setOrDel('v', state.videoId, '');
+  setOrDel('q', state.query, '');
+  setOrDel('sort', state.sort, 'date_desc');
+  setOrDel('view', state.view, 'cards');
+
+  window.history.replaceState(null, '', url.toString());
+}
+
+// ==========================================
+// Data Loading & Normalization
+// ==========================================
+async function loadEpisodeData() {
+  const statusEl = document.getElementById('status');
+
+  try {
+    const [indexRes, videosRes] = await Promise.allSettled([
+      fetch('data/09_episode_index.json').then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      }),
+      fetch('data/videos.json').then(r => r.ok ? r.json() : null)
+    ]);
+
+    if (indexRes.status !== 'fulfilled' || !indexRes.value) {
+      throw new Error('data/09_episode_index.json の読み込みに失敗しました。');
+    }
+
+    // 任意の videos.json があれば日本語タイトルを補完
+    videosMetaMap = {};
+    if (videosRes.status === 'fulfilled' && videosRes.value) {
+      const rawVideos = videosRes.value;
+      const entries = Array.isArray(rawVideos)
+        ? rawVideos
+        : Object.entries(rawVideos).map(([id, val]) => ({ id, ...(typeof val === 'object' && val !== null ? val : {}) }));
+      entries.forEach(item => {
+        const id = String(item?.id || item?.video_id || '');
+        if (!id) return;
+        const titles = item.title || {};
+        videosMetaMap[id] = {
+          title_ja: cleanTitleText(titles.ja || (typeof titles === 'string' ? titles : '')),
+          original_title: String(item.original_title || ''),
+          published_at: String(item.published_at || '')
+        };
+      });
+    }
+
+    const rawIndex = indexRes.value;
+    const rawEpisodes = Array.isArray(rawIndex.episodes) ? rawIndex.episodes : [];
+    const rawScanned = (rawIndex.scanned && typeof rawIndex.scanned === 'object') ? rawIndex.scanned : {};
+    scannedVideoCount = Object.keys(rawScanned).length;
+
+    const catSet = new Set();
+    allEpisodes = rawEpisodes.map((ep, idx) => {
+      const videoId = String(ep.video_id || '').trim();
+      const vMeta = videosMetaMap[videoId] || {};
+      const category = String(ep.category || 'other').trim().toLowerCase();
+      const target = String(ep.target || '').trim();
+      const originalTitle = String(ep.original_title || vMeta.original_title || '').trim();
+      const titleJa = vMeta.title_ja || '';
+      const summary = String(ep.summary || '').trim();
+      const dialogue = String(ep.dialogue || '').trim();
+      const publishedAt = String(ep.published_at || vMeta.published_at || '').trim();
+      const startSec = Number(ep.start) || 0;
+      const timestamp = String(ep.timestamp || '00:00').trim();
+
+      if (category) catSet.add(category);
+
+      return {
+        _idx: idx,
+        video_id: videoId,
+        published_at: publishedAt,
+        original_title: originalTitle,
+        title_ja: titleJa,
+        category,
+        target,
+        summary,
+        timestamp,
+        start: startSec,
+        dialogue,
+        _searchBlob: [target, summary, dialogue, originalTitle, titleJa, videoId, category]
+          .join(' ')
+          .toLowerCase()
+      };
+    }).filter(ep => ep.video_id && ep.summary);
+
+    // カテゴリー表示順を整理（定義順 → 新規追加テーマをアルファベット順）
+    const ordered = PREFERRED_CATEGORY_ORDER.filter(c => catSet.has(c));
+    const extras = [...catSet].filter(c => !PREFERRED_CATEGORY_ORDER.includes(c)).sort();
+    availableCategories = [...ordered, ...extras];
+
+    // URLパラメータ反映
+    readUrlParams();
+
+    // コントロール初期化
+    const searchInput = document.getElementById('search-input');
+    const clearBtn = document.getElementById('search-clear-btn');
+    const sortSelect = document.getElementById('sort-select');
+    if (searchInput) searchInput.value = state.query;
+    if (clearBtn) clearBtn.style.display = state.query ? 'block' : 'none';
+    if (sortSelect) sortSelect.value = state.sort;
+    updateToolbarButtons();
+
+    // ターゲットが未指定なら ALL 時は閉じてスッキリ表示
+    const openTargetAcc = state.cat !== 'ALL' || state.target !== 'ALL';
+    toggleTargetAccordion(openTargetAcc);
+
+    if (statusEl) statusEl.style.display = 'none';
+    renderAll();
+
+  } catch (err) {
+    console.error(err);
+    if (statusEl) {
+      statusEl.className = 'status-box error';
+      statusEl.textContent = 'data/09_episode_index.json の読み込みに失敗しました。ローカルサーバー経由で開き、ファイル配置を確認してください。';
+      statusEl.style.display = 'block';
+    }
+    const bar = document.getElementById('summary-bar');
+    if (bar) bar.textContent = '読込エラー';
+  }
+}
+
+// ==========================================
+// Filtering & Sorting
+// ==========================================
+function getBaseFiltered(options = { includeTarget: true, includeQuery: true }) {
+  const tokens = state.query
+    ? state.query.toLowerCase().split(/\s+/).filter(Boolean)
+    : [];
+
+  return allEpisodes.filter(ep => {
+    if (state.cat !== 'ALL' && ep.category !== state.cat) return false;
+    if (state.videoId && ep.video_id !== state.videoId) return false;
+    if (options.includeTarget && state.target !== 'ALL' && ep.target !== state.target) return false;
+    if (options.includeQuery && tokens.length > 0) {
+      for (const tok of tokens) {
+        if (!ep._searchBlob.includes(tok)) return false;
+      }
+    }
+    return true;
+  });
+}
+
+function sortEpisodes(list) {
+  const arr = list.slice();
+  arr.sort((a, b) => {
+    if (state.sort === 'date_asc') {
+      const d = a.published_at.localeCompare(b.published_at);
+      if (d !== 0) return d;
+      const v = a.video_id.localeCompare(b.video_id);
+      if (v !== 0) return v;
+      return a.start - b.start;
+    }
+    if (state.sort === 'timestamp_asc') {
+      if (!state.videoId) {
+        const d = b.published_at.localeCompare(a.published_at);
+        if (d !== 0) return d;
+        const v = a.video_id.localeCompare(b.video_id);
+        if (v !== 0) return v;
+      }
+      return a.start - b.start;
+    }
+    if (state.sort === 'target_asc') {
+      const t = a.target.localeCompare(b.target, 'ja', { numeric: true, sensitivity: 'base' });
+      if (t !== 0) return t;
+      const d = b.published_at.localeCompare(a.published_at);
+      if (d !== 0) return d;
+      return a.start - b.start;
+    }
+    // default: date_desc
+    const d = b.published_at.localeCompare(a.published_at);
+    if (d !== 0) return d;
+    const v = a.video_id.localeCompare(b.video_id);
+    if (v !== 0) return v;
+    return a.start - b.start;
+  });
+  return arr;
+}
+
+// ==========================================
+// Rendering UI Controls
+// ==========================================
+function renderCategoryButtons() {
+  const container = document.getElementById('category-buttons');
+  if (!container) return;
+  container.innerHTML = '';
+
+  // 件数カウント（video_idフィルタ適用後・検索語は別）
+  const catCounts = {};
+  let totalCount = 0;
+  allEpisodes.forEach(ep => {
+    if (state.videoId && ep.video_id !== state.videoId) return;
+    totalCount += 1;
+    catCounts[ep.category] = (catCounts[ep.category] || 0) + 1;
+  });
+
+  const makeCatBtn = (key, text, count) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `btn ${state.cat === key ? 'active' : ''}`;
+    btn.innerHTML = `<span>${escapeHtml(text)}</span><span class="btn-count">${count}</span>`;
+    btn.onclick = () => {
+      state.cat = key;
+      state.target = 'ALL';
+      if (key !== 'ALL') toggleTargetAccordion(true);
+      syncUrlParams();
+      renderAll();
+    };
+    return btn;
+  };
+
+  container.appendChild(makeCatBtn('ALL', 'ALL', totalCount));
+  availableCategories.forEach(cat => {
+    const meta = getCategoryMeta(cat);
+    container.appendChild(makeCatBtn(cat, `${meta.icon} ${meta.label}`, catCounts[cat] || 0));
+  });
+}
+
+function renderTargetButtons() {
+  const container = document.getElementById('target-buttons');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const baseList = getBaseFiltered({ includeTarget: false, includeQuery: true });
+  const targetMap = new Map();
+
+  baseList.forEach(ep => {
+    if (!ep.target) return;
+    const prev = targetMap.get(ep.target);
+    if (prev) {
+      prev.count += 1;
+    } else {
+      targetMap.set(ep.target, {
+        target: ep.target,
+        category: ep.category,
+        count: 1
+      });
+    }
+  });
+
+  const targetsSorted = [...targetMap.values()].sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    return a.target.localeCompare(b.target, 'ja', { numeric: true, sensitivity: 'base' });
+  });
+
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.className = `btn ${state.target === 'ALL' ? 'active' : ''}`;
+  allBtn.innerHTML = `<span>すべて</span><span class="btn-count">${baseList.length}</span>`;
+  allBtn.onclick = () => {
+    state.target = 'ALL';
+    syncUrlParams();
+    renderAll();
+  };
+  container.appendChild(allBtn);
+
+  targetsSorted.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `btn ${state.target === item.target ? 'active' : ''}`;
+    const displayLabel = formatTargetLabel(item.target, state.cat !== 'ALL' ? state.cat : item.category);
+    btn.innerHTML = `<span>${escapeHtml(displayLabel)}</span><span class="btn-count">${item.count}</span>`;
+    btn.onclick = () => {
+      state.target = (state.target === item.target) ? 'ALL' : item.target;
+      syncUrlParams();
+      renderAll();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function renderActiveFilters() {
+  const container = document.getElementById('active-filters');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const pills = [];
+  if (state.videoId) {
+    const vMeta = videosMetaMap[state.videoId];
+    const sampleEp = allEpisodes.find(ep => ep.video_id === state.videoId);
+    const labelTitle = (vMeta && vMeta.title_ja) || (sampleEp && sampleEp.original_title) || state.videoId;
+    const shortTitle = labelTitle.length > 26 ? `${labelTitle.slice(0, 26)}…` : labelTitle;
+    pills.push({
+      text: `動画: ${shortTitle}`,
+      onClear: () => { state.videoId = ''; }
+    });
+  }
+  if (state.target !== 'ALL') {
+    pills.push({
+      text: `対象: ${state.target}`,
+      onClear: () => { state.target = 'ALL'; }
+    });
+  }
+  if (state.query) {
+    pills.push({
+      text: `検索: "${state.query}"`,
+      onClear: () => {
+        state.query = '';
+        const input = document.getElementById('search-input');
+        const clearBtn = document.getElementById('search-clear-btn');
+        if (input) input.value = '';
+        if (clearBtn) clearBtn.style.display = 'none';
+      }
+    });
+  }
+
+  if (pills.length === 0) {
+    container.classList.remove('has-items');
+    return;
+  }
+
+  container.classList.add('has-items');
+  pills.forEach(p => {
+    const pill = document.createElement('span');
+    pill.className = 'filter-pill';
+    const textSpan = document.createElement('span');
+    textSpan.textContent = p.text;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '×';
+    btn.title = 'この条件を解除';
+    btn.onclick = () => {
+      p.onClear();
+      syncUrlParams();
+      renderAll();
+    };
+    pill.appendChild(textSpan);
+    pill.appendChild(btn);
+    container.appendChild(pill);
+  });
+
+  if (pills.length >= 2 || state.cat !== 'ALL') {
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn-reset-all';
+    resetBtn.textContent = '条件をすべてクリア';
+    resetBtn.onclick = () => {
+      state.cat = 'ALL';
+      state.target = 'ALL';
+      state.videoId = '';
+      state.query = '';
+      const input = document.getElementById('search-input');
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.style.display = 'none';
+      syncUrlParams();
+      renderAll();
+    };
+    container.appendChild(resetBtn);
+  }
+}
+
+function updateToolbarButtons() {
+  document.getElementById('view-cards-btn')?.classList.toggle('active', state.view === 'cards');
+  document.getElementById('view-grouped-btn')?.classList.toggle('active', state.view === 'grouped');
+  document.getElementById('toggle-dialogue-btn')?.classList.toggle('active', state.showDialogue);
+
+  const container = document.getElementById('episode-container');
+  if (container) {
+    container.classList.toggle('hide-dialogue', !state.showDialogue);
+  }
+}
+
+function toggleTargetAccordion(forceOpen) {
+  const header = document.getElementById('target-accordion-header');
+  const body = document.getElementById('target-accordion-body');
+  const icon = document.getElementById('target-accordion-icon');
+  if (!header || !body) return;
+
+  const shouldOpen = typeof forceOpen === 'boolean'
+    ? forceOpen
+    : body.classList.contains('collapsed');
+
+  header.classList.toggle('collapsed', !shouldOpen);
+  body.classList.toggle('collapsed', !shouldOpen);
+  if (icon) icon.textContent = shouldOpen ? '▼' : '▶';
+}
+
+// ==========================================
+// Rendering Episode Cards & Groups
+// ==========================================
+function createEpisodeCard(ep) {
+  const meta = getCategoryMeta(ep.category);
+  const card = document.createElement('article');
+  card.className = 'episode-card';
+
+  // Top row (category badge + target chip + date)
+  const topDiv = document.createElement('div');
+  topDiv.className = 'card-top';
+
+  const badgesDiv = document.createElement('div');
+  badgesDiv.className = 'card-badges';
+
+  const catBadge = document.createElement('span');
+  catBadge.className = `cat-badge ${meta.badgeClass}`;
+  catBadge.textContent = `${meta.icon} ${meta.label}`;
+  badgesDiv.appendChild(catBadge);
+
+  if (ep.target) {
+    const targetBtn = document.createElement('button');
+    targetBtn.type = 'button';
+    targetBtn.className = 'target-chip';
+    targetBtn.textContent = formatTargetLabel(ep.target, ep.category);
+    targetBtn.title = `「${ep.target}」で絞り込む`;
+    targetBtn.onclick = () => {
+      state.cat = ep.category;
+      state.target = ep.target;
+      toggleTargetAccordion(true);
+      syncUrlParams();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    badgesDiv.appendChild(targetBtn);
+  }
+
+  topDiv.appendChild(badgesDiv);
+
+  if (ep.published_at) {
+    const dateSpan = document.createElement('span');
+    dateSpan.className = 'card-date';
+    dateSpan.textContent = ep.published_at;
+    topDiv.appendChild(dateSpan);
+  }
+
+  card.appendChild(topDiv);
+
+  // Summary
+  const summaryDiv = document.createElement('div');
+  summaryDiv.className = 'card-summary';
+  summaryDiv.textContent = ep.summary;
+  card.appendChild(summaryDiv);
+
+  // Dialogue quote
+  if (ep.dialogue) {
+    const dlgDiv = document.createElement('div');
+    dlgDiv.className = 'highlight-dialogue';
+    dlgDiv.textContent = ep.dialogue;
+    card.appendChild(dlgDiv);
+  }
+
+  // Video source meta
+  const videoMetaDiv = document.createElement('div');
+  videoMetaDiv.className = 'card-video-meta';
+
+  const displayTitle = getVideoDisplayTitle(ep);
+  const titleLink = document.createElement('a');
+  titleLink.className = 'video-title-link';
+  titleLink.href = buildVideoUrl(ep.video_id, ep.start);
+  titleLink.textContent = displayTitle;
+  titleLink.onclick = (e) => {
+    e.preventDefault();
+    openVideoPage(ep.video_id, ep.start);
+  };
+  videoMetaDiv.appendChild(titleLink);
+
+  if (ep.title_ja && ep.original_title && ep.title_ja !== ep.original_title) {
+    const origSub = document.createElement('div');
+    origSub.className = 'video-orig-sub';
+    origSub.textContent = ep.original_title;
+    origSub.title = ep.original_title;
+    videoMetaDiv.appendChild(origSub);
+  }
+
+  card.appendChild(videoMetaDiv);
+
+  // Footer actions (Timestamp link / Filter by video / X share)
+  const footerDiv = document.createElement('div');
+  footerDiv.className = 'card-footer';
+
+  const leftActions = document.createElement('div');
+  leftActions.className = 'card-footer-left';
+
+  const timeLink = document.createElement('a');
+  timeLink.className = 'highlight-time-link';
+  timeLink.href = buildVideoUrl(ep.video_id, ep.start);
+  timeLink.textContent = `▶ ${ep.timestamp}`;
+  timeLink.title = '動画の該当シーンを開く';
+  timeLink.onclick = (e) => {
+    e.preventDefault();
+    openVideoPage(ep.video_id, ep.start);
+  };
+  leftActions.appendChild(timeLink);
+
+  if (state.videoId !== ep.video_id) {
+    const filterVidBtn = document.createElement('button');
+    filterVidBtn.type = 'button';
+    filterVidBtn.className = 'btn-filter-video';
+    filterVidBtn.textContent = 'この動画のみ';
+    filterVidBtn.onclick = () => {
+      state.videoId = ep.video_id;
+      syncUrlParams();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    leftActions.appendChild(filterVidBtn);
+  }
+
+  footerDiv.appendChild(leftActions);
+
+  const shareBtn = document.createElement('button');
+  shareBtn.type = 'button';
+  shareBtn.className = 'btn-x-share';
+  shareBtn.title = 'X(Twitter)でシェア';
+  shareBtn.innerHTML = `
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+    </svg>
+  `;
+  shareBtn.onclick = (e) => {
+    e.stopPropagation();
+    openXShareIntent(ep);
+  };
+  footerDiv.appendChild(shareBtn);
+
+  card.appendChild(footerDiv);
+
+  return card;
+}
+
+function renderEpisodes(list) {
+  const container = document.getElementById('episode-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  if (list.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'status-box';
+    empty.textContent = '条件に一致するエピソードが見つかりませんでした。';
+    container.appendChild(empty);
+    return;
+  }
+
+  if (state.view === 'grouped') {
+    const groupMap = new Map();
+    list.forEach(ep => {
+      const key = `${ep.category}::${ep.target}`;
+      if (!groupMap.has(key)) {
+        groupMap.set(key, {
+          category: ep.category,
+          target: ep.target,
+          items: []
+        });
+      }
+      groupMap.get(key).items.push(ep);
+    });
+
+    const groups = [...groupMap.values()].sort((a, b) => {
+      if (state.sort === 'target_asc') {
+        return a.target.localeCompare(b.target, 'ja', { numeric: true, sensitivity: 'base' });
+      }
+      if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+      return a.target.localeCompare(b.target, 'ja', { numeric: true, sensitivity: 'base' });
+    });
+
+    groups.forEach(group => {
+      const meta = getCategoryMeta(group.category);
+      const section = document.createElement('section');
+      section.className = 'group-section';
+
+      const header = document.createElement('div');
+      header.className = `group-header ${meta.borderClass}`;
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'group-title-wrap';
+
+      const catBadge = document.createElement('span');
+      catBadge.className = `cat-badge ${meta.badgeClass}`;
+      catBadge.textContent = `${meta.icon} ${meta.label}`;
+      titleWrap.appendChild(catBadge);
+
+      const title = document.createElement('span');
+      title.className = 'group-title';
+      title.textContent = formatTargetLabel(group.target, group.category);
+      titleWrap.appendChild(title);
+
+      header.appendChild(titleWrap);
+
+      const countSpan = document.createElement('span');
+      countSpan.className = 'btn-count';
+      countSpan.textContent = `${group.items.length}件`;
+      header.appendChild(countSpan);
+
+      section.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'episode-grid';
+      group.items.forEach(ep => grid.appendChild(createEpisodeCard(ep)));
+      section.appendChild(grid);
+
+      container.appendChild(section);
+    });
+  } else {
+    const grid = document.createElement('div');
+    grid.className = 'episode-grid';
+    list.forEach(ep => grid.appendChild(createEpisodeCard(ep)));
+    container.appendChild(grid);
+  }
+}
+
+function renderAll() {
+  renderCategoryButtons();
+  renderTargetButtons();
+  renderActiveFilters();
+  updateToolbarButtons();
+
+  const filtered = getBaseFiltered({ includeTarget: true, includeQuery: true });
+  const sorted = sortEpisodes(filtered);
+
+  const summaryBar = document.getElementById('summary-bar');
+  if (summaryBar) {
+    summaryBar.textContent = `表示中 ${sorted.length}件 / 全 ${allEpisodes.length}件（走査済み ${scannedVideoCount}本）`;
+  }
+
+  renderEpisodes(sorted);
+}
+
+// ==========================================
+// X (Twitter) Share Intent (videos_list.html 統一仕様)
+// ==========================================
+function openXShareIntent(ep) {
+  if (!ep) return;
+
+  const targetUrl = new URL(buildVideoUrl(ep.video_id, ep.start), window.location.origin).toString();
+  const header = ep.target ? `【${ep.target}】` : '';
+  const timeTag = ep.timestamp ? `[${ep.timestamp}] ` : '';
+  const body = `${header}${timeTag}${ep.summary}`.trim();
+  const footer = `\n\n#PERSES_translation\n`;
+
+  const maxBodyLen = 200;
+  const trimmedBody = body.length > maxBodyLen ? `${body.slice(0, maxBodyLen)}…` : body;
+  const shareText = `${trimmedBody}${footer}`;
+
+  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(targetUrl)}`;
+  window.open(shareUrl, '_blank', 'width=550,height=420');
+}
+
+// ==========================================
+// Event Setup
+// ==========================================
+function bindEvents() {
+  document.getElementById('target-accordion-header')?.addEventListener('click', () => {
+    toggleTargetAccordion();
+  });
+
+  const searchInput = document.getElementById('search-input');
+  const clearBtn = document.getElementById('search-clear-btn');
+
+  searchInput?.addEventListener('input', (e) => {
+    const val = e.target.value;
+    if (clearBtn) clearBtn.style.display = val ? 'block' : 'none';
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      state.query = val.trim();
+      syncUrlParams();
+      renderAll();
+    }, 150);
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+    clearBtn.style.display = 'none';
+    state.query = '';
+    syncUrlParams();
+    renderAll();
+  });
+
+  document.getElementById('sort-select')?.addEventListener('change', (e) => {
+    state.sort = e.target.value;
+    syncUrlParams();
+    renderAll();
+  });
+
+  document.getElementById('view-cards-btn')?.addEventListener('click', () => {
+    state.view = 'cards';
+    syncUrlParams();
+    renderAll();
+  });
+
+  document.getElementById('view-grouped-btn')?.addEventListener('click', () => {
+    state.view = 'grouped';
+    syncUrlParams();
+    renderAll();
+  });
+
+  document.getElementById('toggle-dialogue-btn')?.addEventListener('click', () => {
+    state.showDialogue = !state.showDialogue;
+    updateToolbarButtons();
+  });
+}
+
+window.onMenuSearch = function () {
+  const input = document.getElementById('search-input');
+  if (input) {
+    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => input.focus(), 300);
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  bindEvents();
+  loadEpisodeData();
+});
+</script>
+</body>
+</html>
