@@ -52,11 +52,6 @@
 </script>
 
 <body class="mode-2col-a">
-
-
-
-
-
   <div class="container" id="app-container">
     <div class="header-area">
       <div class="header-title-container">
@@ -398,6 +393,7 @@
     let activeIndex = -1;
     let isApiReady = false;
     let pendingVideoId = null;
+    let pendingStartTime = null;
     // 字幕表示フラグ（初期状態：通常画面なので OFF）
     let isSubtitleVisible = false;
     let subtitleDisplayMode = 'trans'; // ★ 追加: 'trans' (翻訳) または 'phonetic' (読み)
@@ -967,31 +963,80 @@ document.addEventListener('click', (e) => {
       });
     });
 
+    function parseTimeParam(raw) {
+      if (raw === null || raw === undefined) return null;
+      const str = String(raw).trim();
+      if (!str) return null;
+
+      // 数値のみ（例: 815 / 815.5）
+      if (/^\d+(?:\.\d+)?$/.test(str)) {
+        const sec = parseFloat(str);
+        return Number.isFinite(sec) && sec >= 0 ? sec : null;
+      }
+
+      // HH:MM:SS / MM:SS 形式（例: 13:35 / 1:02:03）
+      if (/^\d+(?::\d{1,2}){1,2}(?:\.\d+)?$/.test(str)) {
+        const parts = str.split(':').map(Number);
+        if (parts.some(n => !Number.isFinite(n) || n < 0)) return null;
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      }
+
+      // YouTube形式（例: 815s / 13m35s / 1h2m3s）
+      const hmsMatch = str.match(/^(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?$/i);
+      if (hmsMatch && (hmsMatch[1] || hmsMatch[2] || hmsMatch[3])) {
+        const h = hmsMatch[1] ? parseFloat(hmsMatch[1]) : 0;
+        const m = hmsMatch[2] ? parseFloat(hmsMatch[2]) : 0;
+        const s = hmsMatch[3] ? parseFloat(hmsMatch[3]) : 0;
+        const total = h * 3600 + m * 60 + s;
+        return Number.isFinite(total) && total >= 0 ? total : null;
+      }
+
+      return null;
+    }
+
     function onYouTubeIframeAPIReady() {
       isApiReady = true;
       if (pendingVideoId) {
-        initPlayer(pendingVideoId);
+        const vid = pendingVideoId;
+        const startSec = pendingStartTime;
+        pendingVideoId = null;
+        pendingStartTime = null;
+        initPlayer(vid, startSec);
       }
     }
 
-    function initPlayer(videoId) {
+    function initPlayer(videoId, startSeconds = null) {
       if (!isApiReady) {
         pendingVideoId = videoId;
+        pendingStartTime = startSeconds;
         return;
       }
 
+      pendingVideoId = null;
+      pendingStartTime = null;
+
       if (player) {
-        player.loadVideoById({ videoId: videoId });
+        const loadParams = { videoId: videoId };
+        if (startSeconds !== null && startSeconds >= 0) {
+          loadParams.startSeconds = startSeconds;
+        }
+        player.loadVideoById(loadParams);
       } else {
+        const playerVars = {
+          'autoplay': 0, // 0自動再生しない
+          'mute': 0, // 0ミュートしない
+          'playsinline': 1, // 1強制的に全画面表示（フルスクリーン）にしない
+          'cc_load_policy': 0, // 0字幕表示しない
+          'controls': 1 // ★ 0 に設定するとYouTube公式の操作UIシークバーが非表示になります
+        };
+        if (startSeconds !== null && startSeconds > 0) {
+          playerVars.start = Math.floor(startSeconds);
+        }
+
         player = new YT.Player('youtube-player', {
           videoId: videoId,
-          playerVars: {
-            'autoplay': 0,　//0自動再生しない
-            'mute': 0,　//0ミュートしない
-            'playsinline': 1, //1強制的に全画面表示（フルスクリーン）にしない
-            'cc_load_policy': 0, //0字幕表示しない
-            'controls': 1 // ★ 0 に設定するとYouTube公式の操作UIシークバーが非表示になります
-          },
+          playerVars: playerVars,
           events: {
             'onStateChange': onPlayerStateChange
           }
@@ -1034,16 +1079,105 @@ document.addEventListener('click', (e) => {
       }
     }
 
+    function findTranscriptIndexAtTime(targetTime) {
+      if (!transcriptData || transcriptData.length === 0) return -1;
+
+      // 1. 切り捨て秒数（例: 815.6 -> t=815）とのズレ対策で [t, t+1) に開始する行を優先
+      for (let i = 0; i < transcriptData.length; i++) {
+        const itemStart = parseFloat(transcriptData[i].start || 0);
+        if (itemStart >= targetTime && itemStart < targetTime + 1.0) {
+          return i;
+        }
+      }
+
+      // 2. start 〜 end の範囲内に一致する行を探す
+      for (let i = 0; i < transcriptData.length; i++) {
+        const itemStart = parseFloat(transcriptData[i].start || 0);
+        const nextStart = (i < transcriptData.length - 1) ? parseFloat(transcriptData[i + 1].start) : Infinity;
+        const itemEnd = transcriptData[i].end !== undefined ? parseFloat(transcriptData[i].end) : nextStart;
+
+        if (targetTime >= itemStart && targetTime <= itemEnd) {
+          return i;
+        }
+      }
+
+      // 3. 無音区間だった場合は、直後に始まる行（なければ末尾）を選ぶ
+      const nextIdx = transcriptData.findIndex(item => parseFloat(item.start || 0) > targetTime);
+      return nextIdx !== -1 ? nextIdx : transcriptData.length - 1;
+    }
+
+    function applyActiveTranscript(currentIndex, useRafScroll = false) {
+      activeIndex = currentIndex;
+
+      const cards = transcriptContainer.querySelectorAll('.transcript-card');
+      cards.forEach((card, index) => {
+        if (index === activeIndex) {
+          card.classList.add('active');
+          const doScroll = () => {
+            transcriptSection.scrollTo({
+              top: card.offsetTop - transcriptContainer.offsetTop,
+              behavior: 'instant'
+            });
+          };
+          if (useRafScroll) {
+            requestAnimationFrame(doScroll);
+          } else {
+            doScroll();
+          }
+        } else {
+          card.classList.remove('active');
+        }
+      });
+
+      if (activeIndex !== -1) {
+        const currentData = transcriptData[activeIndex];
+        let displayContent = '';
+        if (subtitleDisplayMode === 'phonetic') {
+          displayContent = (currentLang === 'ja')
+            ? (currentData?.pronunciation_kana || '')
+            : (currentData?.pronunciation_roman || '');
+        } else {
+          displayContent = currentData?.translations
+            ? getI18nText(currentData.translations)
+            : (currentData?.translation || '');
+        }
+
+        if (currentData && displayContent) {
+          if (currentData.speaker) {
+            overlaySpeaker.textContent = `[ ${currentData.speaker} ]`;
+            overlaySpeaker.style.display = 'inline';
+          } else {
+            overlaySpeaker.textContent = '';
+            overlaySpeaker.style.display = 'none';
+          }
+          overlayText.textContent = displayContent;
+          overlaySubtitleBox.style.display = 'block';
+        } else {
+          overlayText.textContent = '';
+          overlaySpeaker.textContent = '';
+          overlaySubtitleBox.style.display = 'none';
+        }
+      } else {
+        overlayText.textContent = '';
+        overlaySpeaker.textContent = '';
+        overlaySubtitleBox.style.display = 'none';
+      }
+    }
+
+    function focusTranscriptAtTime(targetTime) {
+      const idx = findTranscriptIndexAtTime(targetTime);
+      if (idx !== -1) {
+        applyActiveTranscript(idx, true);
+      }
+    }
+
     function updateActiveTranscript() {
       if (!player || typeof player.getCurrentTime !== 'function' || transcriptData.length === 0) return;
 
       const currentTime = player.getCurrentTime();
-
-      // ★ 変更点1: start と end の範囲内にあるデータを探す
       let currentIndex = -1;
       for (let i = 0; i < transcriptData.length; i++) {
         const itemStart = parseFloat(transcriptData[i].start || 0);
-        // end が未設定の場合は次の start をフォールバック値として使用
         const nextStart = (i < transcriptData.length - 1) ? parseFloat(transcriptData[i + 1].start) : Infinity;
         const itemEnd = transcriptData[i].end !== undefined ? parseFloat(transcriptData[i].end) : nextStart;
 
@@ -1053,61 +1187,8 @@ document.addEventListener('click', (e) => {
         }
       }
 
-      // アクティブな字幕インデックスが切り替わった場合のみUIを更新
       if (currentIndex !== activeIndex) {
-        activeIndex = currentIndex;
-
-        const cards = transcriptContainer.querySelectorAll('.transcript-card');
-        cards.forEach((card, index) => {
-          if (index === activeIndex) {
-            card.classList.add('active');
-
-            transcriptSection.scrollTo({
-              top: card.offsetTop - transcriptContainer.offsetTop,
-              behavior: 'instant'
-            });
-          } else {
-            card.classList.remove('active');
-          }
-        });
-
-        // ★ 変更点2: 有効な字幕（範囲内）がある場合のみオーバーレイ字幕を表示し、無音区間（-1）では消す
-        if (activeIndex !== -1) {
-          const currentData = transcriptData[activeIndex];
-          
-          // ★ 追加: 表示テキスト（翻訳 or 発音表記）の決定ロジック
-          let displayContent = '';
-          if (subtitleDisplayMode === 'phonetic') {
-            displayContent = (currentLang === 'ja')
-              ? (currentData?.pronunciation_kana || '')
-              : (currentData?.pronunciation_roman || '');
-          } else {
-            displayContent = currentData?.translations 
-              ? getI18nText(currentData.translations) 
-              : (currentData?.translation || '');
-          }
-
-          if (currentData && displayContent) {
-            if (currentData.speaker) {
-              overlaySpeaker.textContent = `[ ${currentData.speaker} ]`;
-              overlaySpeaker.style.display = 'inline';
-            } else {
-              overlaySpeaker.textContent = '';
-              overlaySpeaker.style.display = 'none';
-            }
-            overlayText.textContent = displayContent;
-            overlaySubtitleBox.style.display = 'block';
-          } else {
-            overlayText.textContent = '';
-            overlaySpeaker.textContent = '';
-            overlaySubtitleBox.style.display = 'none';
-          }
-        } else {
-          // 該当する字幕がない時間帯（発言がない無音区間など）は字幕を非表示にする
-          overlayText.textContent = '';
-          overlaySpeaker.textContent = '';
-          overlaySubtitleBox.style.display = 'none';
-        }
+        applyActiveTranscript(currentIndex);
       }
     }
 
@@ -1187,19 +1268,31 @@ document.addEventListener('click', (e) => {
 
             resetVideoListDisplay();
 
-            // URLパラメータ (?v=...) から動画IDを取得
+            // URLパラメータ (?v=...&t=...) から動画ID・開始秒数を取得
             const urlParams = new URLSearchParams(window.location.search);
             const initialVideoId = urlParams.get('v');
+            const initialStartTime = parseTimeParam(urlParams.get('t'));
 
             let targetIndex = 0;
+            let matchedVideo = false;
             if (initialVideoId) {
               const foundIndex = filteredVideos.findIndex(v => v.id === initialVideoId || v.file === initialVideoId);
               if (foundIndex !== -1) {
                 targetIndex = foundIndex;
+                matchedVideo = true;
               }
             }
 
-            selectVideoByIndex(targetIndex, filteredVideos[targetIndex].file, filteredVideos[targetIndex].id, false, false);
+            const startTimeToApply = (!initialVideoId || matchedVideo) ? initialStartTime : null;
+
+            selectVideoByIndex(
+              targetIndex,
+              filteredVideos[targetIndex].file,
+              filteredVideos[targetIndex].id,
+              false,
+              false,
+              startTimeToApply
+            );
             setupScrollListener();
           })
           .catch(error => {
@@ -1416,7 +1509,7 @@ document.addEventListener('click', (e) => {
     }
 
     // 修正後
-    function selectVideoByIndex(index, fileName, videoId, updateUrl = true, scrollToContent = true) {
+    function selectVideoByIndex(index, fileName, videoId, updateUrl = true, scrollToContent = true, startTime = null) {
       // ★ content-layout より下（画面外）にスクロールしている場合のみ、.frame-seek-controls の位置までスクロールアップする
             if (scrollToContent) {
               const targetElement = document.querySelector('.frame-seek-controls');
@@ -1448,11 +1541,12 @@ document.addEventListener('click', (e) => {
       });
 
       if (updateUrl) {
-        const newUrl = `${window.location.pathname}?v=${videoId}`;
-        window.history.pushState({ videoId: videoId }, '', newUrl);
+        const tQuery = (startTime !== null && startTime > 0) ? `&t=${Math.floor(startTime)}` : '';
+        const newUrl = `${window.location.pathname}?v=${encodeURIComponent(videoId)}${tQuery}`;
+        window.history.pushState({ videoId: videoId, startTime: startTime }, '', newUrl);
       }
 
-      loadVideo(fileName, videoId);
+      loadVideo(fileName, videoId, startTime);
     }
 
     function setupScrollListener() {
@@ -1471,7 +1565,8 @@ document.addEventListener('click', (e) => {
       });
     }
 
-  function loadVideo(fileName, videoId) {
+  // ① 引数に startTime = null を追加
+  function loadVideo(fileName, videoId, startTime = null) {
   if (!fileName || !videoId) return;
 
   activeIndex = -1;
@@ -1501,8 +1596,10 @@ document.addEventListener('click', (e) => {
   const noPermissionContainer = document.getElementById('no-permission-container');
   const externalVideoLink = document.getElementById('external-video-link');
 
+  // ② #NO PERMISSION 分岐内：pending解除 & YouTube外部リンクに &t=...s を付与
   if (isNoPermission) {
-    // 動画プレイヤーを一時停止・隠して、外部リンク案内を表示
+    pendingVideoId = null;
+    pendingStartTime = null;
     if (player && typeof player.pauseVideo === 'function') {
       player.pauseVideo();
     }
@@ -1510,14 +1607,14 @@ document.addEventListener('click', (e) => {
     if (noPermissionContainer) {
       noPermissionContainer.style.display = 'block';
       if (externalVideoLink) {
-        externalVideoLink.href = `https://www.youtube.com/watch?v=${videoId}`;
+        const tParam = (startTime !== null && startTime > 0) ? `&t=${Math.floor(startTime)}s` : '';
+        externalVideoLink.href = `https://www.youtube.com/watch?v=${videoId}${tParam}`;
       }
     }
   } else {
-    // 通常の動画表示
     if (iframeWrapperEl) iframeWrapperEl.style.display = 'block';
     if (noPermissionContainer) noPermissionContainer.style.display = 'none';
-    initPlayer(videoId);
+    initPlayer(videoId, startTime);
   }
 
   // ★ 以下の字幕（transcript）読み込み処理はそのまま実行されるため、字幕データ・スクロール同期・単語辞書は通常どおり動作します
@@ -1580,8 +1677,11 @@ document.addEventListener('click', (e) => {
       };
     });
 
-    // 概要文（videoDescription）を第2引数として渡す
+    // ③ renderTranscript(...) の直後に該当行へスクロール＆ハイライト
     renderTranscript(transcriptData, videoDescription);
+    if (startTime !== null && startTime > 0) {
+      focusTranscriptAtTime(startTime);
+    }
   })
   .catch(error => {
     console.error('字幕データ取得エラー:', error);
@@ -1725,11 +1825,12 @@ document.addEventListener('click', (e) => {
     window.addEventListener('popstate', (e) => {
       const urlParams = new URLSearchParams(window.location.search);
       const videoId = urlParams.get('v');
-      
+      const startTime = parseTimeParam(urlParams.get('t'));
+
       if (videoId && filteredVideos.length > 0) {
         const index = filteredVideos.findIndex(v => v.id === videoId || v.file === videoId);
         if (index !== -1) {
-          selectVideoByIndex(index, filteredVideos[index].file, filteredVideos[index].id, false);
+          selectVideoByIndex(index, filteredVideos[index].file, filteredVideos[index].id, false, true, startTime);
         }
       }
     });
