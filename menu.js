@@ -15,7 +15,8 @@
 
     // サブメニュー項目（PCアコーディオン ＆ スマホボトムシート）
     const SUB_ITEMS = [
-        { href: 'tv.html', label: 'FIRETV', icon: '📺' },
+        { href: 'tv.html', label: 'TV', icon: '📺' },
+        { href: 'firetv.html', label: 'FIRETV', icon: '📺' },
         { href: 'admin.html', label: 'ADMIN', icon: '⚙' },
         { href: 'admin_viewer.html', label: 'VIEWER', icon: '👁' },
         { href: 'study.html', label: 'STUDY', icon: '📖' },

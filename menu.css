@@ -189,22 +189,27 @@
 /* --- 3. スマホ用：SUBCONTENTS ボトムシート & オーバーレイ --- */
 .sp-bottom-sheet {
     position: fixed;
-    bottom: -100%;
+    bottom: 0;                  /* -100% から 0 に変更 */
     left: 0;
     width: 100%;
+    max-height: 80vh;           /* 高さが低い画面でも溢れないように */
+    overflow-y: auto;           /* 項目が多いときはスクロール */
     background: rgba(24, 24, 24, 0.98);
     backdrop-filter: blur(15px);
     border-top-left-radius: 16px;
     border-top-right-radius: 16px;
     z-index: 1002;
-    transition: bottom 0.3s ease;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s ease;
     padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
     box-sizing: border-box;
     box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.5);
 }
 
 .sp-bottom-sheet.open {
-    bottom: 0;
+    transform: translateY(0);
+    visibility: visible;
 }
 
 .sp-bottom-sheet .menu-list {
@@ -260,5 +265,13 @@
     }
     .sp-floating-footer {
         display: block; /* スマホ時はフッターバーを表示 */
+    }
+}
+
+/* --- PC表示時はスマホ用ボトムシートとオーバーレイを完全に非表示 --- */
+@media screen and (min-width: 769px) {
+    .sp-bottom-sheet,
+    .sheet-overlay {
+        display: none !important;
     }
 }
