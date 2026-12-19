@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T-POP Oshi Map | タイ沼 聖地＆レポマップ</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts (Rounded & Thai friendly) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+Thai:wght@400;500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet.js CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pop: {
+              pink: '#FF5C97',
+              pinkLight: '#FFE4EE',
+              purple: '#9B6DFF',
+              purpleLight: '#EFE7FF',
+              mint: '#2ED8A3',
+              mintLight: '#DCFDF2',
+              yellow: '#FFD147',
+              yellowLight: '#FFF6D6',
+              blue: '#45B3FF',
+              blueLight: '#E0F3FF',
+              cream: '#FFF9FC',
+              ink: '#2D243B'
+            }
+          },
+          fontFamily: {
+            display: ['Nunito', '"M PLUS Rounded 1c"', '"Noto Sans Thai"', 'sans-serif']
+          },
+          boxShadow: {
+            'pop': '0 4px 0 0 rgba(45, 36, 59, 0.12)',
+            'pop-lg': '0 8px 24px -4px rgba(155, 109, 255, 0.22)',
+            'card': '0 10px 30px -6px rgba(45, 36, 59, 0.10)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'M PLUS Rounded 1c', 'Noto Sans Thai', sans-serif;
+      background-color: #FFF9FC;
+      color: #2D243B;
+      overflow: hidden;
+    }
+
+    /* Map container styling */
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      background: #EAF4FF;
+    }
+
+    /* Subtle warm pastel filter on map tiles */
+    .leaflet-tile-pane {
+      filter: saturate(1.08) brightness(1.02) contrast(0.98);
+    }
+
+    /* Custom Pop Marker */
+    .oshi-pin-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(-6px);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .oshi-pin-wrapper:hover,
+    .oshi-pin-wrapper.active {
+      transform: translateY(-12px) scale(1.12);
+      z-index: 999 !important;
+    }
+
+    .oshi-pin {
+      width: 44px;
+      height: 44px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(45, 36, 59, 0.24);
+      position: relative;
+    }
+
+    .oshi-pin-inner {
+      transform: rotate(45deg);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .oshi-pin-label {
+      margin-top: 4px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #2D243B;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(45, 36, 59, 0.14);
+      border: 1.5px solid #EFE7FF;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Hide scrollbars nicely */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Bounce & Slide animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+    .animate-pulse-dot {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    /* Bottom sheet / side panel transition */
+    #detail-panel {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    /* Toast */
+    #toast-container {
+      z-index: 9999;
+    }
+
+    /* Leaflet attribution positioning */
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255, 255, 255, 0.75) !important;
+      border-radius: 8px 0 0 0;
+    }
+    .leaflet-control-zoom {
+      border: none !important;
+      box-shadow: 0 4px 12px rgba(45, 36, 59, 0.12) !important;
+      border-radius: 16px !important;
+      overflow: hidden;
+      margin-bottom: 84px !important;
+    }
+    .leaflet-control-zoom a {
+      background: rgba(255, 255, 255, 0.95) !important;
+      color: #2D243B !important;
+      border-bottom: 1px solid #F3ECF8 !important;
+      width: 36px !important;
+      height: 36px !important;
+      line-height: 36px !important;
+      font-weight: 800 !important;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col relative select-none">
+
+  <!-- ================= HEADER ================= -->
+  <header class="z-30 px-3 sm:px-5 py-2.5 bg-white/95 backdrop-blur-md border-b-2 border-pop-pinkLight shadow-sm flex items-center justify-between gap-2 shrink-0">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pop-pink via-pop-purple to-pop-blue flex items-center justify-center shadow-pop shrink-0">
+        <span class="text-xl leading-none">💖</span>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight flex items-center gap-1.5 truncate">
+          <span class="bg-gradient-to-r from-pop-pink to-pop-purple bg-clip-text text-transparent" data-i18n="appTitle">T-POP聖地マップ</span>
+          <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-pop-yellowLight text-amber-700 border border-pop-yellow">BETA</span>
+        </h1>
+        <p class="text-[11px] text-purple-900/60 font-semibold truncate" data-i18n="appSubtitle">みんなで育てる推し活＆レポマップ</p>
+      </div>
+    </div>
+
+    <!-- Actions Right -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Language Switcher -->
+      <div class="flex items-center bg-pop-purpleLight/70 p-1 rounded-full border border-pop-purple/20" role="group" aria-label="Language Switcher">
+        <button onclick="setLanguage('ja')" id="lang-ja" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all">JP</button>
+        <button onclick="setLanguage('en')" id="lang-en" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all">EN</button>
+        <button onclick="setLanguage('th')" id="lang-th" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all">TH</button>
+      </div>
+
+      <!-- Admin Mode Button -->
+      <button onclick="openAdminModal()" class="relative p-2 sm:px-3 sm:py-2 rounded-2xl bg-pop-yellowLight hover:bg-pop-yellow/40 text-amber-800 border-2 border-pop-yellow/70 font-extrabold text-xs flex items-center gap-1.5 transition-all active:scale-95" title="Admin Mode">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span class="hidden md:inline" data-i18n="adminBtn">承認</span>
+        <span id="pending-badge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-pop-pink text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow animate-pulse-dot">0</span>
+      </button>
+
+      <!-- Desktop Submit Button -->
+      <button onclick="openSubmitModal('report')" class="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-pop-pink to-pop-purple text-white font-extrabold text-xs shadow-pop hover:brightness-105 active:translate-y-0.5 transition-all">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <span data-i18n="submitBtn">投稿する</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= FILTER BAR ================= -->
+  <div class="z-20 bg-white/90 backdrop-blur-md border-b border-pop-purpleLight px-3 sm:px-5 py-2 flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+    <!-- Group Filters -->
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+      <span class="text-[10px] font-extrabold text-purple-900/50 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+        <i data-lucide="sparkles" class="w-3 h-3 text-pop-pink"></i>
+        <span data-i18n="filterGroup">推し</span>
+      </span>
+      <div id="group-filters" class="flex items-center gap-1.5 shrink-0"></div>
+    </div>
+
+    <div class="hidden sm:block w-px h-5 bg-purple-200 mx-1"></div>
+
+    <!-- Category Filters -->
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <span class="text-[10px] font-extrabold text-purple-900/50 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+        <i data-lucide="map-pin" class="w-3 h-3 text-pop-purple"></i>
+        <span data-i18n="filterCategory">場所</span>
+      </span>
+      <div id="category-filters" class="flex items-center gap-1.5 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN MAP STAGE ================= -->
+  <main class="flex-1 relative overflow-hidden">
+    <!-- Leaflet Map -->
+    <div id="map"></div>
+
+    <!-- Floating Spot Counter Pill -->
+    <div class="absolute top-3 left-3 z-20 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full shadow-card border-2 border-pop-purpleLight flex items-center gap-2 pointer-events-none">
+      <span class="w-2.5 h-2.5 rounded-full bg-pop-mint"></span>
+      <span id="spot-count-label" class="text-xs font-extrabold text-pop-ink">6 spots</span>
+    </div>
+
+    <!-- Floating Reset View Button -->
+    <button onclick="resetMapView()" class="absolute top-3 right-3 z-20 bg-white/95 hover:bg-pop-purpleLight text-pop-ink px-3 py-1.5 rounded-full shadow-card border-2 border-pop-purpleLight text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95">
+      <i data-lucide="compass" class="w-3.5 h-3.5 text-pop-purple"></i>
+      <span data-i18n="bkkCenter">バンコク中心へ</span>
+    </button>
+
+    <!-- Mobile Floating Submit Button (FAB) -->
+    <button onclick="openSubmitModal('report')" class="sm:hidden fixed bottom-5 right-4 z-30 flex items-center gap-1.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-pop-pink to-pop-purple text-white font-extrabold text-sm shadow-lg shadow-pop-pink/40 border-2 border-white active:scale-95 transition-all">
+      <i data-lucide="plus" class="w-5 h-5 stroke-[3]"></i>
+      <span data-i18n="submitBtn">投稿する</span>
+    </button>
+
+    <!-- ================= SPOT DETAIL PANEL (Side panel on desktop / Bottom sheet on mobile) ================= -->
+    <aside id="detail-panel" class="fixed md:absolute z-40 bottom-0 left-0 right-0 md:top-3 md:bottom-3 md:left-auto md:right-3 md:w-[400px] max-h-[82vh] md:max-h-full bg-white rounded-t-[28px] md:rounded-[28px] shadow-2xl border-t-4 md:border-2 border-pop-pinkLight flex flex-col translate-y-full md:translate-y-0 md:translate-x-[120%] opacity-0 pointer-events-none">
+      <!-- Mobile drag handle -->
+      <div class="md:hidden w-full flex justify-center pt-2.5 pb-1 shrink-0" onclick="closeDetailPanel()">
+        <div class="w-12 h-1.5 rounded-full bg-purple-200"></div>
+      </div>
+
+      <!-- Detail Content Container -->
+      <div id="detail-content" class="flex-1 flex flex-col overflow-hidden"></div>
+    </aside>
+  </main>
+
+  <!-- ================= SUBMIT MODAL (No-Login Contribution) ================= -->
+  <div id="submit-modal" class="fixed inset-0 z-50 bg-pop-ink/45 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-lg max-h-[92vh] rounded-[28px] shadow-2xl border-2 border-pop-pinkLight flex flex-col overflow-hidden animate-pop-in">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-gradient-to-r from-pop-pinkLight via-pop-purpleLight to-pop-blueLight flex items-center justify-between shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💌</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-pop-ink" data-i18n="submitModalTitle">みんなでマップを育てよう！</h2>
+          </div>
+          <p class="text-[11px] font-bold text-purple-900/70 mt-0.5 flex items-center gap-1">
+            <i data-lucide="shield" class="w-3 h-3 text-pop-purple"></i>
+            <span data-i18n="approvalNotice">会員登録不要・承認制（管理者が確認後に公開されます）</span>
+          </p>
+        </div>
+        <button onclick="closeSubmitModal()" class="w-9 h-9 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-pop-ink transition-all active:scale-90">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mode Switch Tabs -->
+      <div class="px-5 pt-3 shrink-0">
+        <div class="grid grid-cols-2 gap-1.5 bg-pop-cream p-1.5 rounded-2xl border border-pop-purpleLight">
+          <button onclick="switchSubmitMode('report')" id="submit-tab-report" class="py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5">
+            <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+            <span data-i18n="tabAddReport">SNSレポを追加</span>
+          </button>
+          <button onclick="switchSubmitMode('spot')" id="submit-tab-spot" class="py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5">
+            <i data-lucide="map-pin-plus" class="w-4 h-4"></i>
+            <span data-i18n="tabAddSpot">新しい聖地を提案</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Body -->
+      <form id="submit-form" onsubmit="handleSubmission(event)" class="p-5 overflow-y-auto space-y-3.5 flex-1">
+        <!-- Input Language Selector -->
+        <div>
+          <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelInputLang">入力する言語（あなたの母国語でOK！）</label>
+          <div class="flex gap-2">
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="inputLang" value="ja" checked class="peer sr-only" />
+              <div class="py-2 text-center rounded-xl border-2 border-purple-100 text-xs font-extrabold peer-checked:border-pop-pink peer-checked:bg-pop-pinkLight peer-checked:text-pop-pink transition-all">🇯🇵 日本語</div>
+            </label>
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="inputLang" value="en" class="peer sr-only" />
+              <div class="py-2 text-center rounded-xl border-2 border-purple-100 text-xs font-extrabold peer-checked:border-pop-blue peer-checked:bg-pop-blueLight peer-checked:text-sky-700 transition-all">🌐 English</div>
+            </label>
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="inputLang" value="th" class="peer sr-only" />
+              <div class="py-2 text-center rounded-xl border-2 border-purple-100 text-xs font-extrabold peer-checked:border-pop-purple peer-checked:bg-pop-purpleLight peer-checked:text-pop-purple transition-all">🇹🇭 ภาษาไทย</div>
+            </label>
+          </div>
+          <p class="text-[10px] text-purple-900/55 font-semibold mt-1" data-i18n="autoTranslateHint">※承認時に英語を基準として他言語へ自動翻訳される想定です</p>
+        </div>
+
+        <!-- Mode: Add Report Fields -->
+        <div id="fields-report" class="space-y-3">
+          <div>
+            <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelSelectSpot">スポットを選択</label>
+            <select id="form-spot-id" class="w-full px-3.5 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-purple outline-none text-sm font-bold"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelPostType">投稿タイプ</label>
+              <select id="form-post-type" class="w-full px-3 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-purple outline-none text-xs font-bold">
+                <option value="fan_report" data-i18n="typeFanReport">ファンレポ (Fan)</option>
+                <option value="official" data-i18n="typeOfficial">公式聖地 (Official)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelGroupTag">推しグループ</label>
+              <select id="form-group-tag" class="w-full px-3 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-purple outline-none text-xs font-bold">
+                <option value="PERSES">PERSES</option>
+                <option value="4EVE">4EVE</option>
+                <option value="DICE">DICE</option>
+                <option value="LYKN">LYKN</option>
+                <option value="BUS">BUS</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode: Add Spot Fields -->
+        <div id="fields-spot" class="space-y-3 hidden">
+          <div>
+            <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelSpotName">スポット名（店名・会場名など）</label>
+            <input id="form-spot-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-pink outline-none text-sm font-bold" placeholder="例: EmSphere / エムスフィア" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelCategory">カテゴリ</label>
+              <select id="form-spot-category" class="w-full px-3 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-purple outline-none text-xs font-bold">
+                <option value="venue">Live Venue</option>
+                <option value="cafe">Cafe / Food</option>
+                <option value="mv">MV / Official</option>
+                <option value="shop">Shop / Mall</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelGroupTag">推しグループ</label>
+              <select id="form-spot-group" class="w-full px-3 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-purple outline-none text-xs font-bold">
+                <option value="PERSES">PERSES</option>
+                <option value="4EVE">4EVE</option>
+                <option value="DICE">DICE</option>
+                <option value="LYKN">LYKN</option>
+                <option value="BUS">BUS</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelArea">エリア（デモ用座標）</label>
+            <select id="form-spot-area" class="w-full px-3 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-purple outline-none text-xs font-bold">
+              <option value="13.7320,100.5675">Phrom Phong (EmSphere / EmQuartier)</option>
+              <option value="13.7462,100.5347">Siam / Ratchathewi</option>
+              <option value="13.7265,100.5105">ICONSIAM / Riverside</option>
+              <option value="13.7589,100.5656">Rama 9 / Central Rama 9</option>
+              <option value="13.6682,100.6097">Bangna / BITEC area</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Common: SNS URL -->
+        <div>
+          <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelSnsUrl">SNSのURL（X / Instagram / TikTok / YouTube）</label>
+          <input id="form-sns-url" type="url" required class="w-full px-3.5 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-purple outline-none text-sm font-semibold" placeholder="https://x.com/..." />
+          <p id="url-error" class="text-[11px] font-bold text-rose-500 mt-1 hidden" data-i18n="urlError">x.com / instagram.com / tiktok.com / youtube.com のURLを入力してください</p>
+        </div>
+
+        <!-- Common: Note -->
+        <div>
+          <label class="block text-xs font-extrabold text-pop-ink mb-1" data-i18n="labelNote">ひとことメモ・思い出・根拠シーンなど</label>
+          <textarea id="form-note" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-pop-cream border-2 border-purple-100 focus:border-pop-purple outline-none text-sm font-semibold resize-none" placeholder="例: 推しと同じ席で飲めた！ / 12:34あたりに登場します✨"></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pop-pink to-pop-purple text-white font-extrabold text-sm shadow-pop hover:brightness-105 active:translate-y-0.5 transition-all flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span data-i18n="sendForReview">承認待ちリストに送る</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN MODAL (Approval Queue Demo) ================= -->
+  <div id="admin-modal" class="fixed inset-0 z-50 bg-pop-ink/45 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-xl max-h-[88vh] rounded-[28px] shadow-2xl border-2 border-pop-yellow flex flex-col overflow-hidden animate-pop-in">
+      <!-- Header -->
+      <div class="px-5 py-4 bg-pop-yellowLight border-b border-pop-yellow/50 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-amber-900 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-5 h-5 text-amber-600"></i>
+            <span data-i18n="adminModalTitle">管理者モード（承認キュー）</span>
+          </h2>
+          <p class="text-[11px] font-bold text-amber-800/75" data-i18n="adminSubtitle">荒らし対策デモ：承認を押すと即座に地図・詳細へ反映されます</p>
+        </div>
+        <button onclick="closeAdminModal()" class="w-9 h-9 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-amber-900 transition-all active:scale-90">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Queue List -->
+      <div id="admin-queue-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 bg-pop-cream"></div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    // =========================================================================
+    // 1. I18N DICTIONARY (English as Hub + JA / TH)
+    // =========================================================================
+    const I18N = {
+      ja: {
+        appTitle: 'T-POP聖地マップ',
+        appSubtitle: 'みんなで育てる推し活＆レポマップ',
+        adminBtn: '承認',
+        submitBtn: '投稿する',
+        filterGroup: '推し',
+        filterCategory: '場所',
+        bkkCenter: 'バンコク中心へ',
+        allLabel: 'すべて',
+        cat_venue: '会場',
+        cat_cafe: 'カフェ・飯',
+        cat_mv: 'MV・公式',
+        cat_shop: 'ショップ',
+        spotsCount: (n) => `${n} スポット`,
+        tabOfficial: '公式聖地',
+        tabFanReports: 'ファンレポ',
+        showOriginal: '原文を見る',
+        hideOriginal: '翻訳に戻す',
+        openSns: 'SNSを開く',
+        noPosts: 'まだ投稿がありません。最初のレポを送ってみよう！',
+        addReportHere: 'この場所にレポを追加',
+        openGoogleMaps: 'Googleマップ',
+        submitModalTitle: 'みんなでマップを育てよう！',
+        approvalNotice: '会員登録不要・承認制（管理者が確認後に公開されます）',
+        tabAddReport: 'SNSレポを追加',
+        tabAddSpot: '新しい聖地を提案',
+        labelInputLang: '入力する言語（あなたの母国語でOK！）',
+        autoTranslateHint: '※英語を基準(Hub)として他言語に自動翻訳する設計です',
+        labelSelectSpot: 'スポットを選択',
+        labelPostType: '投稿タイプ',
+        typeFanReport: 'ファンレポ (Fan)',
+        typeOfficial: '公式聖地 (Official)',
+        labelGroupTag: '推しグループ',
+        labelSpotName: 'スポット名（店名・会場名など）',
+        labelCategory: 'カテゴリ',
+        labelArea: 'エリア（デモ用座標）',
+        labelSnsUrl: 'SNSのURL（X / Instagram / TikTok / YouTube）',
+        urlError: 'x.com / twitter.com / instagram.com / tiktok.com / youtube.com のURLを入力してください',
+        labelNote: 'ひとことメモ・思い出・根拠シーンなど',
+        sendForReview: '承認待ちリストに送る',
+        adminModalTitle: '管理者モード（承認キュー）',
+        adminSubtitle: '荒らし対策デモ：承認を押すと即座に地図・詳細へ反映されます',
+        approveBtn: '承認して公開',
+        rejectBtn: '却下',
+        queueEmpty: '承認待ちの投稿はありません ✨ すべてクリア！',
+        toastSubmitted: '投稿を受け付けました！「承認」ボタンから公開できます💖',
+        toastApproved: '承認しました！地図・詳細に反映されました🎉',
+        toastRejected: '投稿を却下しました',
+        badgeNewSpot: '新規スポット提案',
+        badgeNewReport: 'SNSレポ追加',
+        originalTag: '原文'
+      },
+      en: {
+        appTitle: 'T-POP Oshi Map',
+        appSubtitle: 'Community Pilgrimage & Fan Report Map',
+        adminBtn: 'Admin',
+        submitBtn: 'Add Post',
+        filterGroup: 'Group',
+        filterCategory: 'Place',
+        bkkCenter: 'Bangkok Center',
+        allLabel: 'All',
+        cat_venue: 'Live Venue',
+        cat_cafe: 'Cafe / Food',
+        cat_mv: 'MV / Official',
+        cat_shop: 'Shop / Mall',
+        spotsCount: (n) => `${n} spots`,
+        tabOfficial: 'Official',
+        tabFanReports: 'Fan Reports',
+        showOriginal: 'Show Original',
+        hideOriginal: 'Show Translation',
+        openSns: 'Open SNS',
+        noPosts: 'No posts yet. Be the first to share a memory!',
+        addReportHere: 'Add report here',
+        openGoogleMaps: 'Google Maps',
+        submitModalTitle: 'Grow the Map Together!',
+        approvalNotice: 'No sign-up needed · Moderated before publishing',
+        tabAddReport: 'Add SNS Report',
+        tabAddSpot: 'Suggest New Spot',
+        labelInputLang: 'Input language (write in your native language!)',
+        autoTranslateHint: '*Designed with English as hub for auto-translation to other languages',
+        labelSelectSpot: 'Select Spot',
+        labelPostType: 'Post Type',
+        typeFanReport: 'Fan Report',
+        typeOfficial: 'Official Spot',
+        labelGroupTag: 'Artist / Group',
+        labelSpotName: 'Spot Name (venue, cafe, etc.)',
+        labelCategory: 'Category',
+        labelArea: 'Area (demo coordinates)',
+        labelSnsUrl: 'SNS URL (X / Instagram / TikTok / YouTube)',
+        urlError: 'Please enter a valid URL from x.com, twitter.com, instagram.com, tiktok.com, or youtube.com',
+        labelNote: 'Short memo, memory, or timestamp reference',
+        sendForReview: 'Submit for Review',
+        adminModalTitle: 'Admin Mode (Approval Queue)',
+        adminSubtitle: 'Moderation demo: approving publishes immediately to the map',
+        approveBtn: 'Approve & Publish',
+        rejectBtn: 'Reject',
+        queueEmpty: 'No pending submissions ✨ All caught up!',
+        toastSubmitted: 'Submitted! Open Admin mode to approve & publish 💖',
+        toastApproved: 'Approved! Now live on the map 🎉',
+        toastRejected: 'Submission rejected',
+        badgeNewSpot: 'New Spot Proposal',
+        badgeNewReport: 'New SNS Report',
+        originalTag: 'Original'
+      },
+      th: {
+        appTitle: 'T-POP Oshi Map',
+        appSubtitle: 'แผนที่ตามรอยติ่งไทยที่ทุกคนช่วยกันสร้าง',
+        adminBtn: 'แอดมิน',
+        submitBtn: 'เพิ่มโพสต์',
+        filterGroup: 'ศิลปิน',
+        filterCategory: 'หมวดหมู่',
+        bkkCenter: 'ใจกลางกรุงเทพฯ',
+        allLabel: 'ทั้งหมด',
+        cat_venue: 'คอนเสิร์ต/ฮอลล์',
+        cat_cafe: 'คาเฟ่/ของกิน',
+        cat_mv: 'MV/ออฟฟิเชียล',
+        cat_shop: 'ช้อปปิ้ง',
+        spotsCount: (n) => `${n} สถานที่`,
+        tabOfficial: 'ข้อมูลทางการ',
+        tabFanReports: 'รีวิวแฟนคลับ',
+        showOriginal: 'ดูต้นฉบับ',
+        hideOriginal: 'ดูคำแปล',
+        openSns: 'เปิด SNS',
+        noPosts: 'ยังไม่มีโพสต์ มาเป็นคนแรกที่แชร์รีวิวกันเลย!',
+        addReportHere: 'เพิ่มรีวิวที่นี่',
+        openGoogleMaps: 'Google Maps',
+        submitModalTitle: 'มาช่วยกันสร้างแผนที่กันเถอะ!',
+        approvalNotice: 'ไม่ต้องสมัครสมาชิก · ตรวจสอบโดยแอดมินก่อนแสดงผล',
+        tabAddReport: 'เพิ่มรีวิว SNS',
+        tabAddSpot: 'เสนอสถานที่ใหม่',
+        labelInputLang: 'ภาษาที่พิมพ์ (ใช้ภาษาที่ถนัดได้เลย!)',
+        autoTranslateHint: '*ใช้ภาษาอังกฤษเป็นศูนย์กลางในการแปลเป็นภาษาอื่นๆ อัตโนมัติ',
+        labelSelectSpot: 'เลือกสถานที่',
+        labelPostType: 'ประเภทโพสต์',
+        typeFanReport: 'รีวิวแฟนคลับ (Fan)',
+        typeOfficial: 'ข้อมูลทางการ (Official)',
+        labelGroupTag: 'วง/ศิลปิน',
+        labelSpotName: 'ชื่อสถานที่ (ร้านค้า/ฮอลล์ ฯลฯ)',
+        labelCategory: 'หมวดหมู่',
+        labelArea: 'โซน (พิกัดตัวอย่าง)',
+        labelSnsUrl: 'ลิงก์ SNS (X / Instagram / TikTok / YouTube)',
+        urlError: 'กรุณากรอกลิงก์จาก x.com / instagram.com / tiktok.com / youtube.com',
+        labelNote: 'บันทึกสั้นๆ ความประทับใจ หรือเวลาในคลิป',
+        sendForReview: 'ส่งให้แอดมินตรวจสอบ',
+        adminModalTitle: 'โหมดแอดมิน (รออนุมัติ)',
+        adminSubtitle: 'ตัวอย่างระบบคัดกรอง: กดอนุมัติแล้วจะขึ้นบนแผนที่ทันที',
+        approveBtn: 'อนุมัติและเผยแพร่',
+        rejectBtn: 'ปฏิเสธ',
+        queueEmpty: 'ไม่มีรายการรออนุมัติ ✨ เรียบร้อยหมดแล้ว!',
+        toastSubmitted: 'ส่งเรียบร้อย! กดปุ่มแอดมินเพื่ออนุมัติได้เลย 💖',
+        toastApproved: 'อนุมัติแล้ว! แสดงผลบนแผนที่เรียบร้อย 🎉',
+        toastRejected: 'ปฏิเสธรายการแล้ว',
+        badgeNewSpot: 'เสนอสถานที่ใหม่',
+        badgeNewReport: 'เพิ่มรีวิว SNS',
+        originalTag: 'ต้นฉบับ'
+      }
+    };
+
+    // =========================================================================
+    // 2. THEME & CATEGORY META
+    // =========================================================================
+    const GROUPS = ['ALL', 'PERSES', '4EVE', 'DICE', 'LYKN', 'BUS'];
+    const GROUP_COLORS = {
+      PERSES: { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-300', dot: '#9B6DFF' },
+      '4EVE': { bg: 'bg-pink-100', text: 'text-pink-700', border: 'border-pink-300', dot: '#FF5C97' },
+      DICE: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300', dot: '#F59E0B' },
+      LYKN: { bg: 'bg-sky-100', text: 'text-sky-700', border: 'border-sky-300', dot: '#0EA5E9' },
+      BUS: { bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-300', dot: '#10B981' }
+    };
+
+    const CATEGORY_META = {
+      venue: { emoji: '🎤', color: '#FF5C97', light: '#FFE4EE' },
+      cafe: { emoji: '🧋', color: '#2ED8A3', light: '#DCFDF2' },
+      mv: { emoji: '🎬', color: '#9B6DFF', light: '#EFE7FF' },
+      shop: { emoji: '🛍️', color: '#45B3FF', light: '#E0F3FF' }
+    };
+
+    // =========================================================================
+    // 3. SAMPLE MULTILINGUAL DATA (English Hub + Original Preserved)
+    // =========================================================================
+    let spots = [
+      {
+        id: 'siam_center',
+        lat: 13.7462,
+        lng: 100.5328,
+        category: 'shop',
+        groups: ['PERSES', '4EVE', 'DICE', 'BUS'],
+        name: {
+          en: 'Siam Center',
+          ja: 'サイアムセンター',
+          th: 'สยามเซ็นเตอร์'
+        },
+        desc: {
+          en: 'Iconic T-POP event hub right next to BTS Siam. Frequent showcases & pop-up stores.',
+          ja: 'BTSサイアム駅直結！T-POPのイベントやポップアップが頻繁に開かれる聖地。',
+          th: 'แลนด์มาร์กใจกลางสยาม ติด BTS สยาม จัดอีเวนต์และป๊อปอัพสโตร์ T-POP บ่อยมาก'
+        }
+      },
+      {
+        id: 'siam_pic_ganesha',
+        lat: 13.7456,
+        lng: 100.5342,
+        category: 'venue',
+        groups: ['PERSES', '4EVE', 'LYKN'],
+        name: {
+          en: 'Siam Pic-Ganesha Theatre',
+          ja: 'サイアム・ピックガネーシャ劇場',
+          th: 'โรงละครเคแบงก์สยามพิฆเนศ'
+        },
+        desc: {
+          en: '7F Siam Square One. Famous hall for T-POP fanmeetings and intimate showcases.',
+          ja: 'サイアムスクエアワン7階。ファンミやショーケースでよく使われる定番ホール！',
+          th: 'ชั้น 7 สยามสแควร์วัน โรงละครยอดฮิตสำหรับงานแฟนมีตติ้งและโชว์เคสของศิลปินไทย'
+        }
+      },
+      {
+        id: 'bitec_live',
+        lat: 13.6682,
+        lng: 100.6097,
+        category: 'venue',
+        groups: ['PERSES', 'DICE', 'BUS'],
+        name: {
+          en: 'BITEC Live Bangna',
+          ja: 'バイテック・ライブ（バンナー）',
+          th: 'ไบเทค ไลฟ์ บางนา'
+        },
+        desc: {
+          en: 'Large concert venue accessible via BTS Bang Na. Hosts major T-POP festivals & solo concerts.',
+          ja: 'BTSバンナー駅近くの大規模会場。大型T-POPフェスや単独ライブの聖地。',
+          th: 'ฮอลล์คอนเสิร์ตขนาดใหญ่ ใกล้ BTS บางนา จัดเทศกาลดนตรีและคอนเสิร์ตเดี่ยวสุดยิ่งใหญ่'
+        }
+      },
+      {
+        id: 'chula_cafe',
+        lat: 13.7418,
+        lng: 100.5245,
+        category: 'cafe',
+        groups: ['PERSES', 'LYKN'],
+        name: {
+          en: 'Banthat Thong Street Food',
+          ja: 'バンタットトーン通り（グルメ街）',
+          th: 'ถนนบรรทัดทอง'
+        },
+        desc: {
+          en: 'Trending late-night food street near Chula. Many Thai idols drop by for dessert & milk toast!',
+          ja: 'チュラ大近くの話題の夜食グルメ街！タイのアイドル達がプライベートや撮影でよく訪れるエリア。',
+          th: 'ย่านของกินสุดฮิตใกล้จุฬาฯ ศิลปิน T-POP แวะมาทานขนมปังปิ้งและนมสดกันบ่อยๆ'
+        }
+      },
+      {
+        id: 'iconsiam',
+        lat: 13.7265,
+        lng: 100.5105,
+        category: 'mv',
+        groups: ['4EVE', 'PERSES', 'BUS'],
+        name: {
+          en: 'ICONSIAM River Park',
+          ja: 'アイコンサイアム リバーパーク',
+          th: 'ไอคอนสยาม ริเวอร์พาร์ค'
+        },
+        desc: {
+          en: 'Stunning Chao Phraya riverside stage used for countdown shows and MV filming.',
+          ja: 'チャオプラヤー川沿いの特設ステージ。カウントダウンライブやMV撮影で大人気。',
+          th: 'ลานริมแม่น้ำเจ้าพระยาสุดอลังการ สถานที่จัดงานเคานต์ดาวน์และถ่ายทำ MV'
+        }
+      },
+      {
+        id: 'central_rama9',
+        lat: 13.7582,
+        lng: 100.5656,
+        category: 'mv',
+        groups: ['DICE', 'LYKN'],
+        name: {
+          en: 'Siam / Rama 9 Studio Area',
+          ja: 'ラマ9周辺・スタジオエリア',
+          th: 'ย่านพระราม 9 / สตูดิโอ'
+        },
+        desc: {
+          en: 'Popular zone for behind-the-scenes vlogs, dance challenges, and radio appearances.',
+          ja: 'ダンスチャレンジ動画やラジオ出演、Vlog撮影の目撃が多いエリア。',
+          th: 'โซนยอดนิยมสำหรับถ่ายทำ Vlog คลิปเต้นชาเลนจ์ และออกรายการวิทยุ'
+        }
+      }
+    ];
+
+    let posts = [
+      {
+        id: 'p1',
+        spotId: 'siam_center',
+        type: 'official',
+        group: 'PERSES',
+        platform: 'youtube',
+        url: 'https://www.youtube.com/results?search_query=PERSES+Siam+Center',
+        originalLang: 'en',
+        originalText: 'PERSES guerrilla busking & mini showcase stage at Siam Center Atrium (MY TIME era).',
+        translations: {
+          en: 'PERSES guerrilla busking & mini showcase stage at Siam Center Atrium (MY TIME era).',
+          ja: 'PERSES「MY TIME」期のサイアムセンター・アトリウムでのミニショーケース＆ステージ！',
+          th: 'สเตจโชว์เคสย่อยของ PERSES ช่วงเพลง MY TIME ที่ลานเอเทรียม สยามเซ็นเตอร์'
+        },
+        author: 'Official Archive',
+        date: '2026-10-12'
+      },
+      {
+        id: 'p2',
+        spotId: 'siam_center',
+        type: 'fan_report',
+        group: '4EVE',
+        platform: 'x',
+        url: 'https://x.com/search?q=4EVE%20Siam%20Center',
+        originalLang: 'th',
+        originalText: 'มาเดินสยามเซ็นเตอร์แล้วเจอป้ายไฟวันเกิดน้องๆ สวยมาก ถ่ายรูปมุมบันไดเลื่อนคือปังสุดๆ 💖',
+        translations: {
+          en: 'Visited Siam Center and saw the members’ birthday light boxes! Taking photos by the escalator looks amazing 💖',
+          ja: 'サイアムセンターに行ったらメンバーのセンイル広告が出てて最高！エスカレーター横から撮ると綺麗に写るよ💖',
+          th: 'มาเดินสยามเซ็นเตอร์แล้วเจอป้ายไฟวันเกิดน้องๆ สวยมาก ถ่ายรูปมุมบันไดเลื่อนคือปังสุดๆ 💖'
+        },
+        author: '@tpop_lover_th',
+        date: '2026-11-28'
+      },
+      {
+        id: 'p3',
+        spotId: 'siam_pic_ganesha',
+        type: 'fan_report',
+        group: 'PERSES',
+        platform: 'instagram',
+        url: 'https://www.instagram.com/',
+        originalLang: 'ja',
+        originalText: 'ピックガネーシャの7階、開演前にフォトスポットでトレカ撮影してるファンがいっぱいで幸せ空間だった😭',
+        translations: {
+          en: 'On the 7th floor at Pic-Ganesha, so many fans were taking photocard pics before the show. Such a happy vibe 😭',
+          ja: 'ピックガネーシャの7階、開演前にフォトスポットでトレカ撮影してるファンがいっぱいで幸せ空間だった😭',
+          th: 'ชั้น 7 สยามพิฆเนศ ก่อนเริ่มงานมีแฟนคลับมาถ่ายรูปกับโฟโต้การ์ดเยอะมาก บรรยากาศอบอุ่นสุดๆ 😭'
+        },
+        author: '@piices_jp',
+        date: '2026-12-03'
+      },
+      {
+        id: 'p4',
+        spotId: 'bitec_live',
+        type: 'official',
+        group: 'PERSES',
+        platform: 'youtube',
+        url: 'https://www.youtube.com/results?search_query=PERSES+BITEC+Live',
+        originalLang: 'en',
+        originalText: 'Highlight stage footage from the major T-POP live festival at BITEC Live Bangna.',
+        translations: {
+          en: 'Highlight stage footage from the major T-POP live festival at BITEC Live Bangna.',
+          ja: 'バイテック・ライブ開催の大型T-POPフェスでのハイライトステージ映像。',
+          th: 'คลิปไฮไลต์สเตจจากเทศกาลดนตรี T-POP ครั้งใหญ่ที่ ไบเทค ไลฟ์ บางนา'
+        },
+        author: 'Stage Archive',
+        date: '2026-09-20'
+      },
+      {
+        id: 'p5',
+        spotId: 'chula_cafe',
+        type: 'fan_report',
+        group: 'LYKN',
+        platform: 'tiktok',
+        url: 'https://www.tiktok.com/',
+        originalLang: 'th',
+        originalText: 'ตามรอยมากินนมสดร้านนี้ตอน 3 ทุ่ม คิวยาวนิดหน่อยแต่อร่อยมาก ฟินสุดๆ 🧋',
+        translations: {
+          en: 'Came to follow my bias for fresh milk & toast at 9PM! Slight queue but totally worth it, so tasty 🧋',
+          ja: '推しの足跡を辿って夜21時にミルク＆トーストを食べに来た！少し並んだけど美味しすぎて大満足🧋',
+          th: 'ตามรอยมากินนมสดร้านนี้ตอน 3 ทุ่ม คิวยาวนิดหน่อยแต่อร่อยมาก ฟินสุดๆ 🧋'
+        },
+        author: '@bkk_foodie_fan',
+        date: '2026-12-01'
+      },
+      {
+        id: 'p6',
+        spotId: 'iconsiam',
+        type: 'official',
+        group: '4EVE',
+        platform: 'youtube',
+        url: 'https://www.youtube.com/results?search_query=4EVE+ICONSIAM',
+        originalLang: 'en',
+        originalText: 'Riverfront outdoor special performance stage overlooking the Chao Phraya River.',
+        translations: {
+          en: 'Riverfront outdoor special performance stage overlooking the Chao Phraya River.',
+          ja: 'チャオプラヤー川を望むリバーフロント屋外特設スペシャルステージ。',
+          th: 'สเตจพิเศษริมแม่น้ำเจ้าพระยาที่ลานริเวอร์พาร์ค ไอคอนสยาม'
+        },
+        author: 'Official Stage',
+        date: '2026-11-15'
+      }
+    ];
+
+    // Seed 1 pending submission so user can try Admin Mode immediately
+    let pendingQueue = [
+      {
+        id: 'pend_1',
+        kind: 'report',
+        spotId: 'chula_cafe',
+        postType: 'fan_report',
+        group: 'PERSES',
+        platform: 'x',
+        url: 'https://x.com/search?q=PERSES%20Banthat%20Thong',
+        originalLang: 'ja',
+        originalText: '夕方に行ったら待ち時間ゼロで入れた！メンバーがVlogで座ってた奥のテーブルが空いててラッキー✨',
+        translations: {
+          en: 'Went in the late afternoon with zero wait! The back table from the vlog was open, so lucky ✨',
+          ja: '夕方に行ったら待ち時間ゼロで入れた！メンバーがVlogで座ってた奥のテーブルが空いててラッキー✨',
+          th: 'ไปช่วงเย็นไม่ต้องรอคิวเลย! โต๊ะด้านในที่เมมเบอร์เคยนั่งใน Vlog ว่างพอดี โชคดีมาก ✨'
+        },
+        date: '2026-12-18'
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE & MAP INIT
+    // =========================================================================
+    let currentLang = 'ja';
+    let selectedGroup = 'ALL';
+    let selectedCategory = 'ALL';
+    let selectedSpotId = null;
+    let activeDetailTab = 'official'; // 'official' | 'fan_report'
+    let expandedOriginals = new Set();
+    let submitMode = 'report';
+
+    let map;
+    let markersLayer;
+    const BKK_CENTER = [13.7367, 100.5480];
+
+    function initMap() {
+      map = L.map('map', {
+        center: BKK_CENTER,
+        zoom: 12,
+        zoomControl: false
+      });
+
+      L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+      // CartoDB Voyager gives a clean, friendly map with English + local labels
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(map);
+
+      markersLayer = L.layerGroup().addTo(map);
+      renderMarkers();
+    }
+
+    function resetMapView() {
+      map.flyTo(BKK_CENTER, 12, { duration: 0.7 });
+    }
+
+    // =========================================================================
+    // 5. LANGUAGE SWITCHING (i18n)
+    // =========================================================================
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function getLocalized(obj, fallbackLang = 'en') {
+      if (!obj) return '';
+      return obj[currentLang] || obj[fallbackLang] || Object.values(obj)[0] || '';
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      ['ja', 'en', 'th'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (code === lang) {
+          btn.className = 'px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all bg-gradient-to-r from-pop-pink to-pop-purple text-white shadow-sm';
+        } else {
+          btn.className = 'px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all text-purple-900/70 hover:text-pop-ink';
+        }
+      });
+
+      // Update static elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = t(key);
+        if (typeof val === 'string') el.textContent = val;
+      });
+
+      renderFilters();
+      renderMarkers();
+      populateSpotSelect();
+      if (selectedSpotId) renderDetailPanel(selectedSpotId);
+      renderAdminQueue();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. FILTERS & MARKERS
+    // =========================================================================
+    function renderFilters() {
+      // Group Chips
+      const gContainer = document.getElementById('group-filters');
+      gContainer.innerHTML = GROUPS.map(g => {
+        const active = selectedGroup === g;
+        const label = g === 'ALL' ? t('allLabel') : g;
+        const style = active
+          ? 'bg-gradient-to-r from-pop-pink to-pop-purple text-white border-transparent shadow-sm'
+          : 'bg-white text-purple-900/75 border-purple-100 hover:border-pop-pink/50';
+        return `<button onclick="setGroupFilter('${g}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold border-2 transition-all shrink-0 active:scale-95 ${style}">${label}</button>`;
+      }).join('');
+
+      // Category Chips
+      const cContainer = document.getElementById('category-filters');
+      const cats = ['ALL', 'venue', 'cafe', 'mv', 'shop'];
+      cContainer.innerHTML = cats.map(c => {
+        const active = selectedCategory === c;
+        const label = c === 'ALL' ? t('allLabel') : `${CATEGORY_META[c].emoji} ${t('cat_' + c)}`;
+        const style = active
+          ? 'bg-pop-ink text-white border-pop-ink shadow-sm'
+          : 'bg-white text-purple-900/75 border-purple-100 hover:border-pop-purple/50';
+        return `<button onclick="setCategoryFilter('${c}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold border-2 transition-all shrink-0 active:scale-95 ${style}">${label}</button>`;
+      }).join('');
+    }
+
+    function setGroupFilter(g) {
+      selectedGroup = g;
+      renderFilters();
+      renderMarkers();
+    }
+
+    function setCategoryFilter(c) {
+      selectedCategory = c;
+      renderFilters();
+      renderMarkers();
+    }
+
+    function getFilteredSpots() {
+      return spots.filter(s => {
+        const matchGroup = selectedGroup === 'ALL' || s.groups.includes(selectedGroup);
+        const matchCat = selectedCategory === 'ALL' || s.category === selectedCategory;
+        return matchGroup && matchCat;
+      });
+    }
+
+    function renderMarkers() {
+      markersLayer.clearLayers();
+      const filtered = getFilteredSpots();
+      document.getElementById('spot-count-label').textContent = I18N[currentLang].spotsCount(filtered.length);
+
+      filtered.forEach(spot => {
+        const meta = CATEGORY_META[spot.category] || CATEGORY_META.shop;
+        const isActive = selectedSpotId === spot.id;
+        const iconHtml = `
+          <div class="oshi-pin-wrapper ${isActive ? 'active' : ''}">
+            <div class="oshi-pin" style="background: ${meta.color};">
+              <span class="oshi-pin-inner">${meta.emoji}</span>
+            </div>
+            <div class="oshi-pin-label">${escapeHtml(getLocalized(spot.name))}</div>
+          </div>
+        `;
+        const customIcon = L.divIcon({
+          html: iconHtml,
+          className: '',
+          iconSize: [44, 62],
+          iconAnchor: [22, 48]
+        });
+
+        const marker = L.marker([spot.lat, spot.lng], { icon: customIcon }).addTo(markersLayer);
+        marker.on('click', () => {
+          openSpotDetail(spot.id);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. SPOT DETAIL PANEL (2-Layer: Official / Fan Reports)
+    // =========================================================================
+    function openSpotDetail(spotId) {
+      selectedSpotId = spotId;
+      const spot = spots.find(s => s.id === spotId);
+      if (!spot) return;
+
+      // Smoothly pan map
+      map.flyTo([spot.lat, spot.lng], Math.max(map.getZoom(), 13), { duration: 0.5 });
+
+      renderMarkers();
+      renderDetailPanel(spotId);
+
+      const panel = document.getElementById('detail-panel');
+      panel.classList.remove('translate-y-full', 'md:translate-x-[120%]', 'opacity-0', 'pointer-events-none');
+      panel.classList.add('translate-y-0', 'md:translate-x-0', 'opacity-100', 'pointer-events-auto');
+    }
+
+    function closeDetailPanel() {
+      selectedSpotId = null;
+      const panel = document.getElementById('detail-panel');
+      panel.classList.add('translate-y-full', 'md:translate-x-[120%]', 'opacity-0', 'pointer-events-none');
+      panel.classList.remove('translate-y-0', 'md:translate-x-0', 'opacity-100', 'pointer-events-auto');
+      renderMarkers();
+    }
+
+    function switchDetailTab(tab) {
+      activeDetailTab = tab;
+      if (selectedSpotId) renderDetailPanel(selectedSpotId);
+    }
+
+    function toggleOriginal(postId) {
+      if (expandedOriginals.has(postId)) {
+        expandedOriginals.delete(postId);
+      } else {
+        expandedOriginals.add(postId);
+      }
+      if (selectedSpotId) renderDetailPanel(selectedSpotId);
+    }
+
+    function renderDetailPanel(spotId) {
+      const spot = spots.find(s => s.id === spotId);
+      if (!spot) return;
+
+      const meta = CATEGORY_META[spot.category] || CATEGORY_META.shop;
+      const spotPosts = posts.filter(p => p.spotId === spotId);
+      const officialPosts = spotPosts.filter(p => p.type === 'official');
+      const fanPosts = spotPosts.filter(p => p.type === 'fan_report');
+      const currentList = activeDetailTab === 'official' ? officialPosts : fanPosts;
+
+      const subName = currentLang === 'th' ? spot.name.en : spot.name.th;
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`;
+
+      const groupBadges = spot.groups.map(g => {
+        const c = GROUP_COLORS[g] || { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-200' };
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${c.bg} ${c.text} ${c.border}">#${g}</span>`;
+      }).join('');
+
+      const postsHtml = currentList.length === 0
+        ? `<div class="text-center py-8 px-4 bg-pop-cream rounded-2xl border-2 border-dashed border-purple-200">
+             <div class="text-3xl mb-2">💌</div>
+             <p class="text-xs font-bold text-purple-900/65">${t('noPosts')}</p>
+           </div>`
+        : currentList.map(p => {
+            const isOrigShown = expandedOriginals.has(p.id);
+            const displayText = isOrigShown ? p.originalText : (p.translations[currentLang] || p.translations.en || p.originalText);
+            const showOrigBtn = p.originalLang !== currentLang;
+            const gColor = GROUP_COLORS[p.group] || GROUP_COLORS.PERSES;
+            const langBadgeMap = { ja: '🇯🇵 JP', en: '🌐 EN', th: '🇹🇭 TH' };
+            const platformMeta = {
+              x: { label: 'X / Twitter', color: 'bg-slate-900 text-white' },
+              instagram: { label: 'Instagram', color: 'bg-gradient-to-r from-pink-500 to-amber-500 text-white' },
+              tiktok: { label: 'TikTok', color: 'bg-black text-cyan-300' },
+              youtube: { label: 'YouTube', color: 'bg-red-600 text-white' }
+            }[p.platform] || { label: 'SNS Link', color: 'bg-pop-purple text-white' };
+
+            return `
+              <div class="bg-white p-3.5 rounded-2xl border-2 border-purple-100 shadow-sm hover:border-pop-pink/40 transition-all space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${gColor.bg} ${gColor.text} ${gColor.border}">${p.group}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pop-cream text-purple-900/70 border border-purple-100">${langBadgeMap[p.originalLang] || 'EN'}</span>
+                    ${isOrigShown ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold">${t('originalTag')}</span>` : ''}
+                  </div>
+                  <span class="text-[10px] font-bold text-purple-900/40 shrink-0">${p.date}</span>
+                </div>
+
+                <p class="text-[13px] font-semibold text-pop-ink leading-relaxed">${escapeHtml(displayText)}</p>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  ${showOrigBtn ? `
+                    <button onclick="toggleOriginal('${p.id}')" class="text-[11px] font-extrabold text-pop-purple hover:text-pop-pink flex items-center gap-1 transition-colors">
+                      <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+                      <span>${isOrigShown ? t('hideOriginal') : t('showOriginal')}</span>
+                    </button>
+                  ` : `<span class="text-[10px] font-bold text-purple-900/40">${escapeHtml(p.author || 'Fan')}</span>`}
+
+                  <a href="${escapeAttr(p.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 hover:brightness-110 active:scale-95 transition-all ${platformMeta.color}">
+                    <span>${platformMeta.label}</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                  </a>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('detail-content').innerHTML = `
+        <!-- Header -->
+        <div class="px-5 pt-3 pb-3.5 border-b border-purple-100 shrink-0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold flex items-center gap-1" style="background: ${meta.light}; color: ${meta.color};">
+                  <span>${meta.emoji}</span>
+                  <span>${t('cat_' + spot.category)}</span>
+                </span>
+              </div>
+              <h2 class="text-lg font-extrabold text-pop-ink leading-snug">${escapeHtml(getLocalized(spot.name))}</h2>
+              <p class="text-xs font-bold text-purple-900/50">${escapeHtml(subName)}</p>
+            </div>
+            <button onclick="closeDetailPanel()" class="w-8 h-8 rounded-full bg-pop-cream hover:bg-pop-pinkLight text-pop-ink flex items-center justify-center shrink-0 transition-all active:scale-90">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <p class="text-xs font-semibold text-purple-900/75 mt-2 leading-relaxed">${escapeHtml(getLocalized(spot.desc))}</p>
+
+          <div class="flex flex-wrap gap-1.5 mt-2.5">${groupBadges}</div>
+        </div>
+
+        <!-- Tabs: Official / Fan Reports -->
+        <div class="px-5 pt-3 pb-2 shrink-0">
+          <div class="grid grid-cols-2 gap-1.5 bg-pop-cream p-1 rounded-2xl border border-purple-100">
+            <button onclick="switchDetailTab('official')" class="py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 ${activeDetailTab === 'official' ? 'bg-white text-pop-purple shadow-sm' : 'text-purple-900/55 hover:text-pop-ink'}">
+              <span>🎬</span>
+              <span>${t('tabOfficial')}</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-pop-purpleLight text-pop-purple">${officialPosts.length}</span>
+            </button>
+            <button onclick="switchDetailTab('fan_report')" class="py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 ${activeDetailTab === 'fan_report' ? 'bg-white text-pop-pink shadow-sm' : 'text-purple-900/55 hover:text-pop-ink'}">
+              <span>💖</span>
+              <span>${t('tabFanReports')}</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-pop-pinkLight text-pop-pink">${fanPosts.length}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Posts -->
+        <div class="px-5 py-2 overflow-y-auto space-y-2.5 flex-1">
+          ${postsHtml}
+        </div>
+
+        <!-- Footer CTAs -->
+        <div class="px-5 py-3 bg-pop-cream border-t border-purple-100 flex items-center gap-2 shrink-0">
+          <button onclick="openSubmitForSpot('${spot.id}')" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-pop-pink to-pop-purple text-white text-xs font-extrabold shadow-pop flex items-center justify-center gap-1.5 active:translate-y-0.5 transition-all">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>${t('addReportHere')}</span>
+          </button>
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-2xl bg-white border-2 border-purple-100 hover:border-pop-blue text-pop-ink text-xs font-extrabold flex items-center gap-1 transition-all">
+            <i data-lucide="navigation" class="w-3.5 h-3.5 text-pop-blue"></i>
+            <span class="hidden sm:inline">${t('openGoogleMaps')}</span>
+          </a>
+        </div>
+      `;
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. SUBMISSION MODAL (No-Login Contribution)
+    // =========================================================================
+    function populateSpotSelect() {
+      const sel = document.getElementById('form-spot-id');
+      if (!sel) return;
+      sel.innerHTML = spots.map(s => `<option value="${s.id}">${escapeHtml(getLocalized(s.name))}</option>`).join('');
+    }
+
+    function openSubmitModal(mode = 'report') {
+      populateSpotSelect();
+      switchSubmitMode(mode);
+      document.getElementById('url-error').classList.add('hidden');
+      const modal = document.getElementById('submit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function openSubmitForSpot(spotId) {
+      openSubmitModal('report');
+      document.getElementById('form-spot-id').value = spotId;
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchSubmitMode(mode) {
+      submitMode = mode;
+      const rTab = document.getElementById('submit-tab-report');
+      const sTab = document.getElementById('submit-tab-spot');
+      const rFields = document.getElementById('fields-report');
+      const sFields = document.getElementById('fields-spot');
+
+      if (mode === 'report') {
+        rTab.className = 'py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 bg-white text-pop-pink shadow-sm';
+        sTab.className = 'py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 text-purple-900/55';
+        rFields.classList.remove('hidden');
+        sFields.classList.add('hidden');
+      } else {
+        sTab.className = 'py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 bg-white text-pop-purple shadow-sm';
+        rTab.className = 'py-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 text-purple-900/55';
+        sFields.classList.remove('hidden');
+        rFields.classList.add('hidden');
+      }
+    }
+
+    function detectPlatform(url) {
+      const u = url.toLowerCase();
+      if (u.includes('x.com') || u.includes('twitter.com')) return 'x';
+      if (u.includes('instagram.com')) return 'instagram';
+      if (u.includes('tiktok.com')) return 'tiktok';
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube';
+      return null;
+    }
+
+    function handleSubmission(e) {
+      e.preventDefault();
+      const urlInput = document.getElementById('form-sns-url').value.trim();
+      const platform = detectPlatform(urlInput);
+
+      if (!platform) {
+        document.getElementById('url-error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('url-error').classList.add('hidden');
+
+      const inputLang = document.querySelector('input[name="inputLang"]:checked').value;
+      const noteText = document.getElementById('form-note').value.trim();
+      const today = new Date().toISOString().slice(0, 10);
+
+      // Demo placeholder translations (English hub concept)
+      const demoTranslations = {
+        en: inputLang === 'en' ? noteText : `[EN Auto-translated from ${inputLang.toUpperCase()}] ${noteText}`,
+        ja: inputLang === 'ja' ? noteText : `[日本語自動訳] ${noteText}`,
+        th: inputLang === 'th' ? noteText : `[แปลไทยอัตโนมัติ] ${noteText}`
+      };
+
+      if (submitMode === 'report') {
+        pendingQueue.unshift({
+          id: 'pend_' + Date.now(),
+          kind: 'report',
+          spotId: document.getElementById('form-spot-id').value,
+          postType: document.getElementById('form-post-type').value,
+          group: document.getElementById('form-group-tag').value,
+          platform,
+          url: urlInput,
+          originalLang: inputLang,
+          originalText: noteText,
+          translations: demoTranslations,
+          date: today
+        });
+      } else {
+        const spotName = document.getElementById('form-spot-name').value.trim() || 'New T-POP Spot';
+        const [lat, lng] = document.getElementById('form-spot-area').value.split(',').map(Number);
+        pendingQueue.unshift({
+          id: 'pend_' + Date.now(),
+          kind: 'spot',
+          spotName: {
+            en: spotName,
+            ja: spotName,
+            th: spotName
+          },
+          category: document.getElementById('form-spot-category').value,
+          group: document.getElementById('form-spot-group').value,
+          lat: lat + (Math.random() - 0.5) * 0.004,
+          lng: lng + (Math.random() - 0.5) * 0.004,
+          platform,
+          url: urlInput,
+          originalLang: inputLang,
+          originalText: noteText,
+          translations: demoTranslations,
+          date: today
+        });
+      }
+
+      document.getElementById('submit-form').reset();
+      updatePendingBadge();
+      closeSubmitModal();
+      showToast(t('toastSubmitted'), 'pink');
+    }
+
+    // =========================================================================
+    // 9. ADMIN MODAL (Approve / Reject Demo)
+    // =========================================================================
+    function updatePendingBadge() {
+      const badge = document.getElementById('pending-badge');
+      badge.textContent = pendingQueue.length;
+      badge.style.display = pendingQueue.length > 0 ? 'flex' : 'none';
+    }
+
+    function openAdminModal() {
+      renderAdminQueue();
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderAdminQueue() {
+      const container = document.getElementById('admin-queue-list');
+      if (!container) return;
+
+      if (pendingQueue.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <div class="text-4xl mb-2">🎉</div>
+            <p class="text-sm font-extrabold text-purple-900/60">${t('queueEmpty')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = pendingQueue.map(item => {
+        const isSpot = item.kind === 'spot';
+        const spotRef = !isSpot ? spots.find(s => s.id === item.spotId) : null;
+        const targetLabel = isSpot ? getLocalized(item.spotName) : (spotRef ? getLocalized(spotRef.name) : item.spotId);
+        const badgeStyle = isSpot ? 'bg-pop-purpleLight text-pop-purple' : 'bg-pop-pinkLight text-pop-pink';
+
+        return `
+          <div class="bg-white p-4 rounded-2xl border-2 border-amber-200 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeStyle}">${isSpot ? t('badgeNewSpot') : t('badgeNewReport')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pop-cream text-pop-ink border border-purple-100">${item.group}</span>
+              </div>
+              <span class="text-[10px] font-bold text-purple-900/45">${item.date}</span>
+            </div>
+
+            <div class="text-sm font-extrabold text-pop-ink flex items-center gap-1.5">
+              <span>${isSpot ? CATEGORY_META[item.category]?.emoji || '📍' : '💬'}</span>
+              <span>${escapeHtml(targetLabel)}</span>
+            </div>
+
+            <p class="text-xs font-semibold text-purple-900/80 bg-pop-cream p-2.5 rounded-xl border border-purple-100">${escapeHtml(item.originalText)}</p>
+
+            <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-pop-blue hover:underline flex items-center gap-1 truncate">
+              <i data-lucide="link" class="w-3 h-3 shrink-0"></i>
+              <span class="truncate">${escapeHtml(item.url)}</span>
+            </a>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="approvePending('${item.id}')" class="py-2 rounded-xl bg-pop-mint text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm hover:brightness-105 active:scale-95 transition-all">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>${t('approveBtn')}</span>
+              </button>
+              <button onclick="rejectPending('${item.id}')" class="py-2 rounded-xl bg-rose-100 text-rose-600 text-xs font-extrabold flex items-center justify-center gap-1 hover:bg-rose-200 active:scale-95 transition-all">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>${t('rejectBtn')}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function approvePending(id) {
+      const idx = pendingQueue.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      const item = pendingQueue.splice(idx, 1)[0];
+
+      let targetSpotId = item.spotId;
+
+      if (item.kind === 'spot') {
+        targetSpotId = 'spot_' + Date.now();
+        spots.push({
+          id: targetSpotId,
+          lat: item.lat,
+          lng: item.lng,
+          category: item.category,
+          groups: [item.group],
+          name: item.spotName,
+          desc: item.translations
+        });
+        posts.unshift({
+          id: 'p_' + Date.now(),
+          spotId: targetSpotId,
+          type: 'fan_report',
+          group: item.group,
+          platform: item.platform,
+          url: item.url,
+          originalLang: item.originalLang,
+          originalText: item.originalText,
+          translations: item.translations,
+          author: 'Community Fan',
+          date: item.date
+        });
+      } else {
+        posts.unshift({
+          id: 'p_' + Date.now(),
+          spotId: item.spotId,
+          type: item.postType,
+          group: item.group,
+          platform: item.platform,
+          url: item.url,
+          originalLang: item.originalLang,
+          originalText: item.originalText,
+          translations: item.translations,
+          author: 'Community Fan',
+          date: item.date
+        });
+        activeDetailTab = item.postType;
+      }
+
+      updatePendingBadge();
+      renderAdminQueue();
+      renderMarkers();
+      populateSpotSelect();
+      closeAdminModal();
+      openSpotDetail(targetSpotId);
+      showToast(t('toastApproved'), 'mint');
+    }
+
+    function rejectPending(id) {
+      pendingQueue = pendingQueue.filter(item => item.id !== id);
+      updatePendingBadge();
+      renderAdminQueue();
+      showToast(t('toastRejected'), 'rose');
+    }
+
+    // =========================================================================
+    // 10. TOAST & UTILITIES
+    // =========================================================================
+    function showToast(message, tone = 'pink') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        pink: 'bg-pop-ink text-white border-pop-pink',
+        mint: 'bg-emerald-600 text-white border-emerald-300',
+        rose: 'bg-rose-500 text-white border-rose-200'
+      }[tone] || 'bg-pop-ink text-white border-pop-purple';
+
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-xl border-2 animate-pop-in text-center ${colors}`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // Boot
+    window.addEventListener('load', () => {
+      initMap();
+      setLanguage('ja');
+      updatePendingBadge();
+    });
+  </script>
+</body>
+</html>
