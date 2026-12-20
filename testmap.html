@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>T-POP 聖地＆レポマップ | Oshi-Katsu Map</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: { 50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 400: '#34d399', 500: '#10b981', 600: '#059669' },
+            pop: { 50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 400: '#f472b6', 500: '#ec4899', 600: '#db2777' },
+            sunny: { 50: '#fefce8', 100: '#fef9c3', 200: '#fef08a', 400: '#facc15', 500: '#eab308' }
+          },
+          fontFamily: {
+            display: ['Fredoka', 'Prompt', 'Noto Sans JP', 'sans-serif'],
+            sans: ['Noto Sans JP', 'Prompt', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans JP', 'Prompt', sans-serif;
+      background: linear-gradient(135deg, #ecfdf5 0%, #fdf2f8 50%, #fefce8 100%);
+      overflow: hidden;
+    }
+
+    /* スクロールバー装飾 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #fbcfe8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f472b6; }
+
+    /* カスタムマップピン（ステッカー風） */
+    .oshi-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(236, 72, 153, 0.25), 0 2px 4px rgba(0, 0, 0, 0.12);
+      font-size: 20px;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .oshi-pin:hover, .oshi-pin.active {
+      transform: scale(1.18) translateY(-4px);
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.35), 0 4px 8px rgba(0, 0, 0, 0.18);
+      z-index: 999 !important;
+    }
+    .oshi-pin .pin-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: #ec4899;
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .oshi-pin.approx {
+      border-style: dashed;
+    }
+
+    /* 配置モード時のカーソル */
+    .placement-mode .leaflet-container {
+      cursor: crosshair !important;
+    }
+
+    /* Leafletポップアップ・コントロール調整 */
+    .leaflet-top.leaflet-left { top: 12px; left: 12px; }
+    .leaflet-control-zoom { border: none !important; box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important; border-radius: 16px !important; overflow: hidden; }
+    .leaflet-control-zoom a { color: #059669 !important; font-weight: bold !important; border: none !important; }
+    .leaflet-control-zoom a:hover { background: #ecfdf5 !important; }
+
+    /* ステッカー風シャドウ */
+    .sticker-shadow {
+      box-shadow: 0 4px 0 rgba(16, 185, 129, 0.18), 0 10px 24px -6px rgba(236, 72, 153, 0.16);
+    }
+    .btn-pop {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+    .btn-pop:active { transform: scale(0.95); }
+
+    /* モバイルボトムシートアニメーション */
+    @media (max-width: 767px) {
+      .side-panel-mobile {
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .side-panel-mobile.sheet-closed {
+        transform: translateY(calc(100% - 72px));
+      }
+      .side-panel-mobile.sheet-open {
+        transform: translateY(0);
+      }
+    }
+
+    /* トーストアニメーション */
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(16px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* グラデーションをまとめてオフにして単色化 */
+    body {
+      background: #f8fafc !important;
+    }
+    .bg-gradient-to-r,
+    .bg-gradient-to-b,
+    .bg-gradient-to-br {
+      background-image: none !important;
+    }
+    /* タイトル文字のグラデーション透過を解除 */
+    h1.bg-clip-text {
+      background-clip: border-box !important;
+      -webkit-text-fill-color: #0f172a !important;
+      color: #0f172a !important;
+    }
+    /* ボタン等の色味をフラットに調整 */
+    header a.bg-gradient-to-r,
+    header button.bg-gradient-to-r {
+      background-color: #ec4899 !important;
+    }
+    .sticker-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-screen flex flex-col text-slate-800 select-none md:select-auto">
+
+  <!-- ヘッダー -->
+  <header class="z-30 shrink-0 bg-white/90 backdrop-blur-md border-b-2 border-mint-100 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-10 h-10 rounded-2xl bg-mint-500 flex items-center justify-center text-white text-xl shadow-md shrink-0">
+        🗺️
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-display font-bold text-base sm:text-lg leading-tight bg-gradient-to-r from-mint-600 to-pop-500 bg-clip-text text-transparent truncate" data-i18n="appTitle">
+          T-POP 聖地＆レポマップ
+        </h1>
+        <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 truncate">
+          <span id="dataSourceBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint-50 text-mint-600 border border-mint-200 truncate">
+            ● 読込中...
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- 言語切替（9言語プルダウン） -->
+      <select id="langSelect" onchange="setLang(this.value)" aria-label="Language" class="px-2.5 py-1.5 rounded-full bg-pop-50 border border-pop-200 text-pop-600 text-xs font-bold focus:outline-none focus:border-pop-400 cursor-pointer">
+        <option value="ja">JA 日本語</option>
+        <option value="en">EN English</option>
+        <option value="th">TH ไทย</option>
+        <option value="ko">KO 한국어</option>
+        <option value="id">ID Indonesia</option>
+        <option value="pt">PT Português</option>
+        <option value="zh-TW">ZH 繁體中文</option>
+        <option value="vi">VI Tiếng Việt</option>
+        <option value="fil">FIL Filipino</option>
+      </select>
+
+      <!-- データ連携・設定ボタン -->
+      <button onclick="openModal('settingsModal')" class="btn-pop w-9 h-9 rounded-full bg-mint-50 hover:bg-mint-100 border-2 border-mint-200 text-mint-600 flex items-center justify-center text-base" title="データ連携＆設定">
+        ⚙️
+      </button>
+
+      <!-- 投稿ボタン（Googleフォームへ直接遷移） -->
+      <a id="postFormLink" href="https://forms.gle/eQTPXt6WBCMDx3mVA" target="_blank" rel="noopener noreferrer" class="btn-pop flex items-center gap-1 px-3 py-1.5 rounded-full bg-gradient-to-r from-pop-500 to-pop-400 hover:from-pop-600 hover:to-pop-500 text-white text-xs sm:text-sm font-bold shadow-md">
+        <span>＋</span><span class="hidden sm:inline" data-i18n="btnPost">投稿する</span>
+      </a>
+
+      <!-- 管理者承認ボタン -->
+      <button onclick="openModal('adminModal')" class="btn-pop relative flex items-center gap-1 px-3 py-1.5 rounded-full bg-sunny-400 hover:bg-sunny-500 text-slate-900 text-xs sm:text-sm font-bold shadow-md border border-sunny-200">
+        <span>👑</span><span class="hidden sm:inline" data-i18n="btnAdmin">承認</span>
+        <span id="pendingBadge" class="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-pop-500 text-white text-[10px] font-display font-bold flex items-center justify-center border border-white">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 配置モードバナー -->
+  <div id="placementBanner" class="hidden z-40 shrink-0 bg-sunny-400 text-slate-900 px-4 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 shadow-md">
+    <div class="flex items-center gap-2 truncate">
+      <span class="animate-bounce text-base">📍</span>
+      <span id="placementBannerText" class="truncate">地図をタップしてピンを配置してください</span>
+    </div>
+    <button onclick="cancelPlacementMode()" class="px-3 py-1 rounded-full bg-white text-slate-800 text-xs font-bold shadow shrink-0 hover:bg-slate-100" data-i18n="btnCancel">
+      キャンセル
+    </button>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="relative flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+
+    <!-- 左サイドパネル（スマホはボトムシート） -->
+    <aside id="sidePanel" class="side-panel-mobile sheet-closed md:transform-none z-20 fixed md:static inset-x-0 bottom-0 md:w-[390px] lg:w-[420px] h-[82dvh] md:h-full max-h-[100dvh] bg-white/95 md:bg-white/90 backdrop-blur-lg border-t-4 md:border-t-0 md:border-r-2 border-pop-200 rounded-t-3xl md:rounded-none flex flex-col shadow-2xl md:shadow-none">
+
+      <!-- スマホ用ボトムシートハンドル -->
+      <div onclick="toggleMobileSheet()" class="md:hidden shrink-0 pt-2.5 pb-2 px-4 flex flex-col items-center cursor-pointer bg-mint-50 rounded-t-3xl border-b border-pop-100">
+        <div class="w-12 h-1.5 rounded-full bg-pop-200 mb-1.5"></div>
+        <div class="w-full flex items-center justify-between text-xs font-bold text-slate-600">
+          <span id="mobileSheetTitle" data-i18n="sheetToggle">スポット一覧・検索を開く</span>
+          <span id="mobileSheetArrow" class="text-pop-500">▲</span>
+        </div>
+      </div>
+
+      <!-- 一覧ビュー -->
+      <div id="listView" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <!-- タブ切替（マップ済み / 座標未設定） -->
+        <div class="shrink-0 p-3 pb-2 bg-mint-50/50">
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-white rounded-2xl border-2 border-mint-100 shadow-sm">
+            <button id="tabMapped" onclick="setSidebarTab('mapped')" class="py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span>🗺️</span>
+              <span data-i18n="tabMapped">マップ済み</span>
+              <span id="mappedCount" class="font-display text-xs px-1.5 py-0.2 rounded-full bg-white/80 text-mint-600">0</span>
+            </button>
+            <button id="tabUnmapped" onclick="setSidebarTab('unmapped')" class="py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span>📍</span>
+              <span data-i18n="tabUnmapped">座標未設定</span>
+              <span id="unmappedCount" class="font-display text-xs px-1.5 py-0.2 rounded-full bg-sunny-100 text-amber-700">0</span>
+            </button>
+          </div>
+
+          <!-- 検索バー -->
+          <div class="mt-2.5 relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <input id="searchInput" type="text" oninput="renderAll()" placeholder="スポット名・動画・セリフ・タイ語を検索..." class="w-full pl-9 pr-8 py-2 rounded-2xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs sm:text-sm font-medium shadow-sm transition" />
+            <button onclick="document.getElementById('searchInput').value=''; renderAll();" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-pop-500 text-sm font-bold">✕</button>
+          </div>
+
+          <!-- グループ／キーワード自動抽出フィルター -->
+          <div id="groupFilterBar" class="mt-2 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+
+          <!-- カテゴリフィルター（マップ済み時のみ） -->
+          <div id="categoryFilterBar" class="mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
+        <!-- スポットカードリスト -->
+        <div id="spotList" class="flex-1 overflow-y-auto px-3 pb-6 space-y-2.5"></div>
+      </div>
+
+      <!-- 詳細ビュー（スポット選択時） -->
+      <div id="detailView" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-white">
+        <div id="detailHeader" class="shrink-0 p-3.5 bg-mint-50/50 border-b-2 border-mint-100"></div>
+        <!-- 詳細タブ（エピソード / ファンレポ） -->
+        <div class="shrink-0 px-3 pt-2.5 bg-white">
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
+            <button id="detailTabEp" onclick="setDetailTab('episodes')" class="py-1.5 rounded-xl text-xs font-bold transition"></button>
+            <button id="detailTabFan" onclick="setDetailTab('reports')" class="py-1.5 rounded-xl text-xs font-bold transition"></button>
+          </div>
+        </div>
+        <div id="detailBody" class="flex-1 overflow-y-auto p-3 space-y-3 pb-8"></div>
+      </div>
+    </aside>
+
+    <!-- 右マップエリア -->
+    <section class="relative flex-1 min-h-0 min-w-0">
+      <div id="map" class="w-full h-full z-10"></div>
+
+      <!-- フローティング・クイック移動ボタン -->
+      <div class="z-20 absolute top-3 right-3 flex flex-wrap justify-end gap-1.5 max-w-[calc(100%-64px)]">
+        <button onclick="flyPreset('bangkok')" class="btn-pop px-3 py-1.5 rounded-full bg-white/95 hover:bg-mint-50 text-mint-700 border-2 border-mint-200 text-xs font-bold shadow-md backdrop-blur-sm" data-i18n="btnBangkok">
+          🏙️ バンコク
+        </button>
+        <button onclick="flyPreset('thailand')" class="btn-pop px-3 py-1.5 rounded-full bg-white/95 hover:bg-pop-50 text-pop-600 border-2 border-pop-200 text-xs font-bold shadow-md backdrop-blur-sm" data-i18n="btnThailand">
+          🇹🇭 タイ全土
+        </button>
+        <button onclick="flyPreset('all')" class="btn-pop px-3 py-1.5 rounded-full bg-white/95 hover:bg-sunny-50 text-amber-700 border-2 border-sunny-300 text-xs font-bold shadow-md backdrop-blur-sm" data-i18n="btnAll">
+          🌏 すべて表示
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== モーダル：データ連携＆設定 ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden border-4 border-mint-200 shadow-2xl animate-pop-in">
+      <div class="p-4 bg-mint-50 border-b border-mint-100 flex items-center justify-between">
+        <h2 class="font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+          <span>⚙️</span><span data-i18n="settingsTitle">データ連携＆設定</span>
+        </h2>
+        <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 font-bold shadow-sm">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <!-- 現在のデータ元 -->
+        <div class="p-3 rounded-2xl bg-mint-50 border border-mint-200">
+          <div class="text-[11px] font-bold text-mint-700 uppercase" data-i18n="currentSource">現在のデータ元</div>
+          <div id="modalDataSourceText" class="font-bold text-slate-800 mt-0.5 break-all">---</div>
+        </div>
+
+        <!-- 参照JSONパス -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" data-i18n="jsonPathLabel">エピソードJSONパス</label>
+          <div class="flex gap-2">
+            <input id="jsonPathInput" type="text" class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" value="data/09_episode_index.json" />
+            <button onclick="reloadFromConfiguredPath()" class="btn-pop px-3.5 py-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white font-bold text-xs shrink-0" data-i18n="btnReload">
+              再読込
+            </button>
+          </div>
+        </div>
+
+        <!-- 公開スプレッドシート CSV URL -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" data-i18n="csvUrlLabel">公開スプレッドシート CSV URL (public_spots)</label>
+          <div class="flex gap-2">
+            <input id="csvUrlInput" type="url" class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-pop-400 focus:outline-none text-xs" />
+            <button onclick="reloadCsvFromInput()" class="btn-pop px-3.5 py-2 rounded-xl bg-pop-500 hover:bg-pop-600 text-white font-bold text-xs shrink-0" data-i18n="btnReload">
+              再読込
+            </button>
+          </div>
+          <div id="csvStatusText" class="mt-1 text-[11px] font-medium text-slate-500"></div>
+        </div>
+
+        <!-- ローカルJSONドラッグ＆ドロップ -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" data-i18n="localFileLabel">手元の 09_episode_index.json を読込</label>
+          <div id="dropZone" class="p-4 rounded-2xl border-2 border-dashed border-pop-300 bg-pop-50/60 text-center cursor-pointer hover:bg-pop-50 transition" onclick="document.getElementById('jsonFileInput').click()">
+            <div class="text-2xl mb-1">📂</div>
+            <div class="font-bold text-pop-600" data-i18n="dropHint">クリックまたはJSONファイルをドロップ</div>
+            <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" onchange="handleJsonFileSelect(event)" />
+          </div>
+        </div>
+
+        <!-- アーカイブベースURL -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" data-i18n="archiveUrlLabel">翻訳ポケット ベースURL</label>
+          <div class="flex gap-2">
+            <input id="archiveUrlInput" type="url" class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" />
+            <button onclick="saveArchiveUrl()" class="btn-pop px-3.5 py-2 rounded-xl bg-pop-500 hover:bg-pop-600 text-white font-bold text-xs shrink-0" data-i18n="btnSave">
+              保存
+            </button>
+          </div>
+        </div>
+
+        <!-- 座標辞書 (place_coords.json) エクスポート / インポート -->
+        <div class="pt-2 border-t border-slate-200">
+          <div class="font-bold text-slate-700 mb-2" data-i18n="coordsDictTitle">座標辞書（place_coords.json）</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportCoordsJson()" class="btn-pop py-2 px-3 rounded-xl bg-sunny-100 hover:bg-sunny-200 text-amber-800 font-bold border border-sunny-300 text-xs" data-i18n="btnExportCoords">
+              ⬇️ 辞書を書き出し
+            </button>
+            <button onclick="document.getElementById('coordsFileInput').click()" class="btn-pop py-2 px-3 rounded-xl bg-mint-100 hover:bg-mint-200 text-mint-800 font-bold border border-mint-300 text-xs" data-i18n="btnImportCoords">
+              ⬆️ 辞書を読み込み
+            </button>
+            <input id="coordsFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importCoordsJson(event)" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：座標設定／編集 ==================== -->
+  <div id="coordModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[92dvh] flex flex-col overflow-hidden border-4 border-sunny-300 shadow-2xl animate-pop-in">
+      <div class="p-4 bg-sunny-50 border-b border-sunny-200 flex items-center justify-between">
+        <h2 class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <span>📍</span><span data-i18n="coordModalTitle">スポット座標の設定</span>
+        </h2>
+        <button onclick="closeModal('coordModal')" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 font-bold shadow-sm">✕</button>
+      </div>
+      <form onsubmit="saveCoordForm(event)" class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm">
+        <div>
+          <span class="text-[11px] font-bold text-slate-500">target</span>
+          <div id="coordTargetName" class="font-bold text-pop-600 text-base"></div>
+        </div>
+
+        <!-- GoogleマップURLから抽出 -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" data-i18n="gmapUrlLabel">GoogleマップURLから座標を自動抽出</label>
+          <div class="flex gap-2">
+            <input id="gmapUrlInput" type="text" placeholder="https://www.google.com/maps/@13.7456,100.5341..." class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-sunny-400 focus:outline-none text-xs" />
+            <button type="button" onclick="extractCoordsFromUrl()" class="btn-pop px-3 py-2 rounded-xl bg-sunny-400 hover:bg-sunny-500 text-slate-900 font-bold text-xs shrink-0" data-i18n="btnExtract">
+              抽出
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lat (緯度)</label>
+            <input id="coordLat" type="number" step="any" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lng (経度)</label>
+            <input id="coordLng" type="number" step="any" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" data-i18n="categoryLabel">カテゴリ</label>
+          <select id="coordCategory" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 bg-white focus:border-mint-400 focus:outline-none text-xs font-bold">
+            <option value="food">🍜 グルメ・市場 (food)</option>
+            <option value="venue">🎤 会場 (venue)</option>
+            <option value="area">🏙️ エリア (area)</option>
+            <option value="spot">✨ 聖地スポット (spot)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <input id="coordNameJa" type="text" placeholder="日本語表示名" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-xs" />
+          <input id="coordNameEn" type="text" placeholder="English Name (Fallback)" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-xs" />
+          <input id="coordNameTh" type="text" placeholder="ชื่อภาษาไทย" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-xs" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+          <input id="coordApprox" type="checkbox" class="rounded accent-pop-500" />
+          <span data-i18n="approxLabel">概略位置（破線ピンで表示）</span>
+        </label>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="removeCoordEntry()" id="btnDeleteCoord" class="hidden px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs border border-red-200" data-i18n="btnRemovePin">
+            ピン解除
+          </button>
+          <button type="submit" class="btn-pop flex-1 py-2.5 rounded-xl bg-mint-500 hover:bg-mint-600 text-white font-bold text-sm shadow-md" data-i18n="btnSavePin">
+            📍 この座標で保存
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：管理者承認 ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden border-4 border-sunny-300 shadow-2xl animate-pop-in">
+      <div class="p-4 bg-sunny-50 border-b border-sunny-200 flex items-center justify-between">
+        <h2 class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <span>👑</span><span data-i18n="adminModalTitle">承認待ちキュー管理</span>
+        </h2>
+        <button onclick="closeModal('adminModal')" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 font-bold shadow-sm">✕</button>
+      </div>
+      <div id="adminQueueList" class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- トースト通知コンテナ -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ユーティリティ（XSSエスケープ・URLバリデーション・CSVパーサー・トースト）
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      try {
+        const u = new URL(url);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#';
+      } catch {
+        return '#';
+      }
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell);
+            cell = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function showToast(msg, type = 'mint') {
+      const colors = {
+        mint: 'bg-mint-500 text-white border-mint-300',
+        pop: 'bg-pop-500 text-white border-pop-300',
+        sunny: 'bg-sunny-400 text-slate-900 border-sunny-200',
+        error: 'bg-red-500 text-white border-red-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto animate-pop-in px-4 py-2.5 rounded-2xl border-2 shadow-lg text-xs sm:text-sm font-bold ${colors[type] || colors.mint}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // =========================================================================
+    // 2. 多言語辞書（9言語：ja / en / th / ko / id / pt / zh-TW / vi / fil, fallback: en）
+    // =========================================================================
+    const I18N = {
+      ja: {
+        appTitle: 'T-POP 聖地＆レポマップ',
+        btnPost: '投稿する', btnAdmin: '承認', btnCancel: 'キャンセル',
+        sheetToggle: 'スポット一覧・検索を開く',
+        tabMapped: 'マップ済み', tabUnmapped: '座標未設定',
+        btnBangkok: '🏙️ バンコク', btnThailand: '🇹🇭 タイ全土', btnAll: '🌏 すべて表示',
+        catAll: 'すべて', catArea: 'エリア', catVenue: '会場', catFood: 'グルメ・市場', catSpot: '聖地スポット',
+        searchPlaceholder: 'スポット名・動画・セリフ・タイ語を検索...',
+        settingsTitle: 'データ連携＆設定', currentSource: '現在のデータ元',
+        jsonPathLabel: 'エピソードJSONパス', csvUrlLabel: '公開スプレッドシート CSV URL (public_spots)', btnReload: '再読込',
+        localFileLabel: '手元の 09_episode_index.json を読込', dropHint: 'クリックまたはJSONファイルをドロップ',
+        archiveUrlLabel: '翻訳ポケット ベースURL', btnSave: '保存',
+        coordsDictTitle: '座標辞書（place_coords.json）', btnExportCoords: '⬇️ 辞書を書き出し', btnImportCoords: '⬆️ 辞書を読み込み',
+        coordModalTitle: 'スポット座標の設定', gmapUrlLabel: 'GoogleマップURLから座標を自動抽出', btnExtract: '抽出',
+        categoryLabel: 'カテゴリ', approxLabel: '概略位置（破線ピンで表示）', btnRemovePin: 'ピン解除', btnSavePin: '📍 この座標で保存',
+        adminModalTitle: '承認待ちキュー管理', noPending: '現在、承認待ちの投稿はありません 🎉',
+        btnApprove: '承認する', btnReject: '却下',
+        btnBack: '← 一覧へ', detailTabEp: '🎬 公式・動画エピソード', detailTabFan: '💌 ファンレポ (SNS)',
+        btnShowOrig: '原文を見る', btnHideOrig: '翻訳に戻す', btnOpenPocket: '翻訳ポケットで開く',
+        btnEditCoord: '座標を編集（再配置）', btnPlacePin: '🗺️ 地図をタップしてピンを置く', btnInputCoord: '座標を入力',
+        noResults: '該当するスポットが見つかりませんでした', noReports: 'まだファンレポがありません。「＋投稿する」から最初のレポを届けよう！',
+        approxBadge: '概略座標', openSns: 'SNSを開く ↗', openGmap: 'Googleマップ ↗'
+      },
+      en: {
+        appTitle: 'T-POP Spots Map',
+        btnPost: 'Post', btnAdmin: 'Approve', btnCancel: 'Cancel',
+        sheetToggle: 'Open Spot List & Search',
+        tabMapped: 'Mapped', tabUnmapped: 'Unmapped',
+        btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Show All',
+        catAll: 'All', catArea: 'Area', catVenue: 'Venue', catFood: 'Food & Market', catSpot: 'Spot',
+        searchPlaceholder: 'Search spots, videos, quotes, Thai...',
+        settingsTitle: 'Data Sync & Settings', currentSource: 'Current Data Source',
+        jsonPathLabel: 'Episode JSON Path', csvUrlLabel: 'Public Spreadsheet CSV URL (public_spots)', btnReload: 'Reload',
+        localFileLabel: 'Load local 09_episode_index.json', dropHint: 'Click or drop JSON file here',
+        archiveUrlLabel: 'Translation Pocket Base URL', btnSave: 'Save',
+        coordsDictTitle: 'Coords Dict (place_coords.json)', btnExportCoords: '⬇️ Export JSON', btnImportCoords: '⬆️ Import JSON',
+        coordModalTitle: 'Set Spot Coordinates', gmapUrlLabel: 'Extract from Google Maps URL', btnExtract: 'Extract',
+        categoryLabel: 'Category', approxLabel: 'Approximate location (dashed pin)', btnRemovePin: 'Unpin', btnSavePin: '📍 Save Coordinates',
+        adminModalTitle: 'Approval Queue', noPending: 'No pending submissions 🎉',
+        btnApprove: 'Approve', btnReject: 'Reject',
+        btnBack: '← Back', detailTabEp: '🎬 Official Episodes', detailTabFan: '💌 Fan Reports (SNS)',
+        btnShowOrig: 'Show Original', btnHideOrig: 'Show Translation', btnOpenPocket: 'Open in Pocket',
+        btnEditCoord: 'Edit Coordinates', btnPlacePin: '🗺️ Tap Map to Place Pin', btnInputCoord: 'Input Lat/Lng',
+        noResults: 'No matching spots found', noReports: 'No fan reports yet. Be the first to post!',
+        approxBadge: 'Approx', openSns: 'Open SNS ↗', openGmap: 'Google Maps ↗'
+      },
+      th: {
+        appTitle: 'แผนที่ตามรอย T-POP & รีวิว',
+        btnPost: 'โพสต์', btnAdmin: 'อนุมัติ', btnCancel: 'ยกเลิก',
+        sheetToggle: 'เปิดรายการสถานที่และค้นหา',
+        tabMapped: 'ปักหมุดแล้ว', tabUnmapped: 'ยังไม่ระบุพิกัด',
+        btnBangkok: '🏙️ กรุงเทพฯ', btnThailand: '🇹🇭 ทั่วไทย', btnAll: '🌏 แสดงทั้งหมด',
+        catAll: 'ทั้งหมด', catArea: 'ย่าน/จังหวัด', catVenue: 'ฮอลล์/เวที', catFood: 'ของกิน/ตลาด', catSpot: 'จุดเช็กอิน',
+        searchPlaceholder: 'ค้นหาชื่อสถานที่ คลิป บทพูด...',
+        settingsTitle: 'ตั้งค่าและเชื่อมต่อข้อมูล', currentSource: 'แหล่งข้อมูลปัจจุบัน',
+        jsonPathLabel: 'พาธไฟล์ JSON ตอน', csvUrlLabel: 'URL CSV ของ Google Sheets (public_spots)', btnReload: 'โหลดใหม่',
+        btnBack: '← กลับ', detailTabEp: '🎬 คลิป/รายการ', detailTabFan: '💌 รีวิวแฟนคลับ',
+        btnShowOrig: 'ดูต้นฉบับ', btnHideOrig: 'ดูคำแปล', btnOpenPocket: 'เปิดใน Pocket',
+        btnEditCoord: 'แก้ไขพิกัด', btnPlacePin: '🗺️ แตะแผนที่เพื่อปักหมุด', btnInputCoord: 'กรอกพิกัด',
+        noResults: 'ไม่พบสถานที่ที่ค้นหา', noReports: 'ยังไม่มีรีวิวแฟนคลับ มาโพสต์คนแรกกันเลย!',
+        approxBadge: 'โดยประมาณ', openSns: 'เปิด SNS ↗', openGmap: 'Google Maps ↗'
+      },
+      ko: {
+        appTitle: 'T-POP 성지 & 리포트 맵',
+        btnPost: '제보하기', btnAdmin: '승인', btnCancel: '취소',
+        sheetToggle: '장소 목록·검색 열기',
+        tabMapped: '등록됨', tabUnmapped: '좌표 미설정',
+        btnBangkok: '🏙️ 방콕', btnThailand: '🇹🇭 태국 전체', btnAll: '🌏 전체 보기',
+        catAll: '전체', catArea: '지역', catVenue: '공연장', catFood: '맛집·시장', catSpot: '성지',
+        searchPlaceholder: '장소, 영상, 대사 검색...',
+        btnBack: '← 목록으로', detailTabEp: '🎬 공식 에피소드', detailTabFan: '💌 팬 리포트 (SNS)',
+        btnShowOrig: '원문 보기', btnHideOrig: '번역 보기', btnOpenPocket: 'Pocket에서 열기',
+        noResults: '일치하는 장소가 없습니다', noReports: '아직 팬 리포트가 없습니다.',
+        approxBadge: '대략 위치', openSns: 'SNS 열기 ↗', openGmap: 'Google 지도 ↗'
+      },
+      id: {
+        appTitle: 'Peta Spot T-POP',
+        btnPost: 'Kirim', btnAdmin: 'Setujui', btnCancel: 'Batal',
+        sheetToggle: 'Buka Daftar Spot & Cari',
+        tabMapped: 'Terpeta', tabUnmapped: 'Belum Dipetakan',
+        btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Semua',
+        catAll: 'Semua', catArea: 'Area', catVenue: 'Venue', catFood: 'Kuliner & Pasar', catSpot: 'Spot',
+        searchPlaceholder: 'Cari spot, video, kutipan...',
+        btnBack: '← Kembali', detailTabEp: '🎬 Episode Resmi', detailTabFan: '💌 Laporan Fan (SNS)',
+        noResults: 'Spot tidak ditemukan', noReports: 'Belum ada laporan fan.',
+        approxBadge: 'Perkiraan', openSns: 'Buka SNS ↗', openGmap: 'Google Maps ↗'
+      },
+      pt: {
+        appTitle: 'Mapa de Spots T-POP',
+        btnPost: 'Enviar', btnAdmin: 'Aprovar', btnCancel: 'Cancelar',
+        sheetToggle: 'Abrir Lista e Busca',
+        tabMapped: 'Mapeados', tabUnmapped: 'Sem coordenadas',
+        btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Tailândia', btnAll: '🌏 Ver Tudo',
+        catAll: 'Todos', catArea: 'Área', catVenue: 'Local', catFood: 'Comida', catSpot: 'Spot',
+        searchPlaceholder: 'Buscar locais, vídeos, falas...',
+        btnBack: '← Voltar', detailTabEp: '🎬 Episódios Oficiais', detailTabFan: '💌 Relatos de Fãs',
+        noResults: 'Nenhum local encontrado', noReports: 'Ainda não há relatos de fãs.',
+        approxBadge: 'Aprox.', openSns: 'Abrir SNS ↗', openGmap: 'Google Maps ↗'
+      },
+      'zh-TW': {
+        appTitle: 'T-POP 朝聖地圖',
+        btnPost: '投稿', btnAdmin: '審核', btnCancel: '取消',
+        sheetToggle: '開啟地點清單與搜尋',
+        tabMapped: '已標記', tabUnmapped: '未設座標',
+        btnBangkok: '🏙️ 曼谷', btnThailand: '🇹🇭 泰國全境', btnAll: '🌏 顯示全部',
+        catAll: '全部', catArea: '區域', catVenue: '場館', catFood: '美食・市集', catSpot: '景點',
+        searchPlaceholder: '搜尋地點、影片、台詞...',
+        btnBack: '← 返回清單', detailTabEp: '🎬 官方影片片段', detailTabFan: '💌 粉絲心得 (SNS)',
+        btnShowOrig: '查看原文', btnHideOrig: '返回翻譯', btnOpenPocket: '在 Pocket 開啟',
+        noResults: '找不到符合的地點', noReports: '目前尚無粉絲心得，快來分享第一筆吧！',
+        approxBadge: '約略位置', openSns: '開啟 SNS ↗', openGmap: 'Google 地圖 ↗'
+      },
+      vi: {
+        appTitle: 'Bản đồ Địa điểm T-POP',
+        btnPost: 'Gửi bài', btnAdmin: 'Duyệt', btnCancel: 'Hủy',
+        sheetToggle: 'Mở danh sách & tìm kiếm',
+        tabMapped: 'Đã ghim', tabUnmapped: 'Chưa có tọa độ',
+        btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thái Lan', btnAll: '🌏 Tất cả',
+        catAll: 'Tất cả', catArea: 'Khu vực', catVenue: 'Địa điểm', catFood: 'Ẩm thực', catSpot: 'Điểm check-in',
+        searchPlaceholder: 'Tìm địa điểm, video, lời thoại...',
+        btnBack: '← Quay lại', detailTabEp: '🎬 Tập chính thức', detailTabFan: '💌 Review fan (SNS)',
+        noResults: 'Không tìm thấy địa điểm phù hợp', noReports: 'Chưa có review nào từ fan.',
+        approxBadge: 'Gần đúng', openSns: 'Mở SNS ↗', openGmap: 'Google Maps ↗'
+      },
+      fil: {
+        appTitle: 'T-POP Spots Map',
+        btnPost: 'Mag-post', btnAdmin: 'Aprubahan', btnCancel: 'Kanselahin',
+        sheetToggle: 'Buksan ang Listahan at Maghanap',
+        tabMapped: 'Naka-map', tabUnmapped: 'Walang Coordinates',
+        btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Lahat',
+        catAll: 'Lahat', catArea: 'Lugar', catVenue: 'Venue', catFood: 'Pagkain', catSpot: 'Spot',
+        searchPlaceholder: 'Maghanap ng spot, video, linya...',
+        btnBack: '← Bumalik', detailTabEp: '🎬 Opisyal na Episodes', detailTabFan: '💌 Ulat ng Fans (SNS)',
+        noResults: 'Walang nahanap na spot', noReports: 'Wala pang ulat ng fans.',
+        approxBadge: 'Tinatayang lokasyon', openSns: 'Buksan ang SNS ↗', openGmap: 'Google Maps ↗'
+      }
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    // =========================================================================
+    // 3. 初期設定・座標辞書 (PLACE_DICT) & 未設定スポット確認メモ
+    // =========================================================================
+    const DEFAULT_FORM_URL = 'https://forms.gle/eQTPXt6WBCMDx3mVA';
+    const DEFAULT_PUBLIC_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ7eZn56W-oiVNkpeUUgfLKAO3Xhjgo7b4Bls8ADZPm0koHnWLKvuwZoyf8OgnpDt5PfPg5vVGJvCJ/pub?gid=2000001&single=true&output=csv';
+
+    const DEFAULT_PLACE_DICT = {
+      "サイアム": { lat: 13.7456, lng: 100.5341, category: "area", names: { ja: "サイアム（Siam）", en: "Siam", th: "สยาม" }, approx: false },
+      "BITEC": { lat: 13.6695, lng: 100.6095, category: "venue", names: { ja: "バイテック・バーンナー（BITEC）", en: "BITEC Bangna", th: "ไบเทค บางนา" }, approx: false },
+      "ラチャダーライ・シアター": { lat: 13.7658, lng: 100.5692, category: "venue", names: { ja: "ラチャダーライ・シアター", en: "Muangthai Rachadalai Theatre", th: "เมืองไทยรัชดาลัย เธียเตอร์" }, approx: false },
+      "アルンアマリン橋の下": { lat: 13.7623, lng: 100.4835, category: "spot", names: { ja: "アルンアマリン橋の下エリア", en: "Under Arun Amarin Bridge", th: "ใต้สะพานอรุณอมรินทร์" }, approx: true, note: { ja: "※橋周辺のエリア座標（概略）", en: "Approximate area around the bridge", th: "พิกัดโดยประมาณบริเวณใต้สะพาน" } },
+      "バンセン": { lat: 13.2848, lng: 100.9163, category: "area", names: { ja: "バンセン（チョンブリー）", en: "Bang Saen", th: "บางแสน" }, approx: false },
+      "バンセンの魚市場": { lat: 13.3075, lng: 100.9227, category: "food", names: { ja: "バンセン魚市場", en: "Bangsaen Fish Market", th: "ตลาดปลาบางแสน" }, approx: false },
+      "チェンマイ": { lat: 18.7883, lng: 98.9853, category: "area", names: { ja: "チェンマイ", en: "Chiang Mai", th: "เชียงใหม่" }, approx: false },
+      "パッタルン": { lat: 7.6167, lng: 100.0740, category: "area", names: { ja: "パッタルン", en: "Phatthalung", th: "พัทลุง" }, approx: false },
+      "台北": { lat: 25.0330, lng: 121.5654, category: "area", names: { ja: "台北（台湾）", en: "Taipei", th: "ไทเป" }, approx: false }
+    };
+
+    const UNMAPPED_NOTES = {
+      "シア・カームー（シア豚足）": "店舗の詳細位置（Googleマップ座標）を設定してください",
+      "ニヨム・ハラール": "クルア・ニヨム・ハラール・フードの詳細位置を設定してください",
+      "コギラン": "バンタットトーン通りの韓国料理店『โกกิลัง』の正確なピン位置を設定してください",
+      "Ginger Farm Kitchen": "⚠️ 原文セリフは『ジンジャイムーカタ（จริงใจหมูกระทะ）』のためtarget誤抽出の可能性あり",
+      "タイ商工会議所大学": "⚠️ セリフ内ではBITEC Bangna開催の大学フェアブースとして言及。BITECへの統合または大学座標の設定を検討してください",
+      "セブン-イレブン": "タイ全土チェーン店のため特定店舗のピンなし（地域限定不要ならスキップ可）"
+    };
+
+    const CATEGORY_META = {
+      area:  { emoji: '🏙️', bg: 'bg-mint-100', border: 'border-mint-400', text: 'text-mint-700', pinBg: '#d1fae5', labelKey: 'catArea' },
+      venue: { emoji: '🎤', bg: 'bg-pop-100', border: 'border-pop-400', text: 'text-pop-700', pinBg: '#fce7f3', labelKey: 'catVenue' },
+      food:  { emoji: '🍜', bg: 'bg-sunny-100', border: 'border-sunny-400', text: 'text-amber-700', pinBg: '#fef9c3', labelKey: 'catFood' },
+      spot:  { emoji: '✨', bg: 'bg-purple-100', border: 'border-purple-400', text: 'text-purple-700', pinBg: '#f3e8ff', labelKey: 'catSpot' }
+    };
+
+    // 初期ファンSNSレポサンプル
+    const INITIAL_REPORTS = [
+      {
+        id: 'rep-1', target: 'サイアム', author: '@mint_tpop', lang: 'ja',
+        url: 'https://x.com/perses_official',
+        text: 'サイアム・ハロウィンの熱気がすごかった！G’NESTファミリーの仮装が可愛すぎてずっと写真撮ってました🎃✨',
+        orig: 'สยามฮาโลวีนสนุกมาก! คอสตูม G’NEST Family น่ารักสุดๆ ถ่ายรูปไม่หยุดเลย 🎃✨',
+        date: '2026-11-14'
+      },
+      {
+        id: 'rep-2', target: 'BITEC', author: '@pieces_bkk', lang: 'en',
+        url: 'https://www.instagram.com/',
+        text: 'Just finished the PERSES Uncensored Concert at BITEC Bangna! Best live energy ever 💖💚',
+        orig: 'จบไปแล้วกับคอนเสิร์ต PERSES ที่ไบเทค บางนา พลังงานดีมากกก 💖💚',
+        date: '2026-11-12'
+      }
+    ];
+
+    // 初期承認待ちキューサンプル
+    const INITIAL_PENDING = [];
+
+    // =========================================================================
+    // 4. アプリケーション状態 (localStorage永続化)
+    // =========================================================================
+    const STORAGE_KEY_COORDS = 'tpop_map_place_coords_v1';
+    const STORAGE_KEY_REPORTS = 'tpop_map_fan_reports_v1';
+    const STORAGE_KEY_PENDING = 'tpop_map_pending_queue_v1';
+    const STORAGE_KEY_ARCHIVE = 'tpop_map_archive_url_v1';
+    const STORAGE_KEY_CSV = 'tpop_map_public_csv_url_v1';
+
+    let state = {
+      lang: 'ja',
+      sidebarTab: 'mapped', // 'mapped' | 'unmapped'
+      detailTab: 'episodes', // 'episodes' | 'reports'
+      selectedTarget: null,
+      groupFilter: 'ALL',
+      catFilter: 'ALL',
+      jsonPath: 'data/09_episode_index.json',
+      csvUrl: localStorage.getItem(STORAGE_KEY_CSV) || DEFAULT_PUBLIC_CSV_URL,
+      csvStatusLabel: '',
+      archiveBaseUrl: localStorage.getItem(STORAGE_KEY_ARCHIVE) || 'https://perses-translation-pocket.pages.dev',
+      dataSourceLabel: '',
+      episodes: [],
+      placeDict: loadJsonStorage(STORAGE_KEY_COORDS, DEFAULT_PLACE_DICT),
+      localReports: loadJsonStorage(STORAGE_KEY_REPORTS, INITIAL_REPORTS),
+      csvReports: [],
+      pending: loadJsonStorage(STORAGE_KEY_PENDING, INITIAL_PENDING),
+      placementTarget: null,
+      origToggleIds: new Set()
+    };
+
+    function getAllReports() {
+      return [...state.csvReports, ...state.localReports];
+    }
+
+    function loadJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+    function saveJsonStorage(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    // グループ・キーワード自動判定
+    const GROUP_KEYWORDS = ['PERSES', 'VIIS', 'DICE', "G'NEST", "G’NEST", 'iZTYLE', 'The Wall Song', 'Pluggy'];
+    function detectTags(ep) {
+      const text = `${ep.original_title || ''} ${ep.summary || ''}`.toUpperCase();
+      const found = [];
+      for (const kw of GROUP_KEYWORDS) {
+        if (text.includes(kw.toUpperCase())) {
+          const norm = kw === "G’NEST" ? "G'NEST" : kw;
+          if (!found.includes(norm)) found.push(norm);
+        }
+      }
+      return found;
+    }
+
+    // スポット表示名（多言語＋英語フォールバック）
+    function getSpotName(target) {
+      const entry = state.placeDict[target];
+      if (!entry || !entry.names) return target;
+      return entry.names[state.lang] || entry.names.en || target;
+    }
+
+    // =========================================================================
+    // 5. Leaflet マップ初期化
+    // =========================================================================
+    let map;
+    let markersLayer;
+    let markerRefs = {};
+
+    function initMap() {
+      map = L.map('map', { zoomControl: true }).setView([13.7367, 100.5231], 11);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+
+      // 配置モード時のマップクリック処理
+      map.on('click', (e) => {
+        if (!state.placementTarget) return;
+        const target = state.placementTarget;
+        const { lat, lng } = e.latlng;
+        cancelPlacementMode();
+        openCoordModal(target, lat.toFixed(6), lng.toFixed(6));
+      });
+    }
+
+    function flyPreset(preset) {
+      if (preset === 'bangkok') {
+        map.flyTo([13.7367, 100.5450], 12, { duration: 0.8 });
+      } else if (preset === 'thailand') {
+        map.flyTo([13.2, 100.6], 6, { duration: 0.8 });
+      } else if (preset === 'all') {
+        const coords = Object.values(state.placeDict).map(v => [v.lat, v.lng]);
+        if (coords.length > 0) {
+          map.fitBounds(L.latLngBounds(coords).pad(0.18), { duration: 0.8 });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. データ自動fetch（place_coords.json / 09_episode_index.json / public_spots CSV）
+    // =========================================================================
+    async function bootData() {
+      // 1) place_coords.json があれば自動マージ
+      try {
+        const cRes = await fetch('main/data/place_coords.json');
+        if (cRes.ok) {
+          const cData = await cRes.json();
+          if (cData && typeof cData === 'object') {
+            state.placeDict = { ...state.placeDict, ...cData };
+            saveJsonStorage(STORAGE_KEY_COORDS, state.placeDict);
+          }
+        }
+      } catch {}
+
+      // 2) エピソードJSONと公開CSVを並行読み込み
+      await Promise.all([
+        loadEpisodesFromUrl(state.jsonPath, true),
+        loadPublicCsv(state.csvUrl, true)
+      ]);
+      renderAll();
+      setTimeout(() => flyPreset('bangkok'), 300);
+    }
+
+    async function loadEpisodesFromUrl(url, isInitial = false) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const rawList = Array.isArray(json) ? json : (json.episodes || []);
+        const places = rawList.filter(item => item && item.category === 'place');
+        if (places.length === 0) throw new Error('No place records');
+        state.episodes = places;
+        state.dataSourceLabel = `${url} (${places.length}件)`;
+        if (!isInitial) showToast(`ライブ読込完了: ${places.length}件`, 'mint');
+      } catch (err) {
+        if (isInitial) {
+          state.episodes = [];
+          state.dataSourceLabel = `JSON読込失敗 (${err.message})`;
+        } else {
+          showToast(`JSON読込失敗: ${err.message}`, 'error');
+        }
+        console.error('JSON fetch error:', url, err);
+      }
+      renderAll();
+    }
+
+    async function loadPublicCsv(url, isInitial = false) {
+      if (!url) return;
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const rows = parseCsv(text);
+        if (rows.length <= 1) {
+          state.csvReports = [];
+          state.csvStatusLabel = 'CSV接続OK（承認済み 0件）';
+          renderAll();
+          return;
+        }
+
+        const parsed = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || r.length < 2) continue;
+
+          // 列マッピング（public_spots: A〜M列）
+          const timestamp = (r[0] || '').trim();
+          const snsUrl    = (r[1] || '').trim();
+          const spotName  = (r[2] || '').trim();
+          const gmapUrl   = (r[3] || '').trim();
+          const note      = (r[4] || '').trim();
+          const langRaw   = (r[5] || '').trim();
+          const author    = (r[6] || '').trim() || 'Anonymous';
+          const status    = (r[7] || '').trim().toLowerCase();
+          const category  = (r[8] || '').trim().toLowerCase() || 'spot';
+          const lat       = parseFloat((r[9] || '').trim());
+          const lng       = parseFloat((r[10] || '').trim());
+          const approx    = String(r[11] || '').trim().toUpperCase() === 'TRUE';
+          const targetCol = (r[12] || '').trim();
+
+          if (status && status !== 'approved') continue;
+          if (!snsUrl && !note) continue;
+
+          const target = targetCol || spotName || 'Community Spot';
+          const langMatch = langRaw.match(/^([a-z]{2}(?:-[A-Z]{2})?)/);
+          const lang = langMatch ? langMatch[1] : 'en';
+          const dateStr = timestamp ? timestamp.split(' ')[0].replace(/\//g, '-') : '';
+
+          // 座標が指定されていて placeDict に未登録なら自動追加
+          if (!Number.isNaN(lat) && !Number.isNaN(lng) && !state.placeDict[target]) {
+            state.placeDict[target] = {
+              lat,
+              lng,
+              category: CATEGORY_META[category] ? category : 'spot',
+              names: { ja: spotName || target, en: spotName || target, th: spotName || target },
+              approx
+            };
+          }
+
+          parsed.push({
+            id: `csv-${i}`,
+            target,
+            author,
+            lang,
+            url: snsUrl,
+            gmapUrl,
+            text: note || spotName || snsUrl,
+            orig: '',
+            date: dateStr,
+            fromCsv: true
+          });
+        }
+
+        state.csvReports = parsed;
+        state.csvStatusLabel = `CSV接続OK（承認済み ${parsed.length}件）`;
+        if (!isInitial) showToast(`CSV読込完了: ${parsed.length}件`, 'pop');
+      } catch (err) {
+        state.csvStatusLabel = `CSV読込エラー (${err.message})`;
+        if (!isInitial) showToast(`CSV読込エラー: ${err.message}`, 'error');
+        console.error('CSV fetch error:', url, err);
+      }
+      renderAll();
+    }
+
+    function reloadFromConfiguredPath() {
+      const p = document.getElementById('jsonPathInput').value.trim();
+      if (!p) return;
+      state.jsonPath = p;
+      loadEpisodesFromUrl(p, false);
+    }
+
+    function reloadCsvFromInput() {
+      const u = document.getElementById('csvUrlInput').value.trim();
+      if (!u) return;
+      state.csvUrl = u;
+      localStorage.setItem(STORAGE_KEY_CSV, u);
+      loadPublicCsv(u, false);
+    }
+
+    function handleJsonFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (file) readLocalJsonFile(file);
+    }
+
+    function readLocalJsonFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const json = JSON.parse(reader.result);
+          const rawList = Array.isArray(json) ? json : (json.episodes || []);
+          const places = rawList.filter(item => item && item.category === 'place');
+          if (!places.length) {
+            showToast('category === "place" のデータが見つかりません', 'error');
+            return;
+          }
+          state.episodes = places;
+          state.dataSourceLabel = `ローカル選択: ${file.name} (${places.length}件)`;
+          renderAll();
+          closeModal('settingsModal');
+          showToast(`ローカル読込成功: ${places.length}件`, 'mint');
+        } catch {
+          showToast('JSONの形式が正しくありません', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function saveArchiveUrl() {
+      const val = document.getElementById('archiveUrlInput').value.trim().replace(/\/+$/, '');
+      if (!val) return;
+      state.archiveBaseUrl = val;
+      localStorage.setItem(STORAGE_KEY_ARCHIVE, val);
+      showToast('翻訳ポケットURLを保存しました', 'pop');
+    }
+
+    function exportCoordsJson() {
+      const blob = new Blob([JSON.stringify(state.placeDict, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'place_coords.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('place_coords.json を書き出しました', 'sunny');
+    }
+
+    function importCoordsJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data && typeof data === 'object') {
+            state.placeDict = { ...state.placeDict, ...data };
+            saveJsonStorage(STORAGE_KEY_COORDS, state.placeDict);
+            renderAll();
+            showToast('座標辞書を読み込みました！', 'mint');
+          }
+        } catch {
+          showToast('JSON読込エラー', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 7. グルーピング＆レンダリング
+    // =========================================================================
+    function groupEpisodesByTarget() {
+      const mapObj = {};
+      for (const ep of state.episodes) {
+        const key = ep.target || 'Unknown';
+        if (!mapObj[key]) mapObj[key] = [];
+        mapObj[key].push(ep);
+      }
+      // ファン投稿（CSV含む）にのみ存在するスポットもキーとして追加
+      for (const rep of getAllReports()) {
+        const key = rep.target || 'Community Spot';
+        if (!mapObj[key]) mapObj[key] = [];
+      }
+      return mapObj;
+    }
+
+    function getAllAvailableTags() {
+      const set = new Set();
+      state.episodes.forEach(ep => detectTags(ep).forEach(tag => set.add(tag)));
+      return Array.from(set);
+    }
+
+    function matchesFilters(target, eps, isMapped) {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      if (isMapped && state.catFilter !== 'ALL') {
+        const entry = state.placeDict[target];
+        if (!entry || entry.category !== state.catFilter) return false;
+      }
+      if (state.groupFilter !== 'ALL') {
+        const hasTag = eps.some(ep => detectTags(ep).includes(state.groupFilter));
+        if (!hasTag) return false;
+      }
+      if (q) {
+        const names = state.placeDict[target]?.names || {};
+        const reps = getAllReports().filter(r => r.target === target);
+        const haystack = [
+          target, names.ja, names.en, names.th,
+          UNMAPPED_NOTES[target] || '',
+          ...eps.map(e => `${e.original_title} ${e.summary} ${e.dialogue} ${e.orig_dialogue}`),
+          ...reps.map(r => `${r.author} ${r.text} ${r.orig}`)
+        ].join(' ').toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderAll() {
+      updateI18nLabels();
+      const badgeParts = [state.dataSourceLabel];
+      if (state.csvReports.length > 0) badgeParts.push(`CSV ${state.csvReports.length}件`);
+      document.getElementById('dataSourceBadge').textContent = `● ${badgeParts.filter(Boolean).join(' / ')}`;
+      document.getElementById('modalDataSourceText').textContent = state.dataSourceLabel;
+      const csvStatusEl = document.getElementById('csvStatusText');
+      if (csvStatusEl) csvStatusEl.textContent = state.csvStatusLabel;
+      document.getElementById('pendingBadge').textContent = state.pending.length;
+
+      const grouped = groupEpisodesByTarget();
+      const allTargets = Object.keys(grouped);
+      const mappedTargets = allTargets.filter(tgt => !!state.placeDict[tgt]);
+      const unmappedTargets = allTargets.filter(tgt => !state.placeDict[tgt]);
+
+      document.getElementById('mappedCount').textContent = mappedTargets.length;
+      document.getElementById('unmappedCount').textContent = unmappedTargets.length;
+
+      renderFilterBars();
+      renderMapPins(grouped, mappedTargets);
+      renderSidebarList(grouped, mappedTargets, unmappedTargets);
+      if (state.selectedTarget) renderDetailView(grouped);
+    }
+
+    function updateI18nLabels() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.placeholder = t('searchPlaceholder');
+
+      const langSel = document.getElementById('langSelect');
+      if (langSel && langSel.value !== state.lang) langSel.value = state.lang;
+
+      const tabMapped = document.getElementById('tabMapped');
+      const tabUnmapped = document.getElementById('tabUnmapped');
+      tabMapped.className = state.sidebarTab === 'mapped'
+        ? 'py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-mint-500 text-white shadow-sm'
+        : 'py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-mint-50';
+      tabUnmapped.className = state.sidebarTab === 'unmapped'
+        ? 'py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-sunny-400 text-slate-900 shadow-sm'
+        : 'py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-sunny-50';
+    }
+
+    function renderFilterBars() {
+      const tags = getAllAvailableTags();
+      const gBar = document.getElementById('groupFilterBar');
+      gBar.innerHTML = [`ALL`, ...tags].map(tag => {
+        const active = state.groupFilter === tag;
+        return `<button onclick="state.groupFilter='${escapeHtml(tag)}'; renderAll();" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-pop-500 text-white border-pop-500 shadow-sm' : 'bg-white text-slate-600 border-pop-100 hover:border-pop-300'}">${tag === 'ALL' ? t('catAll') : '#' + escapeHtml(tag)}</button>`;
+      }).join('');
+
+      const cBar = document.getElementById('categoryFilterBar');
+      cBar.classList.toggle('hidden', state.sidebarTab !== 'mapped');
+      const cats = [
+        { id: 'ALL', label: t('catAll') },
+        { id: 'area', label: `🏙️ ${t('catArea')}` },
+        { id: 'venue', label: `🎤 ${t('catVenue')}` },
+        { id: 'food', label: `🍜 ${t('catFood')}` },
+        { id: 'spot', label: `✨ ${t('catSpot')}` }
+      ];
+      cBar.innerHTML = cats.map(c => {
+        const active = state.catFilter === c.id;
+        return `<button onclick="state.catFilter='${c.id}'; renderAll();" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-mint-500 text-white border-mint-500 shadow-sm' : 'bg-white text-slate-600 border-mint-100 hover:border-mint-300'}">${escapeHtml(c.label)}</button>`;
+      }).join('');
+    }
+
+    function renderMapPins(grouped, mappedTargets) {
+      markersLayer.clearLayers();
+      markerRefs = {};
+      const allReports = getAllReports();
+      mappedTargets.forEach(target => {
+        const eps = grouped[target] || [];
+        if (!matchesFilters(target, eps, true)) return;
+        const entry = state.placeDict[target];
+        const meta = CATEGORY_META[entry.category] || CATEGORY_META.spot;
+        const isActive = state.selectedTarget === target;
+        const totalCount = eps.length + allReports.filter(r => r.target === target).length;
+        const badgeHtml = totalCount > 1 ? `<span class="pin-badge">${totalCount}</span>` : '';
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="oshi-pin ${entry.approx ? 'approx' : ''} ${isActive ? 'active' : ''}" style="background:${meta.pinBg}" title="${escapeHtml(getSpotName(target))}">${meta.emoji}${badgeHtml}</div>`,
+          iconSize: [42, 42],
+          iconAnchor: [21, 21]
+        });
+        const marker = L.marker([entry.lat, entry.lng], { icon }).addTo(markersLayer);
+        marker.on('click', () => {
+          if (state.placementTarget) return;
+          selectSpot(target, true);
+        });
+        markerRefs[target] = marker;
+      });
+    }
+
+    function renderSidebarList(grouped, mappedTargets, unmappedTargets) {
+      const container = document.getElementById('spotList');
+      const isMapped = state.sidebarTab === 'mapped';
+      const allReports = getAllReports();
+      const list = (isMapped ? mappedTargets : unmappedTargets)
+        .filter(tgt => matchesFilters(tgt, grouped[tgt] || [], isMapped));
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs font-bold">${t('noResults')}</div>`;
+        return;
+      }
+
+      if (isMapped) {
+        container.innerHTML = list.map(target => {
+          const eps = grouped[target] || [];
+          const entry = state.placeDict[target];
+          const meta = CATEGORY_META[entry.category] || CATEGORY_META.spot;
+          const active = state.selectedTarget === target;
+          const fanList = allReports.filter(r => r.target === target);
+          const previewText = eps[0]?.summary || fanList[0]?.text || '';
+          return `
+            <div onclick="selectSpot('${escapeHtml(target)}', true)" class="p-3 rounded-2xl bg-white border-2 ${active ? 'border-pop-400 bg-pop-50/40' : 'border-mint-100 hover:border-mint-300'} sticker-shadow cursor-pointer transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center text-lg shrink-0">${meta.emoji}</span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(getSpotName(target))}</div>
+                    <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.bg} ${meta.text}">${escapeHtml(t(meta.labelKey))}</span>
+                      ${entry.approx ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">⚠️ ${t('approxBadge')}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  ${eps.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-pop-100 text-pop-700 font-display font-bold text-[11px]">🎬 ${eps.length}</span>` : ''}
+                  ${fanList.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 font-display font-bold text-[11px]">💌 ${fanList.length}</span>` : ''}
+                </div>
+              </div>
+              <p class="mt-2 text-[11px] text-slate-500 line-clamp-2 leading-relaxed">${escapeHtml(previewText)}</p>
+            </div>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = list.map(target => {
+          const eps = grouped[target] || [];
+          const fanList = allReports.filter(r => r.target === target);
+          const note = UNMAPPED_NOTES[target] || '';
+          const firstEp = eps[0];
+          const ytUrl = firstEp ? safeUrl(`https://www.youtube.com/watch?v=${firstEp.video_id}&t=${Math.floor(firstEp.start || 0)}s`) : '#';
+          return `
+            <div class="p-3 rounded-2xl bg-sunny-50/70 border-2 border-sunny-200 sticker-shadow space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-sm text-slate-800">${escapeHtml(target)}</div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${eps.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-white border border-sunny-300 text-amber-700 text-[10px] font-bold">🎬 ${eps.length}</span>` : ''}
+                  ${fanList.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 text-[10px] font-bold">💌 ${fanList.length}</span>` : ''}
+                </div>
+              </div>
+              ${note ? `<div class="p-2 rounded-xl bg-white/90 border border-amber-200 text-[11px] text-amber-800 font-medium">${escapeHtml(note)}</div>` : ''}
+              <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(firstEp?.summary || fanList[0]?.text || '')}</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button onclick="startPlacementMode('${escapeHtml(target)}')" class="btn-pop flex-1 py-1.5 px-2.5 rounded-xl bg-pop-500 hover:bg-pop-600 text-white text-[11px] font-bold shadow-sm">
+                  ${t('btnPlacePin')}
+                </button>
+                <button onclick="openCoordModal('${escapeHtml(target)}')" class="btn-pop py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold">
+                  ${t('btnInputCoord')}
+                </button>
+                ${firstEp ? `<a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="btn-pop py-1.5 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px] font-bold">▶ ${escapeHtml(firstEp.timestamp)}</a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 8. スポット詳細パネル（2層構造：公式エピソード / ファンレポ）
+    // =========================================================================
+    function selectSpot(target, fly = false) {
+      state.selectedTarget = target;
+      const grouped = groupEpisodesByTarget();
+      const eps = grouped[target] || [];
+      const fanCount = getAllReports().filter(r => r.target === target).length;
+      if (eps.length === 0 && fanCount > 0) {
+        state.detailTab = 'reports';
+      } else {
+        state.detailTab = 'episodes';
+      }
+
+      document.getElementById('listView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+      openMobileSheet();
+
+      if (fly && state.placeDict[target]) {
+        const entry = state.placeDict[target];
+        map.flyTo([entry.lat, entry.lng], Math.max(map.getZoom(), 13), { duration: 0.7 });
+      }
+      renderAll();
+    }
+
+    function backToList() {
+      state.selectedTarget = null;
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('listView').classList.remove('hidden');
+      renderAll();
+    }
+
+    function renderDetailView(grouped) {
+      const target = state.selectedTarget;
+      const entry = state.placeDict[target];
+      const meta = entry ? (CATEGORY_META[entry.category] || CATEGORY_META.spot) : CATEGORY_META.spot;
+      const eps = grouped[target] || [];
+      const fanReports = getAllReports().filter(r => r.target === target);
+
+      document.getElementById('detailHeader').innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <button onclick="backToList()" class="btn-pop px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">${t('btnBack')}</button>
+          <button onclick="openCoordModal('${escapeHtml(target)}')" class="btn-pop px-2.5 py-1 rounded-full bg-sunny-100 border border-sunny-300 text-[11px] font-bold text-amber-800 hover:bg-sunny-200">✏️ ${t('btnEditCoord')}</button>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-11 h-11 rounded-2xl ${meta.bg} flex items-center justify-center text-2xl shrink-0 border border-white shadow-sm">${meta.emoji}</span>
+          <div class="min-w-0">
+            <h2 class="font-bold text-base text-slate-800 leading-snug">${escapeHtml(getSpotName(target))}</h2>
+            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.bg} ${meta.text}">${escapeHtml(t(meta.labelKey))}</span>
+              ${entry?.approx ? `<span class="text-[10px] font-bold text-amber-700">${escapeHtml(entry.note?.[state.lang] || entry.note?.en || t('approxBadge'))}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const epBtn = document.getElementById('detailTabEp');
+      const fanBtn = document.getElementById('detailTabFan');
+      epBtn.textContent = `${t('detailTabEp')} (${eps.length})`;
+      fanBtn.textContent = `${t('detailTabFan')} (${fanReports.length})`;
+      epBtn.className = state.detailTab === 'episodes'
+        ? 'py-1.5 rounded-xl text-xs font-bold transition bg-white text-mint-700 shadow-sm'
+        : 'py-1.5 rounded-xl text-xs font-bold transition text-slate-500';
+      fanBtn.className = state.detailTab === 'reports'
+        ? 'py-1.5 rounded-xl text-xs font-bold transition bg-white text-pop-600 shadow-sm'
+        : 'py-1.5 rounded-xl text-xs font-bold transition text-slate-500';
+
+      const body = document.getElementById('detailBody');
+      if (state.detailTab === 'episodes') {
+        if (eps.length === 0) {
+          body.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs font-bold">${t('noResults')}</div>`;
+          return;
+        }
+        body.innerHTML = eps.map((ep, idx) => {
+          const id = `ep-${ep.video_id}-${idx}`;
+          const showOrig = state.origToggleIds.has(id);
+          const tags = detectTags(ep);
+          const startSec = Math.floor(Number(ep.start) || 0);
+          const ytUrl = safeUrl(`https://www.youtube.com/watch?v=${encodeURIComponent(ep.video_id)}&t=${startSec}s`);
+          const pocketUrl = safeUrl(`${state.archiveBaseUrl}/?v=${encodeURIComponent(ep.video_id)}&t=${startSec}`);
+          return `
+            <article class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-slate-500">
+                <span>📅 ${escapeHtml(ep.published_at || '')}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-pop-600">⏱ ${escapeHtml(ep.timestamp || '')}</span>
+              </div>
+              <h3 class="font-bold text-xs text-slate-800 leading-snug">${escapeHtml(ep.original_title || '')}</h3>
+              ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.map(tg => `<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 text-[10px] font-bold">#${escapeHtml(tg)}</span>`).join('')}</div>` : ''}
+              <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(ep.summary || '')}</p>
+              <div class="p-2.5 rounded-xl bg-white border border-pop-100 text-[11px] leading-relaxed text-slate-700">
+                ${escapeHtml(showOrig ? (ep.orig_dialogue || ep.dialogue || '') : (ep.dialogue || ''))}
+                ${ep.orig_dialogue ? `<div class="mt-2"><button onclick="toggleOrig('${id}')" class="px-2.5 py-1 rounded-full bg-pop-50 hover:bg-pop-100 text-pop-600 font-bold text-[10px] border border-pop-200">${showOrig ? t('btnHideOrig') : t('btnShowOrig')}</button></div>` : ''}
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="btn-pop py-1.5 px-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-[11px] font-bold text-center shadow-sm">
+                  ▶ YouTube (${escapeHtml(ep.timestamp || '00:00')})
+                </a>
+                <a href="${pocketUrl}" target="_blank" rel="noopener noreferrer" class="btn-pop py-1.5 px-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-[11px] font-bold text-center shadow-sm">
+                  📖 ${t('btnOpenPocket')}
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        if (fanReports.length === 0) {
+          body.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs font-bold">${t('noReports')}</div>`;
+          return;
+        }
+        body.innerHTML = fanReports.map(rep => {
+          const showOrig = state.origToggleIds.has(rep.id);
+          return `
+            <article class="p-3 rounded-2xl bg-pop-50/60 border border-pop-200 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="text-pop-600">${escapeHtml(rep.author)} <span class="text-[10px] text-slate-400 font-medium uppercase">${escapeHtml(rep.lang || '')}</span></span>
+                <span class="text-slate-400">${escapeHtml(rep.date || '')}</span>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(showOrig ? (rep.orig || rep.text) : rep.text)}</p>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-1.5">
+                  ${rep.orig ? `<button onclick="toggleOrig('${escapeHtml(rep.id)}')" class="px-2.5 py-1 rounded-full bg-white text-pop-600 font-bold text-[10px] border border-pop-200">${showOrig ? t('btnHideOrig') : t('btnShowOrig')}</button>` : ''}
+                  ${rep.gmapUrl ? `<a href="${safeUrl(rep.gmapUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-mint-50 text-mint-700 font-bold text-[10px] border border-mint-200">${t('openGmap')}</a>` : ''}
+                </div>
+                ${rep.url ? `<a href="${safeUrl(rep.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-pop-500 text-white font-bold text-[10px]">${t('openSns')}</a>` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    function toggleOrig(id) {
+      if (state.origToggleIds.has(id)) state.origToggleIds.delete(id);
+      else state.origToggleIds.add(id);
+      renderDetailView(groupEpisodesByTarget());
+    }
+
+    // =========================================================================
+    // 9. 配置モード＆座標設定モーダル
+    // =========================================================================
+    function startPlacementMode(target) {
+      state.placementTarget = target;
+      document.body.classList.add('placement-mode');
+      document.getElementById('placementBanner').classList.remove('hidden');
+      document.getElementById('placementBannerText').textContent = `「${target}」の位置で地図をタップしてください`;
+      closeMobileSheet();
+    }
+
+    function cancelPlacementMode() {
+      state.placementTarget = null;
+      document.body.classList.remove('placement-mode');
+      document.getElementById('placementBanner').classList.add('hidden');
+    }
+
+    let editingTarget = null;
+    function openCoordModal(target, presetLat = '', presetLng = '') {
+      editingTarget = target;
+      const entry = state.placeDict[target];
+      document.getElementById('coordTargetName').textContent = target;
+      document.getElementById('gmapUrlInput').value = '';
+      document.getElementById('coordLat').value = presetLat !== '' ? presetLat : (entry?.lat ?? '');
+      document.getElementById('coordLng').value = presetLng !== '' ? presetLng : (entry?.lng ?? '');
+      document.getElementById('coordCategory').value = entry?.category || 'food';
+      document.getElementById('coordNameJa').value = entry?.names?.ja || target;
+      document.getElementById('coordNameEn').value = entry?.names?.en || target;
+      document.getElementById('coordNameTh').value = entry?.names?.th || '';
+      document.getElementById('coordApprox').checked = !!entry?.approx;
+      document.getElementById('btnDeleteCoord').classList.toggle('hidden', !entry);
+      openModal('coordModal');
+    }
+
+    function extractCoordsFromUrl() {
+      const url = document.getElementById('gmapUrlInput').value.trim();
+      const match = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || url.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/) || url.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (match) {
+        document.getElementById('coordLat').value = match[1];
+        document.getElementById('coordLng').value = match[2];
+        showToast('座標を抽出しました！', 'sunny');
+      } else {
+        showToast('URLから座標が見つかりませんでした', 'error');
+      }
+    }
+
+    function saveCoordForm(e) {
+      e.preventDefault();
+      if (!editingTarget) return;
+      const lat = parseFloat(document.getElementById('coordLat').value);
+      const lng = parseFloat(document.getElementById('coordLng').value);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+
+      state.placeDict[editingTarget] = {
+        lat, lng,
+        category: document.getElementById('coordCategory').value,
+        names: {
+          ja: document.getElementById('coordNameJa').value.trim() || editingTarget,
+          en: document.getElementById('coordNameEn').value.trim() || editingTarget,
+          th: document.getElementById('coordNameTh').value.trim() || editingTarget
+        },
+        approx: document.getElementById('coordApprox').checked
+      };
+      saveJsonStorage(STORAGE_KEY_COORDS, state.placeDict);
+      closeModal('coordModal');
+      state.sidebarTab = 'mapped';
+      renderAll();
+      map.flyTo([lat, lng], 14, { duration: 0.7 });
+      showToast(`「${editingTarget}」をマップに保存しました！`, 'mint');
+    }
+
+    function removeCoordEntry() {
+      if (!editingTarget) return;
+      delete state.placeDict[editingTarget];
+      saveJsonStorage(STORAGE_KEY_COORDS, state.placeDict);
+      if (state.selectedTarget === editingTarget) backToList();
+      closeModal('coordModal');
+      renderAll();
+      showToast('ピンを解除し、座標未設定へ移動しました', 'sunny');
+    }
+
+    // =========================================================================
+    // 10. 管理者承認モーダル（ローカル確認用）
+    // =========================================================================
+    function renderAdminQueue() {
+      const box = document.getElementById('adminQueueList');
+      if (state.pending.length === 0) {
+        box.innerHTML = `<div class="text-center py-8 text-slate-400 font-bold">${t('noPending')}</div>`;
+        return;
+      }
+      box.innerHTML = state.pending.map(item => `
+        <div class="p-3 rounded-2xl bg-sunny-50 border-2 border-sunny-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-full bg-white text-pop-600 font-bold text-[10px] border border-pop-200">${item.type === 'spot' ? '新スポット提案' : 'SNSレポ'}</span>
+            <span class="text-[11px] font-bold text-slate-500">${escapeHtml(item.author)} • ${escapeHtml((item.lang || '').toUpperCase())}</span>
+          </div>
+          <div class="font-bold text-sm text-slate-800">${escapeHtml(item.target)}</div>
+          <p class="text-xs text-slate-600">${escapeHtml(item.text)}</p>
+          <a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-bold text-mint-700 underline truncate max-w-full">${escapeHtml(item.url)}</a>
+          <div class="flex gap-2 pt-1">
+            <button onclick="approvePending('${escapeHtml(item.id)}')" class="btn-pop flex-1 py-1.5 rounded-xl bg-mint-500 hover:bg-mint-600 text-white font-bold text-xs">${t('btnApprove')}</button>
+            <button onclick="rejectPending('${escapeHtml(item.id)}')" class="btn-pop flex-1 py-1.5 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-red-200 font-bold text-xs">${t('btnReject')}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function approvePending(id) {
+      const idx = state.pending.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const [item] = state.pending.splice(idx, 1);
+      if (item.type === 'spot' && item.lat && item.lng) {
+        state.placeDict[item.target] = {
+          lat: item.lat, lng: item.lng, category: 'spot',
+          names: { ja: item.target, en: item.target, th: item.target }, approx: false
+        };
+        saveJsonStorage(STORAGE_KEY_COORDS, state.placeDict);
+      }
+      state.localReports.unshift({
+        id: 'rep-' + Date.now(), target: item.target, author: item.author,
+        lang: item.lang, url: item.url, text: item.text, orig: '', date: item.date
+      });
+      saveJsonStorage(STORAGE_KEY_REPORTS, state.localReports);
+      saveJsonStorage(STORAGE_KEY_PENDING, state.pending);
+      renderAdminQueue();
+      renderAll();
+      showToast('承認してマップに反映しました！', 'mint');
+    }
+
+    function rejectPending(id) {
+      state.pending = state.pending.filter(p => p.id !== id);
+      saveJsonStorage(STORAGE_KEY_PENDING, state.pending);
+      renderAdminQueue();
+      renderAll();
+      showToast('却下しました', 'sunny');
+    }
+
+    // =========================================================================
+    // 11. UI操作ヘルパー
+    // =========================================================================
+    function setLang(lang) {
+      state.lang = lang;
+      renderAll();
+    }
+    function setSidebarTab(tab) {
+      state.sidebarTab = tab;
+      renderAll();
+    }
+    function setDetailTab(tab) {
+      state.detailTab = tab;
+      renderDetailView(groupEpisodesByTarget());
+    }
+    function openModal(id) {
+      if (id === 'settingsModal') {
+        document.getElementById('jsonPathInput').value = state.jsonPath;
+        document.getElementById('csvUrlInput').value = state.csvUrl;
+        document.getElementById('archiveUrlInput').value = state.archiveBaseUrl;
+        document.getElementById('csvStatusText').textContent = state.csvStatusLabel;
+      } else if (id === 'adminModal') {
+        renderAdminQueue();
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    let mobileSheetOpen = false;
+    function toggleMobileSheet() {
+      mobileSheetOpen = !mobileSheetOpen;
+      const el = document.getElementById('sidePanel');
+      el.classList.toggle('sheet-closed', !mobileSheetOpen);
+      el.classList.toggle('sheet-open', mobileSheetOpen);
+      document.getElementById('mobileSheetArrow').textContent = mobileSheetOpen ? '▼' : '▲';
+    }
+    function openMobileSheet() {
+      if (window.innerWidth >= 768) return;
+      mobileSheetOpen = true;
+      const el = document.getElementById('sidePanel');
+      el.classList.remove('sheet-closed');
+      el.classList.add('sheet-open');
+      document.getElementById('mobileSheetArrow').textContent = '▼';
+    }
+    function closeMobileSheet() {
+      if (window.innerWidth >= 768) return;
+      mobileSheetOpen = false;
+      const el = document.getElementById('sidePanel');
+      el.classList.add('sheet-closed');
+      el.classList.remove('sheet-open');
+      document.getElementById('mobileSheetArrow').textContent = '▲';
+    }
+
+    // ドラッグ＆ドロップ初期化
+    function setupDropZone() {
+      const dz = document.getElementById('dropZone');
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('bg-pop-100'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('bg-pop-100'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('bg-pop-100');
+        const file = e.dataTransfer.files?.[0];
+        if (file) readLocalJsonFile(file);
+      });
+    }
+
+    // 起動
+    window.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      setupDropZone();
+      bootData();
+    });
+  </script>
+</body>
+</html>
