@@ -21,6 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 TEMP_DIR = BASE_DIR / "data" / "temp"               # main/data/temp
 TRANSCRIPTS_DIR = BASE_DIR / "data" / "transcripts" # main/data/transcripts
+RAW_SUBS_DIR = BASE_DIR / "data" / "raw_subs"       # main/data/raw_subs
 PIPELINE_STATUS_FILE = BASE_DIR / "pipeline_status.json"  # main/pipeline_status.json
 
 # お使いの環境の「ダウンロード」フォルダパス
@@ -29,6 +30,7 @@ DOWNLOADS_DIR = Path.home() / "Downloads"
 # ディレクトリの事前作成
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
 TRANSCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
+RAW_SUBS_DIR.mkdir(parents=True, exist_ok=True)
 
 # ==========================================
 # 1. 動画IDの抽出ユーティリティ
@@ -103,6 +105,8 @@ def process_file_by_name(path: Path):
     """ファイル名パターンに応じて移動先を分岐"""
     if path.name.startswith("temp_source_") and path.name.endswith(".json"):
         move_file(path, TEMP_DIR)
+    elif path.name.startswith("raw_sub_") and path.name.endswith(".json"):
+        move_file(path, RAW_SUBS_DIR)
     elif path.name.startswith("video_") and path.name.endswith(".json"):
         move_file(path, TRANSCRIPTS_DIR)
 
@@ -111,6 +115,8 @@ def process_existing_downloads():
     print(f"🧹 [Watchdog] Downloads 内の既存ファイルをチェック中: {DOWNLOADS_DIR}")
     for file_path in DOWNLOADS_DIR.glob("temp_source_*.json"):
         move_file(file_path, TEMP_DIR)
+    for file_path in DOWNLOADS_DIR.glob("raw_sub_*.json"):
+        move_file(file_path, RAW_SUBS_DIR)
     for file_path in DOWNLOADS_DIR.glob("video_*.json"):
         move_file(file_path, TRANSCRIPTS_DIR)
 
@@ -157,17 +163,26 @@ async def collect_urls(request: Request):
     try:
         data = await request.json()
         urls = data.get("urls", [])
+        mode = data.get("mode", "auto")  # "auto" or "raw"
     except Exception:
         return {"unprocessed_urls": []}
 
     existing_ids = set()
-    if PIPELINE_STATUS_FILE.exists():
-        with open(PIPELINE_STATUS_FILE, "r", encoding="utf-8") as f:
-            try:
-                status_data = json.load(f)
-                existing_ids = set(status_data.keys())
-            except json.JSONDecodeError:
-                existing_ids = set()
+    if mode == "raw":
+        # raw_subs に既にある動画IDを除外対象にする
+        for fp in RAW_SUBS_DIR.glob("raw_sub_*.json"):
+            vid = fp.stem.replace("raw_sub_", "")
+            if vid:
+                existing_ids.add(vid)
+    else:
+        # 従来どおり pipeline_status.json で重複除外
+        if PIPELINE_STATUS_FILE.exists():
+            with open(PIPELINE_STATUS_FILE, "r", encoding="utf-8") as f:
+                try:
+                    status_data = json.load(f)
+                    existing_ids = set(status_data.keys())
+                except json.JSONDecodeError:
+                    existing_ids = set()
 
     unprocessed_urls = []
     for url in urls:
@@ -175,7 +190,7 @@ async def collect_urls(request: Request):
         if video_id and video_id not in existing_ids:
             unprocessed_urls.append(url)
 
-    print(f"✅ [API] 重複チェック完了: 受信 {len(urls)} 件 -> 未処理 {len(unprocessed_urls)} 件")
+    print(f"✅ [API:{mode}] 重複チェック完了: 受信 {len(urls)} 件 -> 未処理 {len(unprocessed_urls)} 件")
     return {"unprocessed_urls": unprocessed_urls}
 
 @app.post("/mark-completed")

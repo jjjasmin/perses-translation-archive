@@ -322,7 +322,10 @@
         <div>
           <label class="block font-bold text-slate-700 mb-1" data-i18n="jsonPathLabel">エピソードJSONパス</label>
           <div class="flex gap-2">
-            <input id="jsonPathInput" type="text" class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" value="data/09_episode_index.json" />
+            <!-- 設定モーダル内（input） -->
+            <input id="jsonPathInput" type="text"
+              class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs"
+              value="data/10_spot_index.json" />
             <button onclick="reloadFromConfiguredPath()" class="btn-pop px-3.5 py-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white font-bold text-xs shrink-0" data-i18n="btnReload">
               再読込
             </button>
@@ -343,7 +346,7 @@
 
         <!-- ローカルJSONドラッグ＆ドロップ -->
         <div>
-          <label class="block font-bold text-slate-700 mb-1" data-i18n="localFileLabel">手元の 09_episode_index.json を読込</label>
+          <label class="block font-bold text-slate-700 mb-1" data-i18n="localFileLabel">手元の data/10_spot_index.json を読込</label>
           <div id="dropZone" class="p-4 rounded-2xl border-2 border-dashed border-pop-300 bg-pop-50/60 text-center cursor-pointer hover:bg-pop-50 transition" onclick="document.getElementById('jsonFileInput').click()">
             <div class="text-2xl mb-1">📂</div>
             <div class="font-bold text-pop-600" data-i18n="dropHint">クリックまたはJSONファイルをドロップ</div>
@@ -562,7 +565,7 @@
         searchPlaceholder: 'スポット名・動画・セリフ・タイ語を検索...',
         settingsTitle: 'データ連携＆設定', currentSource: '現在のデータ元',
         jsonPathLabel: 'エピソードJSONパス', csvUrlLabel: '公開スプレッドシート CSV URL (public_spots)', btnReload: '再読込',
-        localFileLabel: '手元の 09_episode_index.json を読込', dropHint: 'クリックまたはJSONファイルをドロップ',
+        localFileLabel: '手元の data/10_spot_index.json を読込', dropHint: 'クリックまたはJSONファイルをドロップ',
         archiveUrlLabel: '翻訳ポケット ベースURL', btnSave: '保存',
         coordsDictTitle: '座標辞書（place_coords.json）', btnExportCoords: '⬇️ 辞書を書き出し', btnImportCoords: '⬆️ 辞書を読み込み',
         coordModalTitle: 'スポット座標の設定', gmapUrlLabel: 'GoogleマップURLから座標を自動抽出', btnExtract: '抽出',
@@ -586,7 +589,7 @@
         searchPlaceholder: 'Search spots, videos, quotes, Thai...',
         settingsTitle: 'Data Sync & Settings', currentSource: 'Current Data Source',
         jsonPathLabel: 'Episode JSON Path', csvUrlLabel: 'Public Spreadsheet CSV URL (public_spots)', btnReload: 'Reload',
-        localFileLabel: 'Load local 09_episode_index.json', dropHint: 'Click or drop JSON file here',
+        localFileLabel: 'Load local data/10_spot_index.json', dropHint: 'Click or drop JSON file here',
         archiveUrlLabel: 'Translation Pocket Base URL', btnSave: 'Save',
         coordsDictTitle: 'Coords Dict (place_coords.json)', btnExportCoords: '⬇️ Export JSON', btnImportCoords: '⬆️ Import JSON',
         coordModalTitle: 'Set Spot Coordinates', gmapUrlLabel: 'Extract from Google Maps URL', btnExtract: 'Extract',
@@ -709,26 +712,9 @@
     const DEFAULT_FORM_URL = 'https://forms.gle/eQTPXt6WBCMDx3mVA';
     const DEFAULT_PUBLIC_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ7eZn56W-oiVNkpeUUgfLKAO3Xhjgo7b4Bls8ADZPm0koHnWLKvuwZoyf8OgnpDt5PfPg5vVGJvCJ/pub?gid=2000001&single=true&output=csv';
 
-    const DEFAULT_PLACE_DICT = {
-      "サイアム": { lat: 13.7456, lng: 100.5341, category: "area", names: { ja: "サイアム（Siam）", en: "Siam", th: "สยาม" }, approx: false },
-      "BITEC": { lat: 13.6695, lng: 100.6095, category: "venue", names: { ja: "バイテック・バーンナー（BITEC）", en: "BITEC Bangna", th: "ไบเทค บางนา" }, approx: false },
-      "ラチャダーライ・シアター": { lat: 13.7658, lng: 100.5692, category: "venue", names: { ja: "ラチャダーライ・シアター", en: "Muangthai Rachadalai Theatre", th: "เมืองไทยรัชดาลัย เธียเตอร์" }, approx: false },
-      "アルンアマリン橋の下": { lat: 13.7623, lng: 100.4835, category: "spot", names: { ja: "アルンアマリン橋の下エリア", en: "Under Arun Amarin Bridge", th: "ใต้สะพานอรุณอมรินทร์" }, approx: true, note: { ja: "※橋周辺のエリア座標（概略）", en: "Approximate area around the bridge", th: "พิกัดโดยประมาณบริเวณใต้สะพาน" } },
-      "バンセン": { lat: 13.2848, lng: 100.9163, category: "area", names: { ja: "バンセン（チョンブリー）", en: "Bang Saen", th: "บางแสน" }, approx: false },
-      "バンセンの魚市場": { lat: 13.3075, lng: 100.9227, category: "food", names: { ja: "バンセン魚市場", en: "Bangsaen Fish Market", th: "ตลาดปลาบางแสน" }, approx: false },
-      "チェンマイ": { lat: 18.7883, lng: 98.9853, category: "area", names: { ja: "チェンマイ", en: "Chiang Mai", th: "เชียงใหม่" }, approx: false },
-      "パッタルン": { lat: 7.6167, lng: 100.0740, category: "area", names: { ja: "パッタルン", en: "Phatthalung", th: "พัทลุง" }, approx: false },
-      "台北": { lat: 25.0330, lng: 121.5654, category: "area", names: { ja: "台北（台湾）", en: "Taipei", th: "ไทเป" }, approx: false }
-    };
+    const DEFAULT_PLACE_DICT = {};
 
-    const UNMAPPED_NOTES = {
-      "シア・カームー（シア豚足）": "店舗の詳細位置（Googleマップ座標）を設定してください",
-      "ニヨム・ハラール": "クルア・ニヨム・ハラール・フードの詳細位置を設定してください",
-      "コギラン": "バンタットトーン通りの韓国料理店『โกกิลัง』の正確なピン位置を設定してください",
-      "Ginger Farm Kitchen": "⚠️ 原文セリフは『ジンジャイムーカタ（จริงใจหมูกระทะ）』のためtarget誤抽出の可能性あり",
-      "タイ商工会議所大学": "⚠️ セリフ内ではBITEC Bangna開催の大学フェアブースとして言及。BITECへの統合または大学座標の設定を検討してください",
-      "セブン-イレブン": "タイ全土チェーン店のため特定店舗のピンなし（地域限定不要ならスキップ可）"
-    };
+    const UNMAPPED_NOTES = {};
 
     const CATEGORY_META = {
       area:  { emoji: '🏙️', bg: 'bg-mint-100', border: 'border-mint-400', text: 'text-mint-700', pinBg: '#d1fae5', labelKey: 'catArea' },
@@ -738,29 +724,14 @@
     };
 
     // 初期ファンSNSレポサンプル
-    const INITIAL_REPORTS = [
-      {
-        id: 'rep-1', target: 'サイアム', author: '@mint_tpop', lang: 'ja',
-        url: 'https://x.com/perses_official',
-        text: 'サイアム・ハロウィンの熱気がすごかった！G’NESTファミリーの仮装が可愛すぎてずっと写真撮ってました🎃✨',
-        orig: 'สยามฮาโลวีนสนุกมาก! คอสตูม G’NEST Family น่ารักสุดๆ ถ่ายรูปไม่หยุดเลย 🎃✨',
-        date: '2026-11-14'
-      },
-      {
-        id: 'rep-2', target: 'BITEC', author: '@pieces_bkk', lang: 'en',
-        url: 'https://www.instagram.com/',
-        text: 'Just finished the PERSES Uncensored Concert at BITEC Bangna! Best live energy ever 💖💚',
-        orig: 'จบไปแล้วกับคอนเสิร์ต PERSES ที่ไบเทค บางนา พลังงานดีมากกก 💖💚',
-        date: '2026-11-12'
-      }
-    ];
+    const INITIAL_REPORTS = [];
 
     const INITIAL_PENDING = [];
 
     // =========================================================================
     // 4. アプリケーション状態 (localStorage永続化)
     // =========================================================================
-    const STORAGE_KEY_COORDS = 'tpop_map_place_coords_v1';
+    const STORAGE_KEY_COORDS = 'tpop_map_place_coords_v2';
     const STORAGE_KEY_REPORTS = 'tpop_map_fan_reports_v1';
     const STORAGE_KEY_PENDING = 'tpop_map_pending_queue_v1';
     const STORAGE_KEY_ARCHIVE = 'tpop_map_archive_url_v1';
@@ -773,7 +744,7 @@
       selectedTarget: null,
       groupFilter: 'ALL',
       catFilter: 'ALL',
-      jsonPath: 'data/09_episode_index.json',
+      jsonPath: 'data/10_spot_index.json',
       csvUrl: localStorage.getItem(STORAGE_KEY_CSV) || DEFAULT_PUBLIC_CSV_URL,
       csvStatusLabel: '',
       archiveBaseUrl: localStorage.getItem(STORAGE_KEY_ARCHIVE) || 'https://perses-translation-pocket.pages.dev',
@@ -787,6 +758,24 @@
       placementTarget: null,
       origToggleIds: new Set()
     };
+
+    // 10_spot_index.json / 旧形式の両方に対応する正規化
+    function normalizeSpot(item) {
+      return {
+        ...item,
+        target: item.target_key || item.target || 'Unknown',
+        members: Array.isArray(item.members) ? item.members : [],
+        i18n: item.i18n && typeof item.i18n === 'object' ? item.i18n : {},
+        summary: item.summary || item.summary_en || '',
+        dialogue: item.dialogue || ''
+      };
+    }
+
+    // 現在の言語に合わせた要約を取得（未翻訳なら summary_en へフォールバック）
+    function getEpSummary(ep) {
+      if (!ep) return '';
+      return ep.i18n?.[state.lang]?.summary || ep.summary_en || ep.summary || '';
+    }
 
     function getAllReports() {
       return [...state.csvReports, ...state.localReports];
@@ -804,25 +793,29 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
-    // グループ・キーワード自動判定
-    const GROUP_KEYWORDS = ['PERSES', 'VIIS', 'DICE', "G'NEST", "G’NEST", 'iZTYLE', 'The Wall Song', 'Pluggy'];
     function detectTags(ep) {
-      const text = `${ep.original_title || ''} ${ep.summary || ''}`.toUpperCase();
-      const found = [];
-      for (const kw of GROUP_KEYWORDS) {
-        if (text.includes(kw.toUpperCase())) {
-          const norm = kw === "G’NEST" ? "G'NEST" : kw;
-          if (!found.includes(norm)) found.push(norm);
-        }
+      const tags = [];
+      if (ep.group) tags.push(ep.group);
+      if (Array.isArray(ep.members)) {
+        ep.members.forEach(m => { if (m && !tags.includes(m)) tags.push(m); });
       }
-      return found;
+      return tags;
     }
 
-    // スポット表示名（多言語＋英語フォールバック）
     function getSpotName(target) {
       const entry = state.placeDict[target];
-      if (!entry || !entry.names) return target;
-      return entry.names[state.lang] || entry.names.en || target;
+      if (entry?.names?.[state.lang]) return entry.names[state.lang];
+
+      // placeDict 未登録または該当言語がない場合は spots 側の i18n / target_en を参照
+      const ep = state.episodes.find(e => e.target === target);
+      if (ep) {
+        return ep.i18n?.[state.lang]?.target
+          || ep.target_en
+          || ep.target_native
+          || entry?.names?.en
+          || target;
+      }
+      return entry?.names?.en || target;
     }
 
     // =========================================================================
@@ -864,11 +857,11 @@
     }
 
     // =========================================================================
-    // 6. データ自動fetch（place_coords.json / 09_episode_index.json / public_spots CSV）
+    // 6. データ自動fetch（place_coords.json / 10_spot_index.json / public_spots CSV）
     // =========================================================================
     async function bootData() {
       try {
-        const cRes = await fetch('main/data/place_coords.json');
+        const cRes = await fetch('data/place_coords.json');
         if (cRes.ok) {
           const cData = await cRes.json();
           if (cData && typeof cData === 'object') {
@@ -891,8 +884,10 @@
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        const rawList = Array.isArray(json) ? json : (json.episodes || []);
-        const places = rawList.filter(item => item && item.category === 'place');
+        const rawList = Array.isArray(json) ? json : (json.spots || json.episodes || []);
+        const places = rawList
+          .filter(item => item && item.category === 'place')
+          .map(normalizeSpot);
         if (places.length === 0) throw new Error('No place records');
         state.episodes = places;
         state.dataSourceLabel = `${url} (${places.length}件)`;
@@ -1030,8 +1025,10 @@
       reader.onload = () => {
         try {
           const json = JSON.parse(reader.result);
-          const rawList = Array.isArray(json) ? json : (json.episodes || []);
-          const places = rawList.filter(item => item && item.category === 'place');
+          const rawList = Array.isArray(json) ? json : (json.spots || json.episodes || []);
+          const places = rawList
+            .filter(item => item && item.category === 'place')
+            .map(normalizeSpot);
           if (!places.length) {
             showToast('category === "place" のデータが見つかりません', 'error');
             return;
@@ -1131,7 +1128,12 @@
         const haystack = [
           target, names.ja, names.en, names.th,
           UNMAPPED_NOTES[target] || '',
-          ...eps.map(e => `${e.original_title} ${e.summary} ${e.dialogue} ${e.orig_dialogue}`),
+          ...eps.map(e => [
+            e.original_title, e.target_en, e.target_native,
+            e.location_area, e.group, ...(e.members || []),
+            e.summary_en, e.summary, e.dialogue, e.orig_dialogue,
+            ...Object.values(e.i18n || {}).map(x => `${x.target || ''} ${x.summary || ''}`)
+          ].join(' ')),
           ...csvSps.map(s => `${s.author} ${s.text}`),
           ...reps.map(r => `${r.author} ${r.text} ${r.orig}`)
         ].join(' ').toLowerCase();
@@ -1257,14 +1259,14 @@
           const meta = CATEGORY_META[entry.category] || CATEGORY_META.spot;
           const active = state.selectedTarget === target;
           const fanList = allReports.filter(r => r.target === target);
-          const previewText = eps[0]?.summary || csvSpotList[0]?.text || fanList[0]?.text || '';
+          const previewText = getEpSummary(eps[0]) || csvSpotList[0]?.text || fanList[0]?.text || '';
           return `
             <div onclick="selectSpot('${escapeHtml(target)}', true)" class="p-3 rounded-2xl bg-white border-2 ${active ? 'border-pop-400 bg-pop-50/40' : 'border-mint-100 hover:border-mint-300'} sticker-shadow cursor-pointer transition">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center text-lg shrink-0">${meta.emoji}</span>
                   <div class="min-w-0">
-                    <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(getSpotName(target))}</div>
+                    <div class="font-bold text-sm text-slate-800">${escapeHtml(getSpotName(target))}</div>
                     <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.bg} ${meta.text}">${escapeHtml(t(meta.labelKey))}</span>
                       ${entry.approx ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">⚠️ ${t('approxBadge')}</span>` : ''}
@@ -1292,14 +1294,14 @@
           return `
             <div class="p-3 rounded-2xl bg-sunny-50/70 border-2 border-sunny-200 sticker-shadow space-y-2">
               <div class="flex items-start justify-between gap-2">
-                <div class="font-bold text-sm text-slate-800">${escapeHtml(target)}</div>
+                <div class="font-bold text-sm text-slate-800">${escapeHtml(getSpotName(target))}</div>
                 <div class="flex items-center gap-1 shrink-0">
                   ${spotCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-white border border-sunny-300 text-amber-700 text-[10px] font-bold">🎬 ${spotCount}</span>` : ''}
                   ${fanList.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 text-[10px] font-bold">💌 ${fanList.length}</span>` : ''}
                 </div>
               </div>
               ${note ? `<div class="p-2 rounded-xl bg-white/90 border border-amber-200 text-[11px] text-amber-800 font-medium">${escapeHtml(note)}</div>` : ''}
-              <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(firstEp?.summary || csvSpotList[0]?.text || fanList[0]?.text || '')}</p>
+              <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(getEpSummary(firstEp) || csvSpotList[0]?.text || fanList[0]?.text || '')}</p>
               <div class="flex flex-wrap gap-1.5 pt-1">
                 <button onclick="startPlacementMode('${escapeHtml(target)}')" class="btn-pop flex-1 py-1.5 px-2.5 rounded-xl bg-pop-500 hover:bg-pop-600 text-white text-[11px] font-bold shadow-sm">
                   ${t('btnPlacePin')}
@@ -1405,10 +1407,10 @@
               </div>
               <h3 class="font-bold text-xs text-slate-800 leading-snug">${escapeHtml(ep.original_title || '')}</h3>
               ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.map(tg => `<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 text-[10px] font-bold">#${escapeHtml(tg)}</span>`).join('')}</div>` : ''}
-              <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(ep.summary || '')}</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(getEpSummary(ep))}</p>
               <div class="p-2.5 rounded-xl bg-white border border-pop-100 text-[11px] leading-relaxed text-slate-700">
-                ${escapeHtml(showOrig ? (ep.orig_dialogue || ep.dialogue || '') : (ep.dialogue || ''))}
-                ${ep.orig_dialogue ? `<div class="mt-2"><button onclick="toggleOrig('${id}')" class="px-2.5 py-1 rounded-full bg-pop-50 hover:bg-pop-100 text-pop-600 font-bold text-[10px] border border-pop-200">${showOrig ? t('btnHideOrig') : t('btnShowOrig')}</button></div>` : ''}
+                ${escapeHtml(ep.dialogue ? (showOrig ? (ep.orig_dialogue || ep.dialogue) : ep.dialogue) : (ep.orig_dialogue || ''))}
+                ${(ep.dialogue && ep.orig_dialogue) ? `<div class="mt-2"><button onclick="toggleOrig('${id}')" class="px-2.5 py-1 rounded-full bg-pop-50 hover:bg-pop-100 text-pop-600 font-bold text-[10px] border border-pop-200">${showOrig ? t('btnHideOrig') : t('btnShowOrig')}</button></div>` : ''}
               </div>
               <div class="grid grid-cols-2 gap-1.5 pt-1">
                 <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="btn-pop py-1.5 px-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-[11px] font-bold text-center shadow-sm">
