@@ -272,7 +272,7 @@
       <!-- 詳細ビュー（スポット選択時） -->
       <div id="detailView" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-white">
         <div id="detailHeader" class="shrink-0 p-3.5 bg-mint-50/50 border-b-2 border-mint-100"></div>
-        <!-- 詳細タブ（エピソード / ファンレポ） -->
+        <!-- 詳細タブ（聖地・エピソード / ファンレポ） -->
         <div class="shrink-0 px-3 pt-2.5 bg-white">
           <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
             <button id="detailTabEp" onclick="setDetailTab('episodes')" class="py-1.5 rounded-xl text-xs font-bold transition"></button>
@@ -569,7 +569,8 @@
         categoryLabel: 'カテゴリ', approxLabel: '概略位置（破線ピンで表示）', btnRemovePin: 'ピン解除', btnSavePin: '📍 この座標で保存',
         adminModalTitle: '承認待ちキュー管理', noPending: '現在、承認待ちの投稿はありません 🎉',
         btnApprove: '承認する', btnReject: '却下',
-        btnBack: '← 一覧へ', detailTabEp: '🎬 公式・動画エピソード', detailTabFan: '💌 ファンレポ (SNS)',
+        btnBack: '← 一覧へ', detailTabEp: '🎬 聖地・エピソード', detailTabFan: '💌 ファンレポ (SNS)',
+        communitySpotBadge: '📍 SNS聖地情報',
         btnShowOrig: '原文を見る', btnHideOrig: '翻訳に戻す', btnOpenPocket: '翻訳ポケットで開く',
         btnEditCoord: '座標を編集（再配置）', btnPlacePin: '🗺️ 地図をタップしてピンを置く', btnInputCoord: '座標を入力',
         noResults: '該当するスポットが見つかりませんでした', noReports: 'まだファンレポがありません。「＋投稿する」から最初のレポを届けよう！',
@@ -592,7 +593,8 @@
         categoryLabel: 'Category', approxLabel: 'Approximate location (dashed pin)', btnRemovePin: 'Unpin', btnSavePin: '📍 Save Coordinates',
         adminModalTitle: 'Approval Queue', noPending: 'No pending submissions 🎉',
         btnApprove: 'Approve', btnReject: 'Reject',
-        btnBack: '← Back', detailTabEp: '🎬 Official Episodes', detailTabFan: '💌 Fan Reports (SNS)',
+        btnBack: '← Back', detailTabEp: '🎬 Spots & Episodes', detailTabFan: '💌 Fan Reports (SNS)',
+        communitySpotBadge: '📍 SNS Spot Info',
         btnShowOrig: 'Show Original', btnHideOrig: 'Show Translation', btnOpenPocket: 'Open in Pocket',
         btnEditCoord: 'Edit Coordinates', btnPlacePin: '🗺️ Tap Map to Place Pin', btnInputCoord: 'Input Lat/Lng',
         noResults: 'No matching spots found', noReports: 'No fan reports yet. Be the first to post!',
@@ -608,7 +610,8 @@
         searchPlaceholder: 'ค้นหาชื่อสถานที่ คลิป บทพูด...',
         settingsTitle: 'ตั้งค่าและเชื่อมต่อข้อมูล', currentSource: 'แหล่งข้อมูลปัจจุบัน',
         jsonPathLabel: 'พาธไฟล์ JSON ตอน', csvUrlLabel: 'URL CSV ของ Google Sheets (public_spots)', btnReload: 'โหลดใหม่',
-        btnBack: '← กลับ', detailTabEp: '🎬 คลิป/รายการ', detailTabFan: '💌 รีวิวแฟนคลับ',
+        btnBack: '← กลับ', detailTabEp: '🎬 สถานที่/คลิป', detailTabFan: '💌 รีวิวแฟนคลับ',
+        communitySpotBadge: '📍 ข้อมูลสถานที่จาก SNS',
         btnShowOrig: 'ดูต้นฉบับ', btnHideOrig: 'ดูคำแปล', btnOpenPocket: 'เปิดใน Pocket',
         btnEditCoord: 'แก้ไขพิกัด', btnPlacePin: '🗺️ แตะแผนที่เพื่อปักหมุด', btnInputCoord: 'กรอกพิกัด',
         noResults: 'ไม่พบสถานที่ที่ค้นหา', noReports: 'ยังไม่มีรีวิวแฟนคลับ มาโพสต์คนแรกกันเลย!',
@@ -622,7 +625,8 @@
         btnBangkok: '🏙️ 방콕', btnThailand: '🇹🇭 태국 전체', btnAll: '🌏 전체 보기',
         catAll: '전체', catArea: '지역', catVenue: '공연장', catFood: '맛집·시장', catSpot: '성지',
         searchPlaceholder: '장소, 영상, 대사 검색...',
-        btnBack: '← 목록으로', detailTabEp: '🎬 공식 에피소드', detailTabFan: '💌 팬 리포트 (SNS)',
+        btnBack: '← 목록으로', detailTabEp: '🎬 성지 & 에피소드', detailTabFan: '💌 팬 리포트 (SNS)',
+        communitySpotBadge: '📍 SNS 성지 정보',
         btnShowOrig: '원문 보기', btnHideOrig: '번역 보기', btnOpenPocket: 'Pocket에서 열기',
         noResults: '일치하는 장소가 없습니다', noReports: '아직 팬 리포트가 없습니다.',
         approxBadge: '대략 위치', openSns: 'SNS 열기 ↗', openGmap: 'Google 지도 ↗'
@@ -635,7 +639,8 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Semua',
         catAll: 'Semua', catArea: 'Area', catVenue: 'Venue', catFood: 'Kuliner & Pasar', catSpot: 'Spot',
         searchPlaceholder: 'Cari spot, video, kutipan...',
-        btnBack: '← Kembali', detailTabEp: '🎬 Episode Resmi', detailTabFan: '💌 Laporan Fan (SNS)',
+        btnBack: '← Kembali', detailTabEp: '🎬 Spot & Episode', detailTabFan: '💌 Laporan Fan (SNS)',
+        communitySpotBadge: '📍 Info Spot SNS',
         noResults: 'Spot tidak ditemukan', noReports: 'Belum ada laporan fan.',
         approxBadge: 'Perkiraan', openSns: 'Buka SNS ↗', openGmap: 'Google Maps ↗'
       },
@@ -647,7 +652,8 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Tailândia', btnAll: '🌏 Ver Tudo',
         catAll: 'Todos', catArea: 'Área', catVenue: 'Local', catFood: 'Comida', catSpot: 'Spot',
         searchPlaceholder: 'Buscar locais, vídeos, falas...',
-        btnBack: '← Voltar', detailTabEp: '🎬 Episódios Oficiais', detailTabFan: '💌 Relatos de Fãs',
+        btnBack: '← Voltar', detailTabEp: '🎬 Spots e Episódios', detailTabFan: '💌 Relatos de Fãs',
+        communitySpotBadge: '📍 Info de Spot SNS',
         noResults: 'Nenhum local encontrado', noReports: 'Ainda não há relatos de fãs.',
         approxBadge: 'Aprox.', openSns: 'Abrir SNS ↗', openGmap: 'Google Maps ↗'
       },
@@ -659,7 +665,8 @@
         btnBangkok: '🏙️ 曼谷', btnThailand: '🇹🇭 泰國全境', btnAll: '🌏 顯示全部',
         catAll: '全部', catArea: '區域', catVenue: '場館', catFood: '美食・市集', catSpot: '景點',
         searchPlaceholder: '搜尋地點、影片、台詞...',
-        btnBack: '← 返回清單', detailTabEp: '🎬 官方影片片段', detailTabFan: '💌 粉絲心得 (SNS)',
+        btnBack: '← 返回清單', detailTabEp: '🎬 朝聖與影片片段', detailTabFan: '💌 粉絲心得 (SNS)',
+        communitySpotBadge: '📍 SNS 朝聖資訊',
         btnShowOrig: '查看原文', btnHideOrig: '返回翻譯', btnOpenPocket: '在 Pocket 開啟',
         noResults: '找不到符合的地點', noReports: '目前尚無粉絲心得，快來分享第一筆吧！',
         approxBadge: '約略位置', openSns: '開啟 SNS ↗', openGmap: 'Google 地圖 ↗'
@@ -672,7 +679,8 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thái Lan', btnAll: '🌏 Tất cả',
         catAll: 'Tất cả', catArea: 'Khu vực', catVenue: 'Địa điểm', catFood: 'Ẩm thực', catSpot: 'Điểm check-in',
         searchPlaceholder: 'Tìm địa điểm, video, lời thoại...',
-        btnBack: '← Quay lại', detailTabEp: '🎬 Tập chính thức', detailTabFan: '💌 Review fan (SNS)',
+        btnBack: '← Quay lại', detailTabEp: '🎬 Địa điểm & Tập', detailTabFan: '💌 Review fan (SNS)',
+        communitySpotBadge: '📍 Thông tin SNS',
         noResults: 'Không tìm thấy địa điểm phù hợp', noReports: 'Chưa có review nào từ fan.',
         approxBadge: 'Gần đúng', openSns: 'Mở SNS ↗', openGmap: 'Google Maps ↗'
       },
@@ -684,7 +692,8 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Lahat',
         catAll: 'Lahat', catArea: 'Lugar', catVenue: 'Venue', catFood: 'Pagkain', catSpot: 'Spot',
         searchPlaceholder: 'Maghanap ng spot, video, linya...',
-        btnBack: '← Bumalik', detailTabEp: '🎬 Opisyal na Episodes', detailTabFan: '💌 Ulat ng Fans (SNS)',
+        btnBack: '← Bumalik', detailTabEp: '🎬 Spots at Episodes', detailTabFan: '💌 Ulat ng Fans (SNS)',
+        communitySpotBadge: '📍 Impormasyon sa SNS',
         noResults: 'Walang nahanap na spot', noReports: 'Wala pang ulat ng fans.',
         approxBadge: 'Tinatayang lokasyon', openSns: 'Buksan ang SNS ↗', openGmap: 'Google Maps ↗'
       }
@@ -746,7 +755,6 @@
       }
     ];
 
-    // 初期承認待ちキューサンプル
     const INITIAL_PENDING = [];
 
     // =========================================================================
@@ -773,7 +781,8 @@
       episodes: [],
       placeDict: loadJsonStorage(STORAGE_KEY_COORDS, DEFAULT_PLACE_DICT),
       localReports: loadJsonStorage(STORAGE_KEY_REPORTS, INITIAL_REPORTS),
-      csvReports: [],
+      csvSpots: [],   // H列が「New Spot / 聖地の情報」の投稿
+      csvReports: [], // H列が「Fan Report / 行ってきましたレポ」等の投稿
       pending: loadJsonStorage(STORAGE_KEY_PENDING, INITIAL_PENDING),
       placementTarget: null,
       origToggleIds: new Set()
@@ -858,7 +867,6 @@
     // 6. データ自動fetch（place_coords.json / 09_episode_index.json / public_spots CSV）
     // =========================================================================
     async function bootData() {
-      // 1) place_coords.json があれば自動マージ
       try {
         const cRes = await fetch('main/data/place_coords.json');
         if (cRes.ok) {
@@ -870,7 +878,6 @@
         }
       } catch {}
 
-      // 2) エピソードJSONと公開CSVを並行読み込み
       await Promise.all([
         loadEpisodesFromUrl(state.jsonPath, true),
         loadPublicCsv(state.csvUrl, true)
@@ -910,31 +917,38 @@
         const text = await res.text();
         const rows = parseCsv(text);
         if (rows.length <= 1) {
+          state.csvSpots = [];
           state.csvReports = [];
           state.csvStatusLabel = 'CSV接続OK（承認済み 0件）';
           renderAll();
           return;
         }
 
-        const parsed = [];
+        const parsedSpots = [];
+        const parsedReports = [];
+
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
           if (!r || r.length < 2) continue;
 
-          // 列マッピング（public_spots: A〜M列）
-          const timestamp = (r[0] || '').trim();
-          const snsUrl    = (r[1] || '').trim();
-          const spotName  = (r[2] || '').trim();
-          const gmapUrl   = (r[3] || '').trim();
-          const note      = (r[4] || '').trim();
-          const langRaw   = (r[5] || '').trim();
-          const author    = (r[6] || '').trim() || 'Anonymous';
-          const status    = (r[7] || '').trim().toLowerCase();
-          const category  = (r[8] || '').trim().toLowerCase() || 'spot';
-          const lat       = parseFloat((r[9] || '').trim());
-          const lng       = parseFloat((r[10] || '').trim());
-          const approx    = String(r[11] || '').trim().toUpperCase() === 'TRUE';
-          const targetCol = (r[12] || '').trim();
+          // 列マッピング（public_spots: A〜N列 / O列 admin_note はQUERYで除外済み）
+          // A(0): Timestamp, B(1): SNS URL, C(2): Spot Name, D(3): Google Maps URL,
+          // E(4): Note, F(5): Language, G(6): Nickname, H(7): Submission Type,
+          // I(8): status, J(9): category, K(10): lat, L(11): lng, M(12): approx, N(13): target
+          const timestamp      = (r[0] || '').trim();
+          const snsUrl         = (r[1] || '').trim();
+          const spotName       = (r[2] || '').trim();
+          const gmapUrl        = (r[3] || '').trim();
+          const note           = (r[4] || '').trim();
+          const langRaw        = (r[5] || '').trim();
+          const author         = (r[6] || '').trim() || 'Anonymous';
+          const submissionType = (r[7] || '').trim();
+          const status         = (r[8] || '').trim().toLowerCase();
+          const category       = (r[9] || '').trim().toLowerCase() || 'spot';
+          const lat            = parseFloat((r[10] || '').trim());
+          const lng            = parseFloat((r[11] || '').trim());
+          const approx         = String(r[12] || '').trim().toUpperCase() === 'TRUE';
+          const targetCol      = (r[13] || '').trim();
 
           if (status && status !== 'approved') continue;
           if (!snsUrl && !note) continue;
@@ -943,6 +957,9 @@
           const langMatch = langRaw.match(/^([a-z]{2}(?:-[A-Z]{2})?)/);
           const lang = langMatch ? langMatch[1] : 'en';
           const dateStr = timestamp ? timestamp.split(' ')[0].replace(/\//g, '-') : '';
+
+          // H列の投稿の種類を判定（「New Spot / 聖地の情報」なら聖地側、それ以外はファンレポ側）
+          const isNewSpot = /new\s*spot|聖地|ข้อมูลสถานที่/i.test(submissionType);
 
           // 座標が指定されていて placeDict に未登録なら自動追加
           if (!Number.isNaN(lat) && !Number.isNaN(lng) && !state.placeDict[target]) {
@@ -955,7 +972,7 @@
             };
           }
 
-          parsed.push({
+          const record = {
             id: `csv-${i}`,
             target,
             author,
@@ -965,13 +982,21 @@
             text: note || spotName || snsUrl,
             orig: '',
             date: dateStr,
-            fromCsv: true
-          });
+            fromCsv: true,
+            isCommunitySpot: isNewSpot
+          };
+
+          if (isNewSpot) {
+            parsedSpots.push(record);
+          } else {
+            parsedReports.push(record);
+          }
         }
 
-        state.csvReports = parsed;
-        state.csvStatusLabel = `CSV接続OK（承認済み ${parsed.length}件）`;
-        if (!isInitial) showToast(`CSV読込完了: ${parsed.length}件`, 'pop');
+        state.csvSpots = parsedSpots;
+        state.csvReports = parsedReports;
+        state.csvStatusLabel = `CSV接続OK（聖地 ${parsedSpots.length}件 / レポ ${parsedReports.length}件）`;
+        if (!isInitial) showToast(`CSV読込完了: 聖地${parsedSpots.length}件・レポ${parsedReports.length}件`, 'pop');
       } catch (err) {
         state.csvStatusLabel = `CSV読込エラー (${err.message})`;
         if (!isInitial) showToast(`CSV読込エラー: ${err.message}`, 'error');
@@ -1071,7 +1096,11 @@
         if (!mapObj[key]) mapObj[key] = [];
         mapObj[key].push(ep);
       }
-      // ファン投稿（CSV含む）にのみ存在するスポットもキーとして追加
+      // CSV由来の聖地・ファン投稿にのみ存在するスポットもキーとして追加
+      for (const sp of state.csvSpots) {
+        const key = sp.target || 'Community Spot';
+        if (!mapObj[key]) mapObj[key] = [];
+      }
       for (const rep of getAllReports()) {
         const key = rep.target || 'Community Spot';
         if (!mapObj[key]) mapObj[key] = [];
@@ -1097,11 +1126,13 @@
       }
       if (q) {
         const names = state.placeDict[target]?.names || {};
+        const csvSps = state.csvSpots.filter(s => s.target === target);
         const reps = getAllReports().filter(r => r.target === target);
         const haystack = [
           target, names.ja, names.en, names.th,
           UNMAPPED_NOTES[target] || '',
           ...eps.map(e => `${e.original_title} ${e.summary} ${e.dialogue} ${e.orig_dialogue}`),
+          ...csvSps.map(s => `${s.author} ${s.text}`),
           ...reps.map(r => `${r.author} ${r.text} ${r.orig}`)
         ].join(' ').toLowerCase();
         if (!haystack.includes(q)) return false;
@@ -1111,8 +1142,9 @@
 
     function renderAll() {
       updateI18nLabels();
+      const csvTotal = state.csvSpots.length + state.csvReports.length;
       const badgeParts = [state.dataSourceLabel];
-      if (state.csvReports.length > 0) badgeParts.push(`CSV ${state.csvReports.length}件`);
+      if (csvTotal > 0) badgeParts.push(`CSV ${csvTotal}件`);
       document.getElementById('dataSourceBadge').textContent = `● ${badgeParts.filter(Boolean).join(' / ')}`;
       document.getElementById('modalDataSourceText').textContent = state.dataSourceLabel;
       const csvStatusEl = document.getElementById('csvStatusText');
@@ -1186,7 +1218,8 @@
         const entry = state.placeDict[target];
         const meta = CATEGORY_META[entry.category] || CATEGORY_META.spot;
         const isActive = state.selectedTarget === target;
-        const totalCount = eps.length + allReports.filter(r => r.target === target).length;
+        const csvSpotCount = state.csvSpots.filter(s => s.target === target).length;
+        const totalCount = eps.length + csvSpotCount + allReports.filter(r => r.target === target).length;
         const badgeHtml = totalCount > 1 ? `<span class="pin-badge">${totalCount}</span>` : '';
         const icon = L.divIcon({
           className: '',
@@ -1218,11 +1251,13 @@
       if (isMapped) {
         container.innerHTML = list.map(target => {
           const eps = grouped[target] || [];
+          const csvSpotList = state.csvSpots.filter(s => s.target === target);
+          const spotCount = eps.length + csvSpotList.length;
           const entry = state.placeDict[target];
           const meta = CATEGORY_META[entry.category] || CATEGORY_META.spot;
           const active = state.selectedTarget === target;
           const fanList = allReports.filter(r => r.target === target);
-          const previewText = eps[0]?.summary || fanList[0]?.text || '';
+          const previewText = eps[0]?.summary || csvSpotList[0]?.text || fanList[0]?.text || '';
           return `
             <div onclick="selectSpot('${escapeHtml(target)}', true)" class="p-3 rounded-2xl bg-white border-2 ${active ? 'border-pop-400 bg-pop-50/40' : 'border-mint-100 hover:border-mint-300'} sticker-shadow cursor-pointer transition">
               <div class="flex items-start justify-between gap-2">
@@ -1237,7 +1272,7 @@
                   </div>
                 </div>
                 <div class="flex flex-col items-end gap-1 shrink-0">
-                  ${eps.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-pop-100 text-pop-700 font-display font-bold text-[11px]">🎬 ${eps.length}</span>` : ''}
+                  ${spotCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-pop-100 text-pop-700 font-display font-bold text-[11px]">🎬 ${spotCount}</span>` : ''}
                   ${fanList.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 font-display font-bold text-[11px]">💌 ${fanList.length}</span>` : ''}
                 </div>
               </div>
@@ -1248,6 +1283,8 @@
       } else {
         container.innerHTML = list.map(target => {
           const eps = grouped[target] || [];
+          const csvSpotList = state.csvSpots.filter(s => s.target === target);
+          const spotCount = eps.length + csvSpotList.length;
           const fanList = allReports.filter(r => r.target === target);
           const note = UNMAPPED_NOTES[target] || '';
           const firstEp = eps[0];
@@ -1257,12 +1294,12 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="font-bold text-sm text-slate-800">${escapeHtml(target)}</div>
                 <div class="flex items-center gap-1 shrink-0">
-                  ${eps.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-white border border-sunny-300 text-amber-700 text-[10px] font-bold">🎬 ${eps.length}</span>` : ''}
+                  ${spotCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-white border border-sunny-300 text-amber-700 text-[10px] font-bold">🎬 ${spotCount}</span>` : ''}
                   ${fanList.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 text-[10px] font-bold">💌 ${fanList.length}</span>` : ''}
                 </div>
               </div>
               ${note ? `<div class="p-2 rounded-xl bg-white/90 border border-amber-200 text-[11px] text-amber-800 font-medium">${escapeHtml(note)}</div>` : ''}
-              <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(firstEp?.summary || fanList[0]?.text || '')}</p>
+              <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(firstEp?.summary || csvSpotList[0]?.text || fanList[0]?.text || '')}</p>
               <div class="flex flex-wrap gap-1.5 pt-1">
                 <button onclick="startPlacementMode('${escapeHtml(target)}')" class="btn-pop flex-1 py-1.5 px-2.5 rounded-xl bg-pop-500 hover:bg-pop-600 text-white text-[11px] font-bold shadow-sm">
                   ${t('btnPlacePin')}
@@ -1279,14 +1316,15 @@
     }
 
     // =========================================================================
-    // 8. スポット詳細パネル（2層構造：公式エピソード / ファンレポ）
+    // 8. スポット詳細パネル（2層構造：聖地・エピソード / ファンレポ）
     // =========================================================================
     function selectSpot(target, fly = false) {
       state.selectedTarget = target;
       const grouped = groupEpisodesByTarget();
       const eps = grouped[target] || [];
+      const csvSpotCount = state.csvSpots.filter(s => s.target === target).length;
       const fanCount = getAllReports().filter(r => r.target === target).length;
-      if (eps.length === 0 && fanCount > 0) {
+      if ((eps.length + csvSpotCount) === 0 && fanCount > 0) {
         state.detailTab = 'reports';
       } else {
         state.detailTab = 'episodes';
@@ -1315,6 +1353,7 @@
       const entry = state.placeDict[target];
       const meta = entry ? (CATEGORY_META[entry.category] || CATEGORY_META.spot) : CATEGORY_META.spot;
       const eps = grouped[target] || [];
+      const csvSpotList = state.csvSpots.filter(s => s.target === target);
       const fanReports = getAllReports().filter(r => r.target === target);
 
       document.getElementById('detailHeader').innerHTML = `
@@ -1336,7 +1375,7 @@
 
       const epBtn = document.getElementById('detailTabEp');
       const fanBtn = document.getElementById('detailTabFan');
-      epBtn.textContent = `${t('detailTabEp')} (${eps.length})`;
+      epBtn.textContent = `${t('detailTabEp')} (${eps.length + csvSpotList.length})`;
       fanBtn.textContent = `${t('detailTabFan')} (${fanReports.length})`;
       epBtn.className = state.detailTab === 'episodes'
         ? 'py-1.5 rounded-xl text-xs font-bold transition bg-white text-mint-700 shadow-sm'
@@ -1347,11 +1386,11 @@
 
       const body = document.getElementById('detailBody');
       if (state.detailTab === 'episodes') {
-        if (eps.length === 0) {
+        if (eps.length === 0 && csvSpotList.length === 0) {
           body.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs font-bold">${t('noResults')}</div>`;
           return;
         }
-        body.innerHTML = eps.map((ep, idx) => {
+        const epCards = eps.map((ep, idx) => {
           const id = `ep-${ep.video_id}-${idx}`;
           const showOrig = state.origToggleIds.has(id);
           const tags = detectTags(ep);
@@ -1381,7 +1420,24 @@
               </div>
             </article>
           `;
-        }).join('');
+        });
+        const csvSpotCards = csvSpotList.map(sp => `
+          <article class="p-3 rounded-2xl bg-mint-50/70 border border-mint-200 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded-full bg-white border border-mint-200 text-mint-700">${t('communitySpotBadge')}</span>
+              <span class="text-slate-400">${escapeHtml(sp.date || '')}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(sp.text)}</p>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] font-bold text-slate-500 truncate">${escapeHtml(sp.author)} <span class="text-[10px] text-slate-400 uppercase">${escapeHtml(sp.lang || '')}</span></span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${sp.gmapUrl ? `<a href="${safeUrl(sp.gmapUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-white text-mint-700 font-bold text-[10px] border border-mint-200">${t('openGmap')}</a>` : ''}
+                ${sp.url ? `<a href="${safeUrl(sp.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-mint-500 text-white font-bold text-[10px]">${t('openSns')}</a>` : ''}
+              </div>
+            </div>
+          </article>
+        `);
+        body.innerHTML = [...epCards, ...csvSpotCards].join('');
       } else {
         if (fanReports.length === 0) {
           body.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs font-bold">${t('noReports')}</div>`;
