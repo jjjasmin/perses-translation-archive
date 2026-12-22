@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>T-POP 聖地＆レポマップ | Oshi-Katsu Map</title>
+  <title>T-POP 聖地＆レポマップ（仮） | T-POP Spots Map</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -154,6 +154,10 @@
     .sticker-shadow {
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
     }
+    /* 管理者モード以外では管理用UIを非表示 */
+    body:not(.is-admin) .admin-only {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="h-[100dvh] w-screen flex flex-col text-slate-800 select-none md:select-auto">
@@ -166,10 +170,10 @@
       </div>
       <div class="min-w-0">
         <h1 class="font-display font-bold text-base sm:text-lg leading-tight bg-gradient-to-r from-mint-600 to-pop-500 bg-clip-text text-transparent truncate" data-i18n="appTitle">
-          T-POP 聖地＆レポマップ
+          T-POP 聖地＆レポマップ(仮)
         </h1>
         <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 truncate">
-          <span id="dataSourceBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint-50 text-mint-600 border border-mint-200 truncate">
+          <span id="dataSourceBadge" class="admin-only inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint-50 text-mint-600 border border-mint-200 truncate">
             ● 読込中...
           </span>
         </div>
@@ -191,7 +195,7 @@
       </select>
 
       <!-- データ連携・設定ボタン -->
-      <button onclick="openModal('settingsModal')" class="btn-pop w-9 h-9 rounded-full bg-mint-50 hover:bg-mint-100 border-2 border-mint-200 text-mint-600 flex items-center justify-center text-base" title="データ連携＆設定">
+      <button onclick="openModal('settingsModal')" class="admin-only btn-pop w-9 h-9 rounded-full bg-mint-50 hover:bg-mint-100 border-2 border-mint-200 text-mint-600 flex items-center justify-center text-base" title="データ連携＆設定">
         ⚙️
       </button>
 
@@ -201,7 +205,7 @@
       </a>
 
       <!-- 管理者承認ボタン -->
-      <button onclick="openModal('adminModal')" class="btn-pop relative flex items-center gap-1 px-3 py-1.5 rounded-full bg-sunny-400 hover:bg-sunny-500 text-slate-900 text-xs sm:text-sm font-bold shadow-md border border-sunny-200">
+      <button onclick="openModal('adminModal')" class="admin-only btn-pop relative flex items-center gap-1 px-3 py-1.5 rounded-full bg-sunny-400 hover:bg-sunny-500 text-slate-900 text-xs sm:text-sm font-bold shadow-md border border-sunny-200">
         <span>👑</span><span class="hidden sm:inline" data-i18n="btnAdmin">承認</span>
         <span id="pendingBadge" class="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-pop-500 text-white text-[10px] font-display font-bold flex items-center justify-center border border-white">0</span>
       </button>
@@ -238,7 +242,7 @@
       <div id="listView" class="flex-1 flex flex-col min-h-0 overflow-hidden">
         <!-- タブ切替（マップ済み / 座標未設定） -->
         <div class="shrink-0 p-3 pb-2 bg-mint-50/50">
-          <div class="grid grid-cols-2 gap-1.5 p-1 bg-white rounded-2xl border-2 border-mint-100 shadow-sm">
+          <div class="admin-only grid grid-cols-2 gap-1.5 p-1 bg-white rounded-2xl border-2 border-mint-100 shadow-sm">
             <button id="tabMapped" onclick="setSidebarTab('mapped')" class="py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
               <span>🗺️</span>
               <span data-i18n="tabMapped">マップ済み</span>
@@ -542,7 +546,7 @@
       } else {
         box.innerHTML = '';
         box.classList.add('hidden');
-        btn.textContent = '👁 プレビューを表示';
+        btn.textContent = '👁 SNSプレビューを表示';
       }
     }
 
@@ -611,7 +615,7 @@
     // =========================================================================
     const I18N = {
       ja: {
-        appTitle: 'T-POP 聖地＆レポマップ',
+        appTitle: 'T-POP 聖地＆レポマップ(仮)',
         btnPost: '投稿する', btnAdmin: '承認', btnCancel: 'キャンセル',
         sheetToggle: 'スポット一覧・検索を開く',
         tabMapped: 'マップ済み', tabUnmapped: '座標未設定',
@@ -793,6 +797,7 @@
     const STORAGE_KEY_CSV = 'tpop_map_public_csv_url_v1';
 
     let state = {
+      isAdmin: new URLSearchParams(window.location.search).get('my_secret_key') === 'true',
       lang: 'ja',
       sidebarTab: 'mapped', // 'mapped' | 'unmapped'
       detailTab: 'episodes', // 'episodes' | 'reports'
@@ -1409,8 +1414,8 @@
                 <button onclick="startPlacementMode('${escapeHtml(target)}')" class="btn-pop flex-1 py-1.5 px-2.5 rounded-xl bg-pop-500 hover:bg-pop-600 text-white text-[11px] font-bold shadow-sm">
                   ${t('btnPlacePin')}
                 </button>
-                <button onclick="openCoordModal('${escapeHtml(target)}')" class="btn-pop py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold">
-                  ${t('btnInputCoord')}
+                <button onclick="openCoordModal('${escapeHtml(target)}')" class="admin-only btn-pop px-2.5 py-1 rounded-full bg-sunny-100 border border-sunny-300 text-[11px] font-bold text-amber-800 hover:bg-sunny-200">
+                  ${t('btnEditCoord')}
                 </button>
                 ${firstEp ? `<a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="btn-pop py-1.5 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px] font-bold">▶ ${escapeHtml(firstEp.timestamp)}</a>` : ''}
               </div>
@@ -1543,7 +1548,7 @@
               ${embedUrl ? `
                 <div>
                   <button type="button" onclick="event.stopPropagation(); toggleSnsEmbed('${escapeHtml(embedBoxId)}', '${escapeHtml(embedUrl)}', this)" class="px-2.5 py-1 rounded-full bg-white hover:bg-pop-50 text-pop-600 border border-pop-200 text-[10px] font-bold">
-                    👁 プレビューを表示
+                    👁 SNSプレビューを表示
                   </button>
                   <div id="${escapeHtml(embedBoxId)}" class="hidden mt-2"></div>
                 </div>
@@ -1843,6 +1848,8 @@
 
     // 起動
     window.addEventListener('DOMContentLoaded', () => {
+      document.body.classList.toggle('is-admin', state.isAdmin);
+      if (!state.isAdmin) state.sidebarTab = 'mapped';
       initMap();
       setupDropZone();
       bootData();

@@ -19,6 +19,7 @@ from watchdog.observers import Observer
 # サーバーファイル（00_local_server.py）から見たルートディレクトリを正確に取得
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+DATA_DIR = BASE_DIR / "data"                        # main/data
 TEMP_DIR = BASE_DIR / "data" / "temp"               # main/data/temp
 TRANSCRIPTS_DIR = BASE_DIR / "data" / "transcripts" # main/data/transcripts
 RAW_SUBS_DIR = BASE_DIR / "data" / "raw_subs"       # main/data/raw_subs
@@ -28,6 +29,7 @@ PIPELINE_STATUS_FILE = BASE_DIR / "pipeline_status.json"  # main/pipeline_status
 DOWNLOADS_DIR = Path.home() / "Downloads"
 
 # ディレクトリの事前作成
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
 TRANSCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
 RAW_SUBS_DIR.mkdir(parents=True, exist_ok=True)
@@ -83,7 +85,7 @@ status_mgr = PipelineStatusManager(PIPELINE_STATUS_FILE)
 # ==========================================
 # 3. ファイル自動移動処理 (Watchdog & 既存一括移動)
 # ==========================================
-def move_file(src_path: Path, target_dir: Path):
+def move_file(src_path: Path, target_dir: Path, dest_name: str | None = None):
     """ファイルを指定のフォルダへ移動（同名ファイルが存在する場合は上書き）"""
     if not src_path.exists():
         return
@@ -91,7 +93,7 @@ def move_file(src_path: Path, target_dir: Path):
     # 書き込み完了待ち（ダウンロード直後のファイルロック対策）
     time.sleep(1)
     
-    dest_path = target_dir / src_path.name
+    dest_path = target_dir / (dest_name or src_path.name)
     try:
         # 同名ファイルがある場合の上書きに対応
         if dest_path.exists():
@@ -109,6 +111,8 @@ def process_file_by_name(path: Path):
         move_file(path, RAW_SUBS_DIR)
     elif path.name.startswith("video_") and path.name.endswith(".json"):
         move_file(path, TRANSCRIPTS_DIR)
+    elif re.fullmatch(r"place_coords(?: \(\d+\))?\.json", path.name):
+        move_file(path, DATA_DIR, dest_name="place_coords.json")
 
 def process_existing_downloads():
     """起動時にDownloadsフォルダに残っている該当ファイルを一括移動"""
@@ -119,6 +123,9 @@ def process_existing_downloads():
         move_file(file_path, RAW_SUBS_DIR)
     for file_path in DOWNLOADS_DIR.glob("video_*.json"):
         move_file(file_path, TRANSCRIPTS_DIR)
+    for file_path in sorted(DOWNLOADS_DIR.glob("place_coords*.json"), key=lambda p: p.stat().st_mtime):
+        if re.fullmatch(r"place_coords(?: \(\d+\))?\.json", file_path.name):
+            move_file(file_path, DATA_DIR, dest_name="place_coords.json")
 
 class JsonDownloadHandler(FileSystemEventHandler):
     def on_created(self, event):
