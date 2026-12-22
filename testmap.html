@@ -179,15 +179,15 @@
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <!-- 言語切替（9言語プルダウン） -->
       <select id="langSelect" onchange="setLang(this.value)" aria-label="Language" class="px-2.5 py-1.5 rounded-full bg-pop-50 border border-pop-200 text-pop-600 text-xs font-bold focus:outline-none focus:border-pop-400 cursor-pointer">
-        <option value="ja">JA 日本語</option>
-        <option value="en">EN English</option>
         <option value="th">TH ไทย</option>
+        <option value="en">EN English</option>
+        <option value="ja">JA 日本語</option>
         <option value="ko">KO 한국어</option>
+        <option value="zh-TW">ZH 繁體中文</option>
         <option value="id">ID Indonesia</option>
         <option value="pt">PT Português</option>
-        <option value="zh-TW">ZH 繁體中文</option>
-        <option value="vi">VI Tiếng Việt</option>
-        <option value="fil">FIL Filipino</option>
+        <!-- <option value="vi">VI Tiếng Việt</option> -->
+        <!-- <option value="fil">FIL Filipino</option> -->
       </select>
 
       <!-- データ連携・設定ボタン -->
@@ -258,11 +258,11 @@
             <button onclick="document.getElementById('searchInput').value=''; renderAll();" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-pop-500 text-sm font-bold">✕</button>
           </div>
 
-          <!-- グループ／キーワード自動抽出フィルター -->
-          <div id="groupFilterBar" class="mt-2 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+         <!-- グループ／メンバー絞り込み（プルダウン） -->
+          <div id="groupFilterBar" class="mt-2"></div>
 
-          <!-- カテゴリフィルター（マップ済み時のみ） -->
-          <div id="categoryFilterBar" class="mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+          <!-- カテゴリフィルター（スクロール無しで折り返し全表示） -->
+          <div id="categoryFilterBar" class="mt-1.5 flex flex-wrap items-center gap-1.5"></div>
         </div>
 
         <!-- スポットカードリスト -->
@@ -368,6 +368,9 @@
         <!-- 座標辞書 (place_coords.json) エクスポート / インポート -->
         <div class="pt-2 border-t border-slate-200">
           <div class="font-bold text-slate-700 mb-2" data-i18n="coordsDictTitle">座標辞書（place_coords.json）</div>
+          <button onclick="resetCoordsCache()" class="btn-pop mt-2 w-full py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold border border-red-200 text-xs">
+            🗑️ キャッシュをリセットしてJSON再読込
+          </button>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="exportCoordsJson()" class="btn-pop py-2 px-3 rounded-xl bg-sunny-100 hover:bg-sunny-200 text-amber-800 font-bold border border-sunny-300 text-xs" data-i18n="btnExportCoords">
               ⬇️ 辞書を書き出し
@@ -395,6 +398,26 @@
         <div>
           <span class="text-[11px] font-bold text-slate-500">target</span>
           <div id="coordTargetName" class="font-bold text-pop-600 text-base"></div>
+          <div class="grid grid-cols-2 gap-1.5 mt-2">
+            <button type="button" onclick="openGoogleSearchForTarget('web', 'th')" class="btn-pop py-1.5 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold">
+              🔍 Google検索（タイ語）↗
+            </button>
+            <button type="button" onclick="openGoogleSearchForTarget('web', 'en')" class="btn-pop py-1.5 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold">
+              🔍 Google検索（英語）↗
+            </button>
+            <button type="button" onclick="openGoogleSearchForTarget('maps', 'th')" class="btn-pop py-1.5 px-2 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 border border-mint-200 text-xs font-bold">
+              🗺️ マップ検索（タイ語）↗
+            </button>
+            <button type="button" onclick="openGoogleSearchForTarget('maps', 'en')" class="btn-pop py-1.5 px-2 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 border border-mint-200 text-xs font-bold">
+              🗺️ マップ検索（英語）↗
+            </button>
+          </div>
+        </div>
+
+        <!-- ★追加：共有リンク（短縮URL）保存欄 -->
+        <div class="p-2.5 rounded-2xl bg-pop-50/70 border border-pop-200">
+          <label class="block font-bold text-pop-700 mb-1">Googleマップ共有リンクを保存（あとでPythonで座標取得）</label>
+          <input id="gmapShortUrlInput" type="url" placeholder="https://maps.app.goo.gl/..." class="w-full px-3 py-2 rounded-xl border-2 border-pop-200 bg-white focus:border-pop-400 focus:outline-none text-xs" />
         </div>
 
         <!-- GoogleマップURLから抽出 -->
@@ -411,11 +434,11 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Lat (緯度)</label>
-            <input id="coordLat" type="number" step="any" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" />
+            <input id="coordLat" type="number" step="any" placeholder="未入力でもURLのみ保存可" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Lng (経度)</label>
-            <input id="coordLng" type="number" step="any" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" />
+            <input id="coordLng" type="number" step="any" placeholder="未入力でもURLのみ保存可" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-mint-400 focus:outline-none text-xs" />
           </div>
         </div>
 
@@ -488,6 +511,38 @@
         return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#';
       } catch {
         return '#';
+      }
+    }
+
+    function getSpotGmapUrl(entry, ep, target) {
+      if (entry?.maps_url) return safeUrl(entry.maps_url);
+      if (hasCoords(entry)) return safeUrl(`https://www.google.com/maps/search/?api=1&query=${entry.lat},${entry.lng}`);
+      const q = encodeURIComponent(ep?.target_native || ep?.target_en || getSpotName(target) || target);
+      return safeUrl(`https://www.google.com/maps/search/?api=1&query=${q}`);
+    }
+
+    function getSnsEmbedUrl(url) {
+      if (!url) return null;
+      // Instagram 投稿 / リール
+      const ig = url.match(/instagram\.com\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)/);
+      if (ig) return `https://www.instagram.com/p/${ig[1]}/embed/`;
+      // TikTok
+      const tt = url.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/);
+      if (tt) return `https://www.tiktok.com/embed/v2/${tt[1]}`;
+      return null;
+    }
+
+    function toggleSnsEmbed(boxId, embedUrl, btn) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (box.classList.contains('hidden')) {
+        box.innerHTML = `<iframe src="${safeUrl(embedUrl)}" class="w-full h-[460px] rounded-xl border border-slate-200 bg-white" loading="lazy" allowtransparency="true" allowfullscreen></iframe>`;
+        box.classList.remove('hidden');
+        btn.textContent = '▲ プレビューを閉じる';
+      } else {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+        btn.textContent = '👁 プレビューを表示';
       }
     }
 
@@ -818,6 +873,14 @@
       return entry?.names?.en || target;
     }
 
+    function hasCoords(entry) {
+      return !!(
+        entry &&
+        entry.lat !== null && entry.lat !== undefined && !Number.isNaN(Number(entry.lat)) &&
+        entry.lng !== null && entry.lng !== undefined && !Number.isNaN(Number(entry.lng))
+      );
+    }
+
     // =========================================================================
     // 5. Leaflet マップ初期化
     // =========================================================================
@@ -849,7 +912,9 @@
       } else if (preset === 'thailand') {
         map.flyTo([13.2, 100.6], 6, { duration: 0.8 });
       } else if (preset === 'all') {
-        const coords = Object.values(state.placeDict).map(v => [v.lat, v.lng]);
+        const coords = Object.values(state.placeDict)
+          .filter(hasCoords)
+          .map(v => [Number(v.lat), Number(v.lng)]);
         if (coords.length > 0) {
           map.fitBounds(L.latLngBounds(coords).pad(0.18), { duration: 0.8 });
         }
@@ -1155,8 +1220,8 @@
 
       const grouped = groupEpisodesByTarget();
       const allTargets = Object.keys(grouped);
-      const mappedTargets = allTargets.filter(tgt => !!state.placeDict[tgt]);
-      const unmappedTargets = allTargets.filter(tgt => !state.placeDict[tgt]);
+      const mappedTargets = allTargets.filter(tgt => hasCoords(state.placeDict[tgt]));
+      const unmappedTargets = allTargets.filter(tgt => !hasCoords(state.placeDict[tgt]));
 
       document.getElementById('mappedCount').textContent = mappedTargets.length;
       document.getElementById('unmappedCount').textContent = unmappedTargets.length;
@@ -1190,10 +1255,13 @@
     function renderFilterBars() {
       const tags = getAllAvailableTags();
       const gBar = document.getElementById('groupFilterBar');
-      gBar.innerHTML = [`ALL`, ...tags].map(tag => {
-        const active = state.groupFilter === tag;
-        return `<button onclick="state.groupFilter='${escapeHtml(tag)}'; renderAll();" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-pop-500 text-white border-pop-500 shadow-sm' : 'bg-white text-slate-600 border-pop-100 hover:border-pop-300'}">${tag === 'ALL' ? t('catAll') : '#' + escapeHtml(tag)}</button>`;
-      }).join('');
+      gBar.innerHTML = `
+        <select onchange="state.groupFilter=this.value; renderAll();" aria-label="グループ・メンバー絞り込み"
+          class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs font-bold text-slate-700 cursor-pointer">
+          <option value="ALL" ${state.groupFilter === 'ALL' ? 'selected' : ''}>🏷️ グループ・メンバー：${escapeHtml(t('catAll'))}</option>
+          ${tags.map(tag => `<option value="${escapeHtml(tag)}" ${state.groupFilter === tag ? 'selected' : ''}>#${escapeHtml(tag)}</option>`).join('')}
+        </select>
+      `;
 
       const cBar = document.getElementById('categoryFilterBar');
       cBar.classList.toggle('hidden', state.sidebarTab !== 'mapped');
@@ -1291,6 +1359,8 @@
           const note = UNMAPPED_NOTES[target] || '';
           const firstEp = eps[0];
           const ytUrl = firstEp ? safeUrl(`https://www.youtube.com/watch?v=${firstEp.video_id}&t=${Math.floor(firstEp.start || 0)}s`) : '#';
+          const savedEntry = state.placeDict[target];
+          const hasSavedUrl = !!savedEntry?.maps_url;
           return `
             <div class="p-3 rounded-2xl bg-sunny-50/70 border-2 border-sunny-200 sticker-shadow space-y-2">
               <div class="flex items-start justify-between gap-2">
@@ -1298,6 +1368,7 @@
                 <div class="flex items-center gap-1 shrink-0">
                   ${spotCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-white border border-sunny-300 text-amber-700 text-[10px] font-bold">🎬 ${spotCount}</span>` : ''}
                   ${fanList.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-mint-100 text-mint-700 text-[10px] font-bold">💌 ${fanList.length}</span>` : ''}
+                  ${hasSavedUrl ? `<span class="px-2 py-0.5 rounded-full bg-pop-100 text-pop-700 text-[10px] font-bold">🔗 URL済</span>` : ''}
                 </div>
               </div>
               ${note ? `<div class="p-2 rounded-xl bg-white/90 border border-amber-200 text-[11px] text-amber-800 font-medium">${escapeHtml(note)}</div>` : ''}
@@ -1399,6 +1470,8 @@
           const startSec = Math.floor(Number(ep.start) || 0);
           const ytUrl = safeUrl(`https://www.youtube.com/watch?v=${encodeURIComponent(ep.video_id)}&t=${startSec}s`);
           const pocketUrl = safeUrl(`${state.archiveBaseUrl}/?v=${encodeURIComponent(ep.video_id)}&t=${startSec}`);
+          const showPocket = ep.source_type !== 'raw_sub';
+          const gmapUrl = getSpotGmapUrl(entry, ep, target);
           return `
             <article class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-slate-500">
@@ -1412,33 +1485,47 @@
                 ${escapeHtml(ep.dialogue ? (showOrig ? (ep.orig_dialogue || ep.dialogue) : ep.dialogue) : (ep.orig_dialogue || ''))}
                 ${(ep.dialogue && ep.orig_dialogue) ? `<div class="mt-2"><button onclick="toggleOrig('${id}')" class="px-2.5 py-1 rounded-full bg-pop-50 hover:bg-pop-100 text-pop-600 font-bold text-[10px] border border-pop-200">${showOrig ? t('btnHideOrig') : t('btnShowOrig')}</button></div>` : ''}
               </div>
-              <div class="grid grid-cols-2 gap-1.5 pt-1">
-                <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="btn-pop py-1.5 px-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-[11px] font-bold text-center shadow-sm">
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn-pop flex-1 min-w-[110px] py-1.5 px-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-[11px] font-bold text-center shadow-sm">
                   ▶ YouTube (${escapeHtml(ep.timestamp || '00:00')})
                 </a>
-                <a href="${pocketUrl}" target="_blank" rel="noopener noreferrer" class="btn-pop py-1.5 px-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-[11px] font-bold text-center shadow-sm">
-                  📖 ${t('btnOpenPocket')}
+                ${showPocket ? `<a href="${pocketUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn-pop flex-1 min-w-[110px] py-1.5 px-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-[11px] font-bold text-center shadow-sm">📖 ${t('btnOpenPocket')}</a>` : ''}
+                <a href="${gmapUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn-pop flex-1 min-w-[110px] py-1.5 px-2 rounded-xl bg-white hover:bg-mint-50 text-mint-700 border border-mint-200 text-[11px] font-bold text-center shadow-sm">
+                  ${t('openGmap')}
                 </a>
               </div>
             </article>
           `;
         });
-        const csvSpotCards = csvSpotList.map(sp => `
-          <article class="p-3 rounded-2xl bg-mint-50/70 border border-mint-200 space-y-2">
-            <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
-              <span class="px-2 py-0.5 rounded-full bg-white border border-mint-200 text-mint-700">${t('communitySpotBadge')}</span>
-              <span class="text-slate-400">${escapeHtml(sp.date || '')}</span>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(sp.text)}</p>
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <span class="text-[11px] font-bold text-slate-500 truncate">${escapeHtml(sp.author)} <span class="text-[10px] text-slate-400 uppercase">${escapeHtml(sp.lang || '')}</span></span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${sp.gmapUrl ? `<a href="${safeUrl(sp.gmapUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-white text-mint-700 font-bold text-[10px] border border-mint-200">${t('openGmap')}</a>` : ''}
-                ${sp.url ? `<a href="${safeUrl(sp.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-mint-500 text-white font-bold text-[10px]">${t('openSns')}</a>` : ''}
+
+        const csvSpotCards = csvSpotList.map(sp => {
+          const embedUrl = getSnsEmbedUrl(sp.url);
+          const embedBoxId = `embed-${sp.id}`;
+          return `
+            <article class="p-3 rounded-2xl bg-mint-50/70 border border-mint-200 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
+                <span class="px-2 py-0.5 rounded-full bg-white border border-mint-200 text-mint-700">${t('communitySpotBadge')}</span>
+                <span class="text-slate-400">${escapeHtml(sp.date || '')}</span>
               </div>
-            </div>
-          </article>
-        `);
+              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(sp.text)}</p>
+              ${embedUrl ? `
+                <div>
+                  <button type="button" onclick="event.stopPropagation(); toggleSnsEmbed('${escapeHtml(embedBoxId)}', '${escapeHtml(embedUrl)}', this)" class="px-2.5 py-1 rounded-full bg-white hover:bg-pop-50 text-pop-600 border border-pop-200 text-[10px] font-bold">
+                    👁 プレビューを表示
+                  </button>
+                  <div id="${escapeHtml(embedBoxId)}" class="hidden mt-2"></div>
+                </div>
+              ` : ''}
+              <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                <span class="text-[11px] font-bold text-slate-500 truncate">${escapeHtml(sp.author)} <span class="text-[10px] text-slate-400 uppercase">${escapeHtml(sp.lang || '')}</span></span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${sp.gmapUrl ? `<a href="${safeUrl(sp.gmapUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-full bg-white text-mint-700 font-bold text-[10px] border border-mint-200">${t('openGmap')}</a>` : ''}
+                  ${sp.url ? `<a href="${safeUrl(sp.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-full bg-mint-500 text-white font-bold text-[10px]">${t('openSns')}</a>` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        });
         body.innerHTML = [...epCards, ...csvSpotCards].join('');
       } else {
         if (fanReports.length === 0) {
@@ -1491,21 +1578,6 @@
     }
 
     let editingTarget = null;
-    function openCoordModal(target, presetLat = '', presetLng = '') {
-      editingTarget = target;
-      const entry = state.placeDict[target];
-      document.getElementById('coordTargetName').textContent = target;
-      document.getElementById('gmapUrlInput').value = '';
-      document.getElementById('coordLat').value = presetLat !== '' ? presetLat : (entry?.lat ?? '');
-      document.getElementById('coordLng').value = presetLng !== '' ? presetLng : (entry?.lng ?? '');
-      document.getElementById('coordCategory').value = entry?.category || 'food';
-      document.getElementById('coordNameJa').value = entry?.names?.ja || target;
-      document.getElementById('coordNameEn').value = entry?.names?.en || target;
-      document.getElementById('coordNameTh').value = entry?.names?.th || '';
-      document.getElementById('coordApprox').checked = !!entry?.approx;
-      document.getElementById('btnDeleteCoord').classList.toggle('hidden', !entry);
-      openModal('coordModal');
-    }
 
     function extractCoordsFromUrl() {
       const url = document.getElementById('gmapUrlInput').value.trim();
@@ -1519,31 +1591,6 @@
       }
     }
 
-    function saveCoordForm(e) {
-      e.preventDefault();
-      if (!editingTarget) return;
-      const lat = parseFloat(document.getElementById('coordLat').value);
-      const lng = parseFloat(document.getElementById('coordLng').value);
-      if (Number.isNaN(lat) || Number.isNaN(lng)) return;
-
-      state.placeDict[editingTarget] = {
-        lat, lng,
-        category: document.getElementById('coordCategory').value,
-        names: {
-          ja: document.getElementById('coordNameJa').value.trim() || editingTarget,
-          en: document.getElementById('coordNameEn').value.trim() || editingTarget,
-          th: document.getElementById('coordNameTh').value.trim() || editingTarget
-        },
-        approx: document.getElementById('coordApprox').checked
-      };
-      saveJsonStorage(STORAGE_KEY_COORDS, state.placeDict);
-      closeModal('coordModal');
-      state.sidebarTab = 'mapped';
-      renderAll();
-      map.flyTo([lat, lng], 14, { duration: 0.7 });
-      showToast(`「${editingTarget}」をマップに保存しました！`, 'mint');
-    }
-
     function removeCoordEntry() {
       if (!editingTarget) return;
       delete state.placeDict[editingTarget];
@@ -1552,6 +1599,90 @@
       closeModal('coordModal');
       renderAll();
       showToast('ピンを解除し、座標未設定へ移動しました', 'sunny');
+    }
+
+    function openGoogleSearchForTarget(mode = 'web', lang = 'th') {
+      if (!editingTarget) return;
+      const ep = state.episodes.find(e => e.target === editingTarget);
+      const entry = state.placeDict[editingTarget];
+
+      const thName = ep?.target_native || entry?.names?.th || '';
+      const enName = ep?.target_en || entry?.names?.en || '';
+
+      const name = lang === 'th'
+        ? (thName || enName || getSpotName(editingTarget) || editingTarget)
+        : (enName || thName || getSpotName(editingTarget) || editingTarget);
+
+      const area = ep?.location_area || '';
+      const q = encodeURIComponent([name, area].filter(Boolean).join(' '));
+      const url = mode === 'maps'
+        ? `https://www.google.com/maps/search/?api=1&query=${q}`
+        : `https://www.google.com/search?q=${q}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function openCoordModal(target, presetLat = '', presetLng = '') {
+      editingTarget = target;
+      const entry = state.placeDict[target];
+      document.getElementById('coordTargetName').textContent = target;
+      document.getElementById('gmapShortUrlInput').value = entry?.maps_url || '';
+      document.getElementById('gmapUrlInput').value = '';
+      document.getElementById('coordLat').value = presetLat !== '' ? presetLat : (entry?.lat ?? '');
+      document.getElementById('coordLng').value = presetLng !== '' ? presetLng : (entry?.lng ?? '');
+      document.getElementById('coordCategory').value = entry?.category || 'spot';
+      document.getElementById('coordNameJa').value = entry?.names?.ja || getSpotName(target) || target;
+      document.getElementById('coordNameEn').value = entry?.names?.en || target;
+      document.getElementById('coordNameTh').value = entry?.names?.th || '';
+      document.getElementById('coordApprox').checked = !!entry?.approx;
+      document.getElementById('btnDeleteCoord').classList.toggle('hidden', !entry);
+      openModal('coordModal');
+    }
+
+    function saveCoordForm(e) {
+      e.preventDefault();
+      if (!editingTarget) return;
+      const latRaw = document.getElementById('coordLat').value.trim();
+      const lngRaw = document.getElementById('coordLng').value.trim();
+      const mapsUrl = document.getElementById('gmapShortUrlInput').value.trim();
+
+      const hasLatLng = latRaw !== '' && lngRaw !== '' && !Number.isNaN(parseFloat(latRaw)) && !Number.isNaN(parseFloat(lngRaw));
+      if (!hasLatLng && !mapsUrl) {
+        showToast('座標またはGoogleマップ共有リンクを入力してください', 'error');
+        return;
+      }
+
+      const nextEntry = {
+        lat: hasLatLng ? parseFloat(latRaw) : null,
+        lng: hasLatLng ? parseFloat(lngRaw) : null,
+        category: document.getElementById('coordCategory').value,
+        names: {
+          ja: document.getElementById('coordNameJa').value.trim() || editingTarget,
+          en: document.getElementById('coordNameEn').value.trim() || editingTarget,
+          th: document.getElementById('coordNameTh').value.trim() || editingTarget
+        },
+        approx: document.getElementById('coordApprox').checked
+      };
+      if (mapsUrl) nextEntry.maps_url = mapsUrl;
+
+      state.placeDict[editingTarget] = nextEntry;
+      saveJsonStorage(STORAGE_KEY_COORDS, state.placeDict);
+      closeModal('coordModal');
+
+      if (hasLatLng) {
+        state.sidebarTab = 'mapped';
+        renderAll();
+        map.flyTo([nextEntry.lat, nextEntry.lng], 14, { duration: 0.7 });
+        showToast(`「${editingTarget}」をマップに保存しました！`, 'mint');
+      } else {
+        renderAll();
+        showToast(`「${editingTarget}」の共有URLを保存しました！`, 'pop');
+      }
+    }
+
+    function resetCoordsCache() {
+      if (!confirm('ブラウザに保存された座標キャッシュを消して、place_coords.json を読み直しますか？')) return;
+      localStorage.removeItem(STORAGE_KEY_COORDS);
+      location.reload();
     }
 
     // =========================================================================
@@ -1652,16 +1783,16 @@
       if (window.innerWidth >= 768) return;
       mobileSheetOpen = true;
       const el = document.getElementById('sidePanel');
-      el.classList.remove('sheet-closed');
-      el.classList.add('sheet-open');
+      el.classList.remove('sheet-closed', 'z-20');
+      el.classList.add('sheet-open', 'z-40');
       document.getElementById('mobileSheetArrow').textContent = '▼';
     }
     function closeMobileSheet() {
       if (window.innerWidth >= 768) return;
       mobileSheetOpen = false;
       const el = document.getElementById('sidePanel');
-      el.classList.add('sheet-closed');
-      el.classList.remove('sheet-open');
+      el.classList.add('sheet-closed', 'z-20');
+      el.classList.remove('sheet-open', 'z-40');
       document.getElementById('mobileSheetArrow').textContent = '▲';
     }
 

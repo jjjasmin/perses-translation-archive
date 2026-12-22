@@ -52,7 +52,7 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 API_SLEEP_SECONDS = 4.0  # 1分に15回以内 = 最低4秒間隔
 
 # === 多言語設定（英語をハブにして他言語を一括翻訳） ===
-TARGET_LANGS = ["ja", "ko", "zh-TW", "id", "pt"]
+TARGET_LANGS = ["ja", "ko", "zh-TW", "id", "pt","th"]
 TRANSLATE_BATCH_SIZE = 35  # 1回の翻訳リクエストで処理する件数
 
 # === 文字数・抽出設定 ===
@@ -1214,7 +1214,7 @@ def parse_args():
     parser.add_argument("--upgrade-from-raw", action="store_true", help="raw_subで走査済みの動画のうち video_*.json が揃ったものを再抽出して更新")
     parser.add_argument("--skip-translate", action="store_true", help="Phase 1（英語ハブ抽出）のみ実行し、翻訳をスキップ")
     parser.add_argument("--translate-only", action="store_true", help="Phase 2（未翻訳 i18n 翻訳）のみ実行")
-    parser.add_argument("--langs", nargs="+", default=TARGET_LANGS, help="翻訳先言語コード（例: ja ko zh-TW id pt）")
+    parser.add_argument("--langs", nargs="+", default=TARGET_LANGS, help="翻訳先言語コード（例: ja ko zh-TW id pt th）")
     parser.add_argument("--dry-run", action="store_true", help="APIを呼ばず見積もりのみ表示")
     parser.add_argument("--clean", action="store_true", help="APIを呼ばず既存JSONのキー整形・重複統合のみ実施")
     return parser.parse_args()
