@@ -12,9 +12,12 @@
       theme: {
         extend: {
           colors: {
-            mint: { 50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 400: '#34d399', 500: '#10b981', 600: '#059669' },
-            pop: { 50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 400: '#f472b6', 500: '#ec4899', 600: '#db2777' },
-            sunny: { 50: '#fefce8', 100: '#fef9c3', 200: '#fef08a', 400: '#facc15', 500: '#eab308' }
+            // ライム差し色（メイン）
+            mint: { 50: '#f4f9e8', 100: '#e9f5c8', 200: '#d9f99d', 300: '#bef264', 400: '#9ad318', 500: '#7cb305', 600: '#5b8c00', 700: '#3f6212', 800: '#2b440b' },
+            // チャコール・スレート（引き締め）
+            pop: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#475569', 500: '#1e293b', 600: '#0f172a', 700: '#020617' },
+            // アンバー・イエロー（補助）
+            sunny: { 50: '#fefce8', 100: '#fef9c3', 200: '#fef08a', 300: '#fde047', 400: '#eab308', 500: '#ca8a04' }
           },
           fontFamily: {
             display: ['Fredoka', 'Prompt', 'Noto Sans JP', 'sans-serif'],
@@ -158,6 +161,125 @@
     body:not(.is-admin) .admin-only {
       display: none !important;
     }
+
+
+
+
+    /* スクロールバー装飾 */
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* カスタムマップピン（ステッカー風） */
+    .oshi-pin {
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22), 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+    .oshi-pin:hover, .oshi-pin.active {
+      box-shadow: 0 10px 22px rgba(124, 179, 5, 0.35), 0 4px 8px rgba(0, 0, 0, 0.18);
+    }
+    .oshi-pin .pin-badge {
+      background: #1e293b;
+    }
+
+    /* ズームボタン */
+    .leaflet-control-zoom a { color: #1e293b !important; }
+    .leaflet-control-zoom a:hover { background: #f4f9e8 !important; }
+
+    /* 投稿ボタン（ライム差し色） */
+    header a.bg-gradient-to-r,
+    header button.bg-gradient-to-r {
+      background-color: #7cb305 !important;
+    }
+
+
+    /* ==================== ナイトモード（逆カラー） ==================== */
+    body.dark-mode {
+      background: #0f172a !important;
+      color: #e2e8f0 !important;
+    }
+
+    /* ヘッダー・パネル・モーダル等の白背景をチャコールに */
+    body.dark-mode header,
+    body.dark-mode #sidePanel,
+    body.dark-mode #detailView,
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-white\/95,
+    body.dark-mode .bg-white\/90 {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+
+    /* 薄いグレー・ミント系の背景を一段暗めに */
+    body.dark-mode .bg-mint-50,
+    body.dark-mode .bg-mint-50\/50,
+    body.dark-mode .bg-pop-50,
+    body.dark-mode .bg-pop-50\/60,
+    body.dark-mode .bg-pop-50\/70,
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-100 {
+      background-color: #0f172a !important;
+    }
+
+    /* 枠線 */
+    body.dark-mode .border-mint-100,
+    body.dark-mode .border-pop-100,
+    body.dark-mode .border-pop-200,
+    body.dark-mode .border-slate-100,
+    body.dark-mode .border-slate-200 {
+      border-color: #334155 !important;
+    }
+
+    /* 文字色 */
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800,
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-pop-600,
+    body.dark-mode .text-pop-700 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-600,
+    body.dark-mode .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+
+    /* 入力欄・プルダウン */
+    body.dark-mode input,
+    body.dark-mode select {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+
+    /* ライム系の強調を見やすく */
+    body.dark-mode .text-mint-700,
+    body.dark-mode .text-mint-600 {
+      color: #a3e635 !important;
+    }
+    body.dark-mode .bg-mint-100 {
+      background-color: #2b440b !important;
+    }
+
+    /* SVGロゴの文字色を反転（T-POP / SPOTS MAP） */
+    body.dark-mode header svg text[fill="#0f172a"] {
+      fill: #f8fafc !important;
+    }
+    body.dark-mode header svg text[fill="#3f6212"] {
+      fill: #bef264 !important;
+    }
+
+    /* OpenStreetMap タイルをダーク化（色味を崩さず暗くする） */
+    body.dark-mode .leaflet-tile-pane {
+      filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.92);
+    }
+    body.dark-mode .leaflet-control-zoom a {
+      background-color: #1e293b !important;
+      color: #bef264 !important;
+    }
+    body.dark-mode .leaflet-control-zoom a:hover {
+      background-color: #334155 !important;
+    }
+
+
+
   </style>
 </head>
 <body class="h-[100dvh] w-screen flex flex-col text-slate-800 select-none md:select-auto">
@@ -165,13 +287,63 @@
   <!-- ヘッダー -->
   <header class="z-30 shrink-0 bg-white/90 backdrop-blur-md border-b-2 border-mint-100 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-10 h-10 rounded-2xl bg-mint-500 flex items-center justify-center text-white text-xl shadow-md shrink-0">
-        🗺️
-      </div>
+<h1 class="m-0 flex items-center shrink-0">
+  <span class="sr-only" data-i18n="appTitle">T-POP SPOTS MAP</span>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 48" class="h-10 sm:h-11 w-auto" fill="none" aria-hidden="true">
+    <!-- 角丸四角の中で光がはみ出さないようにクリップ -->
+    <defs>
+      <clipPath id="stage-clip">
+        <rect x="2" y="2" width="44" height="44" rx="14"/>
+      </clipPath>
+    </defs>
+
+    <!-- 左：チャコールバッジ（暗いステージ） -->
+    <rect x="2" y="2" width="44" height="44" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+
+    <!-- クリップされたスポットライトとマイク -->
+    <g clip-path="url(#stage-clip)">
+      <!-- スポットライトの光（斜め） -->
+      <polygon points="33,2 46,2 46,16 14,46 2,46 2,34" fill="#a3e635" opacity="0.16"/>
+      <polygon points="37,2 46,2 22,46 10,46" fill="#d9f99d" opacity="0.22"/>
+      
+      <!-- ステージの床のハイライト -->
+      <ellipse cx="22" cy="39" rx="11" ry="2.6" fill="#a3e635" opacity="0.25"/>
+      <ellipse cx="22" cy="39" rx="6.5" ry="1.5" fill="#d9f99d" opacity="0.5"/>
+
+      <!-- スタンドマイク -->
+      <g transform="rotate(-18 23 17)">
+        <rect x="19.8" y="10.5" width="6.4" height="10" rx="3.2" fill="#f8fafc"/>
+        <line x1="20.4" y1="14" x2="25.6" y2="14" stroke="#1e293b" stroke-width="0.9"/>
+        <line x1="20.4" y1="16.5" x2="25.6" y2="16.5" stroke="#1e293b" stroke-width="0.9"/>
+      </g>
+      <path d="M22.5 22 L22.5 38.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="22.5" cy="38.5" rx="5.5" ry="1.4" fill="#f8fafc"/>
+
+      <!-- キラキラ -->
+      <path d="M11 11 L12 13.5 L14.5 14.5 L12 15.5 L11 18 L10 15.5 L7.5 14.5 L10 13.5 Z" fill="#eab308"/>
+      <circle cx="36" cy="24" r="1.5" fill="#d9f99d"/>
+      <circle cx="13" cy="28" r="1.1" fill="#eab308"/>
+    </g>
+
+    <!-- バッジ枠線（光の上に重ねてクッキリさせる） -->
+    <rect x="2" y="2" width="44" height="44" rx="14" fill="none" stroke="#0f172a" stroke-width="2"/>
+
+    <!-- 右：テキスト -->
+    <text x="56" y="25" font-family="'Fredoka', 'Prompt', sans-serif" font-weight="700" font-size="22" fill="#0f172a" letter-spacing="0.5">
+      T-POP
+    </text>
+    <circle cx="129" cy="18" r="3" fill="#7cb305"/>
+    <text x="137" y="24" font-family="'Fredoka', 'Prompt', sans-serif" font-weight="700" font-size="13" fill="#3f6212" letter-spacing="1.2">
+      SPOTS MAP
+    </text>
+    <rect x="56" y="30" width="150" height="4" rx="2" fill="#e2e8f0"/>
+    <rect x="56" y="30" width="66" height="4" rx="2" fill="#7cb305"/>
+  </svg>
+</h1>
+
+
+
       <div class="min-w-0">
-        <h1 class="font-display font-bold text-base sm:text-lg leading-tight bg-gradient-to-r from-mint-600 to-pop-500 bg-clip-text text-transparent truncate" data-i18n="appTitle">
-          T-POP 聖地＆レポマップ(仮)
-        </h1>
         <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 truncate">
           <span id="dataSourceBadge" class="admin-only inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint-50 text-mint-600 border border-mint-200 truncate">
             ● 読込中...
@@ -193,6 +365,12 @@
         <!-- <option value="vi">VI Tiếng Việt</option> -->
         <!-- <option value="fil">FIL Filipino</option> -->
       </select>
+
+      <!-- ナイトモード切替 -->
+      <button id="themeToggleBtn" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode"
+        class="btn-pop w-9 h-9 rounded-full bg-pop-100 hover:bg-pop-200 border border-pop-200 text-pop-600 flex items-center justify-center text-base shrink-0" title="ナイトモード切替">
+        🌙
+      </button>
 
       <!-- データ連携・設定ボタン -->
       <button onclick="openModal('settingsModal')" class="admin-only btn-pop w-9 h-9 rounded-full bg-mint-50 hover:bg-mint-100 border-2 border-mint-200 text-mint-600 flex items-center justify-center text-base" title="データ連携＆設定">
@@ -492,6 +670,47 @@
     </div>
   </div>
 
+  <!-- ==================== モーダル：初回案内（工事中・免責事項） ==================== -->
+  <div id="noticeModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden border-4 border-pop-200 shadow-2xl animate-pop-in">
+      <div class="p-4 bg-pop-50 border-b border-pop-100 flex items-center justify-between">
+        <h2 class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <span>🚧</span><span data-i18n="noticeTitle">ご利用前のご案内（データ整備中）</span>
+        </h2>
+        <select onchange="setLang(this.value)" aria-label="Language" class="px-2 py-1 rounded-full bg-white border border-pop-200 text-pop-600 text-[11px] font-bold focus:outline-none cursor-pointer">
+          <option value="th">TH</option>
+          <option value="en">EN</option>
+          <option value="ja">JA</option>
+          <option value="ko">KO</option>
+          <option value="zh-TW">ZH</option>
+          <option value="id">ID</option>
+          <option value="pt">PT</option>
+        </select>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <p class="font-bold text-pop-700" data-i18n="noticeLead"></p>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
+          <li data-i18n="noticeItem1"></li>
+          <li data-i18n="noticeItem2"></li>
+          <li data-i18n="noticeItem3"></li>
+          <li data-i18n="noticeItem4"></li>
+          <li data-i18n="noticeItem5"></li>
+        </ul>
+      </div>
+      <div class="p-4 pt-2 border-t border-slate-100 bg-white space-y-2">
+        <button onclick="dismissNoticeModal()" class="btn-pop w-full py-2.5 rounded-xl bg-mint-500 hover:bg-mint-600 text-white font-bold text-sm shadow-md" data-i18n="noticeBtnOk">
+          OK（マップを見る）
+        </button>
+        <div class="flex justify-end pt-1">
+          <label class="inline-flex items-center gap-1 text-[10px] text-slate-300 hover:text-slate-400 cursor-pointer select-none">
+            <input id="noticeDontShow" type="checkbox" class="w-3 h-3 rounded opacity-60 accent-slate-400" />
+            <span data-i18n="noticeDontShow">次回から表示しない</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- トースト通知コンテナ -->
   <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -542,11 +761,11 @@
       if (box.classList.contains('hidden')) {
         box.innerHTML = `<iframe src="${safeUrl(embedUrl)}" class="w-full h-[460px] rounded-xl border border-slate-200 bg-white" loading="lazy" allowtransparency="true" allowfullscreen></iframe>`;
         box.classList.remove('hidden');
-        btn.textContent = '▲ プレビューを閉じる';
+        btn.textContent = t('btnHideSnsEmbed');
       } else {
         box.innerHTML = '';
         box.classList.add('hidden');
-        btn.textContent = '👁 SNSプレビューを表示';
+        btn.textContent = t('btnShowSnsEmbed');
       }
     }
 
@@ -622,6 +841,7 @@
         btnBangkok: '🏙️ バンコク', btnThailand: '🇹🇭 タイ全土', btnAll: '🌏 すべて表示',
         catAll: 'すべて', catArea: 'エリア', catVenue: '会場', catFood: 'グルメ・市場', catSpot: '聖地スポット',
         searchPlaceholder: 'スポット名・動画・セリフ・タイ語を検索...',
+        groupFilterPrefix: '🏷️ グループ・メンバー：',
         settingsTitle: 'データ連携＆設定', currentSource: '現在のデータ元',
         jsonPathLabel: 'エピソードJSONパス', csvUrlLabel: '公開スプレッドシート CSV URL (public_spots)', btnReload: '再読込',
         localFileLabel: '手元の data/10_spot_index.json を読込', dropHint: 'クリックまたはJSONファイルをドロップ',
@@ -634,9 +854,19 @@
         btnBack: '← 一覧へ', detailTabEp: '🎬 聖地・エピソード', detailTabFan: '💌 ファンレポ (SNS)',
         communitySpotBadge: '📍 SNS聖地情報',
         btnShowOrig: '原文を見る', btnHideOrig: '翻訳に戻す', btnOpenPocket: '翻訳ポケットで開く',
+        btnShowSnsEmbed: '📸 投稿をここで表示', btnHideSnsEmbed: '▲ 投稿を閉じる',
         btnEditCoord: '座標を編集（再配置）', btnPlacePin: '🗺️ 地図をタップしてピンを置く', btnInputCoord: '座標を入力',
         noResults: '該当するスポットが見つかりませんでした', noReports: 'まだファンレポがありません。「＋投稿する」から最初のレポを届けよう！',
-        approxBadge: '概略座標', openSns: 'SNSを開く ↗', openGmap: 'Googleマップ ↗'
+        approxBadge: '概略座標', openSns: 'SNSを開く ↗', openGmap: 'Googleマップ ↗',
+        noticeTitle: 'ご利用前のご案内（データ整備中）',
+        noticeLead: 'このマップは現在、工事中・データ整備中の非公式ファンサイトです。',
+        noticeItem1: '動画字幕からのAI自動抽出や投稿データを含んでおり、正確性・最新性は保証されません。',
+        noticeItem2: 'ピンが概略位置（おおよその場所）のものや、誤り・閉店・移転が含まれる場合があります。訪問前に必ずGoogleマップや公式情報をご確認ください。',
+        noticeItem3: '右上の「＋」ボタン（Googleフォーム）から、聖地情報やSNSレポを追加できます（確認後に反映されます）。',
+        noticeItem4: '個人宅や非公開の場所の投稿はご遠慮ください。誤情報の修正や掲載リンクの削除依頼は @persestranslate までご連絡ください。',
+        noticeItem5: 'アーティスト本人・所属事務所とは一切関係ありません。',
+        noticeBtnOk: 'OK（マップを見る）',
+        noticeDontShow: '次回から表示しない'
       },
       en: {
         appTitle: 'T-POP Spots Map',
@@ -646,6 +876,7 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Show All',
         catAll: 'All', catArea: 'Area', catVenue: 'Venue', catFood: 'Food & Market', catSpot: 'Spot',
         searchPlaceholder: 'Search spots, videos, quotes, Thai...',
+        groupFilterPrefix: '🏷️ Group / Member: ',
         settingsTitle: 'Data Sync & Settings', currentSource: 'Current Data Source',
         jsonPathLabel: 'Episode JSON Path', csvUrlLabel: 'Public Spreadsheet CSV URL (public_spots)', btnReload: 'Reload',
         localFileLabel: 'Load local data/10_spot_index.json', dropHint: 'Click or drop JSON file here',
@@ -658,9 +889,19 @@
         btnBack: '← Back', detailTabEp: '🎬 Spots & Episodes', detailTabFan: '💌 Fan Reports (SNS)',
         communitySpotBadge: '📍 SNS Spot Info',
         btnShowOrig: 'Show Original', btnHideOrig: 'Show Translation', btnOpenPocket: 'Open in Pocket',
+        btnShowSnsEmbed: '📸 Show post here', btnHideSnsEmbed: '▲ Close post',
         btnEditCoord: 'Edit Coordinates', btnPlacePin: '🗺️ Tap Map to Place Pin', btnInputCoord: 'Input Lat/Lng',
         noResults: 'No matching spots found', noReports: 'No fan reports yet. Be the first to post!',
-        approxBadge: 'Approx', openSns: 'Open SNS ↗', openGmap: 'Google Maps ↗'
+        approxBadge: 'Approx', openSns: 'Open SNS ↗', openGmap: 'Google Maps ↗',
+        noticeTitle: 'Notice (Work in Progress)',
+        noticeLead: 'This map is an unofficial fan-made site currently under construction.',
+        noticeItem1: 'Data includes AI-extracted info from video subtitles and fan submissions. Accuracy and freshness are not guaranteed.',
+        noticeItem2: 'Some pins show approximate locations, or may be outdated/closed/moved. Please verify on Google Maps or official sources before visiting.',
+        noticeItem3: 'You can submit spots or SNS reports via the "+" button (Google Form) at the top right. Submissions appear after review.',
+        noticeItem4: 'Do not submit private residences or non-public places. For corrections or removal requests, contact @persestranslate.',
+        noticeItem5: 'Not affiliated with any artist or agency.',
+        noticeBtnOk: 'OK (View Map)',
+        noticeDontShow: "Don't show again"
       },
       th: {
         appTitle: 'แผนที่ตามรอย T-POP & รีวิว',
@@ -670,14 +911,25 @@
         btnBangkok: '🏙️ กรุงเทพฯ', btnThailand: '🇹🇭 ทั่วไทย', btnAll: '🌏 แสดงทั้งหมด',
         catAll: 'ทั้งหมด', catArea: 'ย่าน/จังหวัด', catVenue: 'ฮอลล์/เวที', catFood: 'ของกิน/ตลาด', catSpot: 'จุดเช็กอิน',
         searchPlaceholder: 'ค้นหาชื่อสถานที่ คลิป บทพูด...',
+        groupFilterPrefix: '🏷️ วง/เมมเบอร์: ',
         settingsTitle: 'ตั้งค่าและเชื่อมต่อข้อมูล', currentSource: 'แหล่งข้อมูลปัจจุบัน',
         jsonPathLabel: 'พาธไฟล์ JSON ตอน', csvUrlLabel: 'URL CSV ของ Google Sheets (public_spots)', btnReload: 'โหลดใหม่',
         btnBack: '← กลับ', detailTabEp: '🎬 สถานที่/คลิป', detailTabFan: '💌 รีวิวแฟนคลับ',
         communitySpotBadge: '📍 ข้อมูลสถานที่จาก SNS',
         btnShowOrig: 'ดูต้นฉบับ', btnHideOrig: 'ดูคำแปล', btnOpenPocket: 'เปิดใน Pocket',
+        btnShowSnsEmbed: '📸 แสดงโพสต์ที่นี่', btnHideSnsEmbed: '▲ ปิดโพสต์',
         btnEditCoord: 'แก้ไขพิกัด', btnPlacePin: '🗺️ แตะแผนที่เพื่อปักหมุด', btnInputCoord: 'กรอกพิกัด',
         noResults: 'ไม่พบสถานที่ที่ค้นหา', noReports: 'ยังไม่มีรีวิวแฟนคลับ มาโพสต์คนแรกกันเลย!',
-        approxBadge: 'โดยประมาณ', openSns: 'เปิด SNS ↗', openGmap: 'Google Maps ↗'
+        approxBadge: 'โดยประมาณ', openSns: 'เปิด SNS ↗', openGmap: 'Google Maps ↗',
+        noticeTitle: 'คำชี้แจงก่อนใช้งาน (กำลังปรับปรุงข้อมูล)',
+        noticeLead: 'แผนที่นี้เป็นเว็บไซต์แฟนเมดไม่เป็นทางการที่กำลังอยู่ระหว่างการพัฒนาและรวบรวมข้อมูล',
+        noticeItem1: 'ข้อมูลมีส่วนที่ดึงอัตโนมัติด้วย AI จากซับไตเติลวิดีโอและข้อมูลจากผู้ใช้ จึงไม่รับรองความถูกต้องและความเป็นปัจจุบัน 100%',
+        noticeItem2: 'บางหมุดอาจเป็นพิกัดโดยประมาณ หรือร้านอาจปิด/ย้ายไปแล้ว กรุณาตรวจสอบกับ Google Maps หรือแหล่งข้อมูลทางการก่อนเดินทาง',
+        noticeItem3: 'สามารถส่งข้อมูลสถานที่หรือรีวิว SNS ได้ที่ปุ่ม "+" (Google Form) มุมขวาบน (จะแสดงผลหลังตรวจสอบแล้ว)',
+        noticeItem4: 'กรุณาอย่าส่งสถานที่ส่วนตัวหรือไม่เปิดเผยต่อสาธารณะ หากต้องการแก้ไขหรือลบข้อมูล กรุณาติดต่อ @persestranslate',
+        noticeItem5: 'ไม่มีส่วนเกี่ยวข้องกับศิลปินหรือต้นสังกัดแต่อย่างใด',
+        noticeBtnOk: 'ตกลง (ดูแผนที่)',
+        noticeDontShow: 'ไม่ต้องแสดงอีก'
       },
       ko: {
         appTitle: 'T-POP 성지 & 리포트 맵',
@@ -687,11 +939,22 @@
         btnBangkok: '🏙️ 방콕', btnThailand: '🇹🇭 태국 전체', btnAll: '🌏 전체 보기',
         catAll: '전체', catArea: '지역', catVenue: '공연장', catFood: '맛집·시장', catSpot: '성지',
         searchPlaceholder: '장소, 영상, 대사 검색...',
+        groupFilterPrefix: '🏷️ 그룹/멤버: ',
         btnBack: '← 목록으로', detailTabEp: '🎬 성지 & 에피소드', detailTabFan: '💌 팬 리포트 (SNS)',
         communitySpotBadge: '📍 SNS 성지 정보',
         btnShowOrig: '원문 보기', btnHideOrig: '번역 보기', btnOpenPocket: 'Pocket에서 열기',
+        btnShowSnsEmbed: '📸 여기서 게시물 보기', btnHideSnsEmbed: '▲ 게시물 닫기',
         noResults: '일치하는 장소가 없습니다', noReports: '아직 팬 리포트가 없습니다.',
-        approxBadge: '대략 위치', openSns: 'SNS 열기 ↗', openGmap: 'Google 지도 ↗'
+        approxBadge: '대략 위치', openSns: 'SNS 열기 ↗', openGmap: 'Google 지도 ↗',
+        noticeTitle: '이용 전 안내 (데이터 정비 중)',
+        noticeLead: '이 지도는 현재 데이터 정비 중인 비공식 팬 사이트입니다.',
+        noticeItem1: '영상 자막의 AI 자동 추출 및 팬 제보가 포함되어 있어 정확성과 최신성을 보장하지 않습니다.',
+        noticeItem2: '핀 위치가 대략적이거나 폐업·이전된 곳이 있을 수 있습니다. 방문 전 Google 지도나 공식 정보를 확인해 주세요.',
+        noticeItem3: '우측 상단 "+" 버튼(Google 폼)으로 성지 정보나 SNS 리포트를 제보할 수 있습니다 (검토 후 반영).',
+        noticeItem4: '개인 주택 등 비공개 장소 제보는 삼가 주세요. 수정·삭제 요청은 @persestranslate 로 연락해 주세요.',
+        noticeItem5: '아티스트 및 소속사와는 무관합니다.',
+        noticeBtnOk: '확인 (지도 보기)',
+        noticeDontShow: '다시 보지 않기'
       },
       id: {
         appTitle: 'Peta Spot T-POP',
@@ -701,10 +964,21 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Semua',
         catAll: 'Semua', catArea: 'Area', catVenue: 'Venue', catFood: 'Kuliner & Pasar', catSpot: 'Spot',
         searchPlaceholder: 'Cari spot, video, kutipan...',
+        groupFilterPrefix: '🏷️ Grup / Member: ',
         btnBack: '← Kembali', detailTabEp: '🎬 Spot & Episode', detailTabFan: '💌 Laporan Fan (SNS)',
         communitySpotBadge: '📍 Info Spot SNS',
+        btnShowSnsEmbed: '📸 Tampilkan postingan', btnHideSnsEmbed: '▲ Tutup postingan',
         noResults: 'Spot tidak ditemukan', noReports: 'Belum ada laporan fan.',
-        approxBadge: 'Perkiraan', openSns: 'Buka SNS ↗', openGmap: 'Google Maps ↗'
+        approxBadge: 'Perkiraan', openSns: 'Buka SNS ↗', openGmap: 'Google Maps ↗',
+        noticeTitle: 'Info (Dalam Pengembangan)',
+        noticeLead: 'Peta ini adalah situs buatan penggemar tidak resmi yang sedang dalam tahap pengembangan.',
+        noticeItem1: 'Data mencakup ekstraksi AI dari subtitle video dan kiriman penggemar. Akurasi dan pembaruan tidak dijamin.',
+        noticeItem2: 'Beberapa pin menunjukkan lokasi perkiraan, atau mungkin sudah tutup/pindah. Harap cek Google Maps atau info resmi sebelum berkunjung.',
+        noticeItem3: 'Anda dapat mengirim info spot atau laporan SNS melalui tombol "+" (Google Form) di kanan atas (tampil setelah ditinjau).',
+        noticeItem4: 'Dilarang mengirim lokasi pribadi atau non-publik. Untuk koreksi atau penghapusan, hubungi @persestranslate.',
+        noticeItem5: 'Tidak berafiliasi dengan artis atau agensi mana pun.',
+        noticeBtnOk: 'OK (Lihat Peta)',
+        noticeDontShow: 'Jangan tampilkan lagi'
       },
       pt: {
         appTitle: 'Mapa de Spots T-POP',
@@ -714,10 +988,21 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Tailândia', btnAll: '🌏 Ver Tudo',
         catAll: 'Todos', catArea: 'Área', catVenue: 'Local', catFood: 'Comida', catSpot: 'Spot',
         searchPlaceholder: 'Buscar locais, vídeos, falas...',
+        groupFilterPrefix: '🏷️ Grupo / Membro: ',
         btnBack: '← Voltar', detailTabEp: '🎬 Spots e Episódios', detailTabFan: '💌 Relatos de Fãs',
         communitySpotBadge: '📍 Info de Spot SNS',
+        btnShowSnsEmbed: '📸 Ver post aqui', btnHideSnsEmbed: '▲ Fechar post',
         noResults: 'Nenhum local encontrado', noReports: 'Ainda não há relatos de fãs.',
-        approxBadge: 'Aprox.', openSns: 'Abrir SNS ↗', openGmap: 'Google Maps ↗'
+        approxBadge: 'Aprox.', openSns: 'Abrir SNS ↗', openGmap: 'Google Maps ↗',
+        noticeTitle: 'Aviso (Em Construção)',
+        noticeLead: 'Este mapa é um site não oficial feito por fãs e está em fase de construção.',
+        noticeItem1: 'Os dados incluem informações extraídas por IA de legendas e envios de fãs. A precisão não é garantida.',
+        noticeItem2: 'Alguns pinos são aproximados ou podem estar fechados/alterados. Verifique no Google Maps antes de visitar.',
+        noticeItem3: 'Envie locais ou relatos de SNS pelo botão "+" (Google Form) no canto superior direito (exibido após revisão).',
+        noticeItem4: 'Não envie residências ou locais privados. Para correções ou remoções, contate @persestranslate.',
+        noticeItem5: 'Sem afiliação com artistas ou agências.',
+        noticeBtnOk: 'OK (Ver Mapa)',
+        noticeDontShow: 'Não mostrar novamente'
       },
       'zh-TW': {
         appTitle: 'T-POP 朝聖地圖',
@@ -727,11 +1012,22 @@
         btnBangkok: '🏙️ 曼谷', btnThailand: '🇹🇭 泰國全境', btnAll: '🌏 顯示全部',
         catAll: '全部', catArea: '區域', catVenue: '場館', catFood: '美食・市集', catSpot: '景點',
         searchPlaceholder: '搜尋地點、影片、台詞...',
+        groupFilterPrefix: '🏷️ 團體／成員：',
         btnBack: '← 返回清單', detailTabEp: '🎬 朝聖與影片片段', detailTabFan: '💌 粉絲心得 (SNS)',
         communitySpotBadge: '📍 SNS 朝聖資訊',
         btnShowOrig: '查看原文', btnHideOrig: '返回翻譯', btnOpenPocket: '在 Pocket 開啟',
+        btnShowSnsEmbed: '📸 在此顯示貼文', btnHideSnsEmbed: '▲ 關閉貼文',
         noResults: '找不到符合的地點', noReports: '目前尚無粉絲心得，快來分享第一筆吧！',
-        approxBadge: '約略位置', openSns: '開啟 SNS ↗', openGmap: 'Google 地圖 ↗'
+        approxBadge: '約略位置', openSns: '開啟 SNS ↗', openGmap: 'Google 地圖 ↗',
+        noticeTitle: '使用前說明（資料整理中）',
+        noticeLead: '本地圖為目前正在建置中的非官方粉絲網站。',
+        noticeItem1: '資料包含 AI 從影片字幕自動擷取的內容與粉絲投稿，無法保證完全正確或最新。',
+        noticeItem2: '部分圖釘為約略位置，或可能已歇業／搬遷。前往前請務必先以 Google 地圖或官方資訊確認。',
+        noticeItem3: '可透過右上角「＋」按鈕（Google 表單）投稿朝聖地點或 SNS 心得（審核後顯示）。',
+        noticeItem4: '請勿投稿私人住處或非公開場所。如需修正或移除連結，請聯繫 @persestranslate。',
+        noticeItem5: '本網站與藝人及經紀公司無任何關聯。',
+        noticeBtnOk: 'OK（瀏覽地圖）',
+        noticeDontShow: '下次不再顯示'
       },
       vi: {
         appTitle: 'Bản đồ Địa điểm T-POP',
@@ -741,10 +1037,21 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thái Lan', btnAll: '🌏 Tất cả',
         catAll: 'Tất cả', catArea: 'Khu vực', catVenue: 'Địa điểm', catFood: 'Ẩm thực', catSpot: 'Điểm check-in',
         searchPlaceholder: 'Tìm địa điểm, video, lời thoại...',
+        groupFilterPrefix: '🏷️ Nhóm / Thành viên: ',
         btnBack: '← Quay lại', detailTabEp: '🎬 Địa điểm & Tập', detailTabFan: '💌 Review fan (SNS)',
         communitySpotBadge: '📍 Thông tin SNS',
+        btnShowSnsEmbed: '📸 Hiện bài viết tại đây', btnHideSnsEmbed: '▲ Đóng bài viết',
         noResults: 'Không tìm thấy địa điểm phù hợp', noReports: 'Chưa có review nào từ fan.',
-        approxBadge: 'Gần đúng', openSns: 'Mở SNS ↗', openGmap: 'Google Maps ↗'
+        approxBadge: 'Gần đúng', openSns: 'Mở SNS ↗', openGmap: 'Google Maps ↗',
+        noticeTitle: 'Lưu ý (Đang cập nhật dữ liệu)',
+        noticeLead: 'Bản đồ này là trang web không chính thức do fan tạo và đang trong quá trình hoàn thiện.',
+        noticeItem1: 'Dữ liệu bao gồm thông tin trích xuất bằng AI từ phụ đề video và đóng góp của fan. Độ chính xác và tính cập nhật không được đảm bảo.',
+        noticeItem2: 'Một số ghim chỉ là vị trí gần đúng hoặc có thể đã đóng cửa/chuyển địa điểm. Vui lòng kiểm tra Google Maps trước khi ghé thăm.',
+        noticeItem3: 'Bạn có thể gửi địa điểm hoặc review SNS qua nút "+" (Google Form) ở góc trên bên phải (hiển thị sau khi duyệt).',
+        noticeItem4: 'Không gửi nhà riêng hoặc nơi không công khai. Để chỉnh sửa hoặc yêu cầu xóa, vui lòng liên hệ @persestranslate.',
+        noticeItem5: 'Không liên kết với bất kỳ nghệ sĩ hay công ty quản lý nào.',
+        noticeBtnOk: 'OK (Xem bản đồ)',
+        noticeDontShow: 'Không hiển thị lại'
       },
       fil: {
         appTitle: 'T-POP Spots Map',
@@ -754,10 +1061,21 @@
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Lahat',
         catAll: 'Lahat', catArea: 'Lugar', catVenue: 'Venue', catFood: 'Pagkain', catSpot: 'Spot',
         searchPlaceholder: 'Maghanap ng spot, video, linya...',
+        groupFilterPrefix: '🏷️ Grupo / Miyembro: ',
         btnBack: '← Bumalik', detailTabEp: '🎬 Spots at Episodes', detailTabFan: '💌 Ulat ng Fans (SNS)',
         communitySpotBadge: '📍 Impormasyon sa SNS',
+        btnShowSnsEmbed: '📸 Ipakita ang post dito', btnHideSnsEmbed: '▲ Isara ang post',
         noResults: 'Walang nahanap na spot', noReports: 'Wala pang ulat ng fans.',
-        approxBadge: 'Tinatayang lokasyon', openSns: 'Buksan ang SNS ↗', openGmap: 'Google Maps ↗'
+        approxBadge: 'Tinatayang lokasyon', openSns: 'Buksan ang SNS ↗', openGmap: 'Google Maps ↗',
+        noticeTitle: 'Paalala (Inaayos pa)',
+        noticeLead: 'Ang mapang ito ay hindi opisyal na fan-made site na kasalukuyang ginagawa.',
+        noticeItem1: 'Kasama sa datos ang AI-extracted na impormasyon mula sa subtitle ng video at mga ambag ng fans. Hindi garantisado ang pagiging tumpak nito.',
+        noticeItem2: 'Ang ilang pin ay tinatayang lokasyon lamang o maaaring sarado/lumipat na. Mangyaring mag-check sa Google Maps bago pumunta.',
+        noticeItem3: 'Maaari kang mag-submit ng spot o SNS report sa "+" button (Google Form) sa kanang itaas (lalabas pagkatapos i-review).',
+        noticeItem4: 'Huwag mag-submit ng pribadong tirahan o hindi pampublikong lugar. Para sa pagwawasto o pag-alis, kontakin ang @persestranslate.',
+        noticeItem5: 'Walang kaugnayan sa sinumang artist o ahensya.',
+        noticeBtnOk: 'OK (Tingnan ang Mapa)',
+        noticeDontShow: 'Huwag nang ipakita ulit'
       }
     };
 
@@ -776,10 +1094,10 @@
     const UNMAPPED_NOTES = {};
 
     const CATEGORY_META = {
-      area:  { emoji: '🏙️', bg: 'bg-mint-100', border: 'border-mint-400', text: 'text-mint-700', pinBg: '#d1fae5', labelKey: 'catArea' },
-      venue: { emoji: '🎤', bg: 'bg-pop-100', border: 'border-pop-400', text: 'text-pop-700', pinBg: '#fce7f3', labelKey: 'catVenue' },
+      area:  { emoji: '🏙️', bg: 'bg-mint-100', border: 'border-mint-400', text: 'text-mint-700', pinBg: '#e9f5c8', labelKey: 'catArea' },
+      venue: { emoji: '🎤', bg: 'bg-pop-100', border: 'border-pop-400', text: 'text-pop-600', pinBg: '#e2e8f0', labelKey: 'catVenue' },
       food:  { emoji: '🍜', bg: 'bg-sunny-100', border: 'border-sunny-400', text: 'text-amber-700', pinBg: '#fef9c3', labelKey: 'catFood' },
-      spot:  { emoji: '✨', bg: 'bg-purple-100', border: 'border-purple-400', text: 'text-purple-700', pinBg: '#f3e8ff', labelKey: 'catSpot' }
+      spot:  { emoji: '✨', bg: 'bg-slate-100', border: 'border-slate-300', text: 'text-slate-700', pinBg: '#f1f5f9', labelKey: 'catSpot' }
     };
 
     // 初期ファンSNSレポサンプル
@@ -1269,11 +1587,11 @@
       document.querySelectorAll('[data-i18n]').forEach(el => {
         el.textContent = t(el.getAttribute('data-i18n'));
       });
+      document.querySelectorAll('select[aria-label="Language"]').forEach(sel => {
+        if (sel.value !== state.lang) sel.value = state.lang;
+      });
       const searchEl = document.getElementById('searchInput');
       if (searchEl) searchEl.placeholder = t('searchPlaceholder');
-
-      const langSel = document.getElementById('langSelect');
-      if (langSel && langSel.value !== state.lang) langSel.value = state.lang;
 
       const tabMapped = document.getElementById('tabMapped');
       const tabUnmapped = document.getElementById('tabUnmapped');
@@ -1295,7 +1613,7 @@
       gBar.innerHTML = `
         <select onchange="state.groupFilter=this.value; renderAll();" aria-label="グループ・メンバー絞り込み"
           class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs font-bold text-slate-700 cursor-pointer">
-          <option value="ALL" ${state.groupFilter === 'ALL' ? 'selected' : ''}>🏷️ グループ・メンバー：${escapeHtml(t('catAll'))}</option>
+          <option value="ALL" ${state.groupFilter === 'ALL' ? 'selected' : ''}>${escapeHtml(t('groupFilterPrefix'))}${escapeHtml(t('catAll'))}</option>
           ${tags.map(tag => `<option value="${escapeHtml(tag)}" ${state.groupFilter === tag ? 'selected' : ''}>${escapeHtml(tag)}</option>`).join('')}
         </select>
       `;
@@ -1414,7 +1732,7 @@
                 <button onclick="startPlacementMode('${escapeHtml(target)}')" class="btn-pop flex-1 py-1.5 px-2.5 rounded-xl bg-pop-500 hover:bg-pop-600 text-white text-[11px] font-bold shadow-sm">
                   ${t('btnPlacePin')}
                 </button>
-                <button onclick="openCoordModal('${escapeHtml(target)}')" class="admin-only btn-pop px-2.5 py-1 rounded-full bg-sunny-100 border border-sunny-300 text-[11px] font-bold text-amber-800 hover:bg-sunny-200">
+                <button onclick="openCoordModal('${escapeHtml(target)}')" class="btn-pop px-2.5 py-1 rounded-full bg-sunny-100 border border-sunny-300 text-[11px] font-bold text-amber-800 hover:bg-sunny-200">
                   ${t('btnEditCoord')}
                 </button>
                 ${firstEp ? `<a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="btn-pop py-1.5 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px] font-bold">▶ ${escapeHtml(firstEp.timestamp)}</a>` : ''}
@@ -1469,7 +1787,7 @@
       document.getElementById('detailHeader').innerHTML = `
         <div class="flex items-center justify-between gap-2 mb-2">
           <button onclick="backToList()" class="btn-pop px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">${t('btnBack')}</button>
-          <button onclick="openCoordModal('${escapeHtml(target)}')" class="btn-pop px-2.5 py-1 rounded-full bg-sunny-100 border border-sunny-300 text-[11px] font-bold text-amber-800 hover:bg-sunny-200">✏️ ${t('btnEditCoord')}</button>
+          <button onclick="openCoordModal('${escapeHtml(target)}')" class="admin-only btn-pop px-2.5 py-1 rounded-full bg-sunny-100 border border-sunny-300 text-[11px] font-bold text-amber-800 hover:bg-sunny-200">✏️ ${t('btnEditCoord')}</button>
         </div>
         <div class="flex items-center gap-2.5">
           <span class="w-11 h-11 rounded-2xl ${meta.bg} flex items-center justify-center text-2xl shrink-0 border border-white shadow-sm">${meta.emoji}</span>
@@ -1548,7 +1866,7 @@
               ${embedUrl ? `
                 <div>
                   <button type="button" onclick="event.stopPropagation(); toggleSnsEmbed('${escapeHtml(embedBoxId)}', '${escapeHtml(embedUrl)}', this)" class="px-2.5 py-1 rounded-full bg-white hover:bg-pop-50 text-pop-600 border border-pop-200 text-[10px] font-bold">
-                    👁 SNSプレビューを表示
+                    ${t('btnShowSnsEmbed')}
                   </button>
                   <div id="${escapeHtml(embedBoxId)}" class="hidden mt-2"></div>
                 </div>
@@ -1848,12 +2166,43 @@
 
     // 起動
     window.addEventListener('DOMContentLoaded', () => {
+      applyDarkMode(localStorage.getItem(STORAGE_KEY_DARK) === '1'); // ★追加
       document.body.classList.toggle('is-admin', state.isAdmin);
       if (!state.isAdmin) state.sidebarTab = 'mapped';
       initMap();
       setupDropZone();
       bootData();
+      maybeShowNoticeModal();
     });
+
+
+    const STORAGE_KEY_NOTICE_HIDE = 'tpop_map_notice_hide_v1';
+    const STORAGE_KEY_DARK = 'tpop_map_dark_mode_v1';
+
+    function applyDarkMode(isDark) {
+      document.body.classList.toggle('dark-mode', isDark);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleDarkMode() {
+      const next = !document.body.classList.contains('dark-mode');
+      localStorage.setItem(STORAGE_KEY_DARK, next ? '1' : '0');
+      applyDarkMode(next);
+    }
+
+    function maybeShowNoticeModal() {
+      if (localStorage.getItem(STORAGE_KEY_NOTICE_HIDE) === '1') return;
+      openModal('noticeModal');
+    }
+
+    function dismissNoticeModal() {
+      if (document.getElementById('noticeDontShow')?.checked) {
+        localStorage.setItem(STORAGE_KEY_NOTICE_HIDE, '1');
+      }
+      closeModal('noticeModal');
+    }
+
   </script>
 </body>
 </html>

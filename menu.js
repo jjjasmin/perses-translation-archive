@@ -9,8 +9,9 @@
         { href: 'videoslist.html', label: 'VIDEOS LIST', icon: '🎥' },
         { href: 'episodes.html', label: 'EPISODES LIST', icon: '📋' },
         { href: 'links.html', label: 'X TAG LIST', icon: '🏷️' },
+        { href: 'tpop-spots-map.html', label: 'T-POP Spots Map ', icon: '🗺' },
         { href: 'sns.html', label: 'SNS translation', icon: '🌐' },
-        { href: 'https://lit.link/ming_pieces', label: 'SITE MAP', icon: '🗺️' },
+        { href: 'https://lit.link/ming_pieces', label: 'SITE MAP', icon: '🔗' },
     ];
 
     // サブメニュー項目（PCアコーディオン ＆ スマホボトムシート）
