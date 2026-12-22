@@ -6,7 +6,7 @@
     const MAIN_ITEMS = [
         { action: 'search', label: 'SEARCH', icon: '🔍' },
         { href: 'index.html', label: 'HOME', icon: '🏠' },
-        { href: 'videoslist.html', label: 'VIDEOS LIST', icon: '🎥' },
+        { href: 'videos_list.html', label: 'VIDEOS LIST', icon: '🎥' },
         { href: 'episodes.html', label: 'EPISODES LIST', icon: '📋' },
         { href: 'links.html', label: 'X TAG LIST', icon: '🏷️' },
         { href: 'tpop-spots-map.html', label: 'T-POP Spots Map ', icon: '🗺' },
