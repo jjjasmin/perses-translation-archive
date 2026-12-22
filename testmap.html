@@ -799,6 +799,7 @@
       selectedTarget: null,
       groupFilter: 'ALL',
       catFilter: 'ALL',
+      memberGroupTags: {},
       jsonPath: 'data/10_spot_index.json',
       csvUrl: localStorage.getItem(STORAGE_KEY_CSV) || DEFAULT_PUBLIC_CSV_URL,
       csvStatusLabel: '',
@@ -927,6 +928,25 @@
     async function bootData() {
       try {
         const cRes = await fetch('data/place_coords.json');
+        try {
+          const tRes = await fetch('data/tags.json', { cache: 'no-store' });
+          if (tRes.ok) {
+            const tData = await tRes.json();
+            const rawGroups = tData?.['MEMBERS/GROUPS'];
+            if (rawGroups && typeof rawGroups === 'object') {
+              const cleaned = {};
+              for (const [tag, keywords] of Object.entries(rawGroups)) {
+                const list = Array.isArray(keywords)
+                  ? [...new Set(keywords.map(k => String(k || '').trim().toLowerCase()).filter(Boolean))]
+                  : [];
+                cleaned[tag] = list;
+              }
+              state.memberGroupTags = cleaned;
+            }
+          }
+        } catch (err) {
+          console.warn('tags.json 読込スキップ:', err);
+        }
         if (cRes.ok) {
           const cData = await cRes.json();
           if (cData && typeof cData === 'object') {
@@ -1183,7 +1203,15 @@
         if (!entry || entry.category !== state.catFilter) return false;
       }
       if (state.groupFilter !== 'ALL') {
-        const hasTag = eps.some(ep => detectTags(ep).includes(state.groupFilter));
+        const selectedKey = state.groupFilter;
+        const normalizedTag = selectedKey.replace(/^#/, '').trim().toLowerCase();
+        const keywords = state.memberGroupTags[selectedKey] || [];
+        const hasTag = eps.some(ep => {
+          const detected = detectTags(ep).map(x => String(x).trim().toLowerCase());
+          if (detected.includes(normalizedTag)) return true;
+          const textPool = [ep.group || '', ...(ep.members || []), ep.original_title || ''].join(' ').toLowerCase();
+          return keywords.some(kw => textPool.includes(kw));
+        });
         if (!hasTag) return false;
       }
       if (q) {
@@ -1253,13 +1281,17 @@
     }
 
     function renderFilterBars() {
-      const tags = getAllAvailableTags();
+      const mgKeys = Object.keys(state.memberGroupTags);
+      const tags = mgKeys.length > 0
+        ? mgKeys
+        : getAllAvailableTags().map(tag => (tag.startsWith('#') ? tag : `#${tag}`));
+
       const gBar = document.getElementById('groupFilterBar');
       gBar.innerHTML = `
         <select onchange="state.groupFilter=this.value; renderAll();" aria-label="グループ・メンバー絞り込み"
           class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs font-bold text-slate-700 cursor-pointer">
           <option value="ALL" ${state.groupFilter === 'ALL' ? 'selected' : ''}>🏷️ グループ・メンバー：${escapeHtml(t('catAll'))}</option>
-          ${tags.map(tag => `<option value="${escapeHtml(tag)}" ${state.groupFilter === tag ? 'selected' : ''}>#${escapeHtml(tag)}</option>`).join('')}
+          ${tags.map(tag => `<option value="${escapeHtml(tag)}" ${state.groupFilter === tag ? 'selected' : ''}>${escapeHtml(tag)}</option>`).join('')}
         </select>
       `;
 
