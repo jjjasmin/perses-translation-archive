@@ -46,6 +46,11 @@ TRANSCRIPTS_DIR = "../data/transcripts"
 VIDEOS_JSON_PATH = "../data/videos.json"
 STATUS_FILE_PATH = "../pipeline_status.json"
 OUTPUT_JSON_PATH = "../data/10_spot_index.json"
+TAGS_JSON_PATH = "../data/tags.json"
+
+EXCLUDED_GROUP_TAGS = {"#GNEST"}
+EXCLUDED_MEMBER_TAGS = {"#OTHERS/GUESTS"}
+PERSES_ALLOWED_MEMBERS = {"Jung", "Nay", "Krittin", "Palm", "Pluggy"}
 
 # === モデル・レート制限設定 ===
 MODEL_NAME = "gemini-3.5-flash-lite"
@@ -260,6 +265,56 @@ def clean_str_list(val):
             out.append(s)
     return out
 
+# ============================================================
+# tags.json による group / members 判定
+# ============================================================
+def load_member_group_rules(path=TAGS_JSON_PATH):
+    """tags.json の GROUPS / MEMBERS をそのまま読み込んで返す"""
+    raw = load_json(path, {})
+    if not isinstance(raw, dict):
+        return {}, {}
+
+    def _clean_section(section, excluded):
+        rules = {}
+        if not isinstance(section, dict):
+            return rules
+        for tag, keywords in section.items():
+            if tag in excluded or not isinstance(keywords, list):
+                continue
+            # 空文字だけ除外し、"#iZ" のような前後空白付きキーワードは保持する
+            valid_kws = [str(kw).lower() for kw in keywords if isinstance(kw, str) and kw.strip()]
+            if valid_kws:
+                rules[tag.lstrip("#")] = valid_kws
+        return rules
+
+    group_rules = _clean_section(raw.get("GROUPS", {}), EXCLUDED_GROUP_TAGS)
+    member_rules = _clean_section(raw.get("MEMBERS", {}), EXCLUDED_MEMBER_TAGS)
+    return group_rules, member_rules
+
+
+def resolve_group_str(original_title, group_rules):
+    """original_title から group 文字列を確定（複数ヒット時はカンマ区切り）"""
+    target = str(original_title or "").lower()
+    if not target or not group_rules:
+        return ""
+    found = [name for name, kws in group_rules.items() if any(kw in target for kw in kws)]
+    return ", ".join(found)
+
+
+def resolve_members_list(original_title, group_name, raw_members, member_rules):
+    """PERSES の場合はタイトル一致＋許可リストでフィルタし、それ以外は整形して返す"""
+    cleaned = clean_str_list(raw_members)
+    if "PERSES" not in group_name:
+        return cleaned
+
+    target = str(original_title or "").lower()
+    title_members = [
+        name.capitalize()
+        for name, kws in member_rules.items()
+        if any(kw in target for kw in kws)
+    ]
+    filtered = [m for m in cleaned if m in PERSES_ALLOWED_MEMBERS]
+    return clean_str_list(title_members + filtered)
 
 # ============================================================
 # 重複排除（英語ハブ向け：単語トークン集合 Jaccard / Overlap）
@@ -848,7 +903,7 @@ Extract ONLY concrete, worthwhile items for the specified categories from the ti
 """
 
 
-def build_spot_record(raw_ep, meta_map, items_map, allowed_themes):
+def build_spot_record(raw_ep, meta_map, items_map, allowed_themes, group_rules=None, member_rules=None):
     if not isinstance(raw_ep, dict):
         return None
 
@@ -896,8 +951,16 @@ def build_spot_record(raw_ep, meta_map, items_map, allowed_themes):
 
     meta = meta_map[vid]
     chosen_start = items[start_id]["start"]
-    group = re.sub(r"\s+", " ", str(raw_ep.get("group") or "")).strip()
-    members = clean_str_list(raw_ep.get("members", []))
+    if group_rules:
+        group = resolve_group_str(meta["original_title"], group_rules)
+    else:
+        group = re.sub(r"\s+", " ", str(raw_ep.get("group") or "")).strip()
+
+    raw_members = raw_ep.get("members", [])
+    if member_rules:
+        members = resolve_members_list(meta["original_title"], group, raw_members, member_rules)
+    else:
+        members = clean_str_list(raw_members)
     location_area = re.sub(r"\s+", " ", str(raw_ep.get("location_area") or "")).strip()
     target_native = re.sub(r"\s+", " ", str(raw_ep.get("target_native") or "")).strip()
 
@@ -954,7 +1017,7 @@ def pack_entries_into_batches(entries, max_chars=PACK_CHAR_LIMIT):
     return batches
 
 
-def process_batch_with_fallback(batch_entries, theme_keys):
+def process_batch_with_fallback(batch_entries, theme_keys, group_rules=None, member_rules=None):
     batch_text = "\n\n".join(e["block"] for e in batch_entries)
     raw_spots = extract_spots_from_text(batch_text, theme_keys)
 
@@ -962,8 +1025,8 @@ def process_batch_with_fallback(batch_entries, theme_keys):
         if len(batch_entries) > 1:
             mid = len(batch_entries) // 2
             print(f"  ⚠️ JSON解析に失敗したため、バッチを {mid}本 / {len(batch_entries) - mid}本 に分割して再試行します...")
-            ok_l, sp_l = process_batch_with_fallback(batch_entries[:mid], theme_keys)
-            ok_r, sp_r = process_batch_with_fallback(batch_entries[mid:], theme_keys)
+            ok_l, sp_l = process_batch_with_fallback(batch_entries[:mid], theme_keys, group_rules, member_rules)
+            ok_r, sp_r = process_batch_with_fallback(batch_entries[mid:], theme_keys, group_rules, member_rules)
             return ok_l | ok_r, sp_l + sp_r
         vid = batch_entries[0]["vid"]
         print(f"  ⚠️ [{vid}] の抽出またはJSONパースに失敗しました（次回再試行対象）。")
@@ -975,14 +1038,14 @@ def process_batch_with_fallback(batch_entries, theme_keys):
 
     valid = []
     for raw_sp in raw_spots:
-        rec = build_spot_record(raw_sp, meta_map, items_map, allowed)
+        rec = build_spot_record(raw_sp, meta_map, items_map, allowed, group_rules, member_rules)
         if rec:
             valid.append(rec)
 
     return {e["vid"] for e in batch_entries}, valid
 
 
-def process_long_video(entry, theme_keys):
+def process_long_video(entry, theme_keys, group_rules=None, member_rules=None):
     vid = entry["vid"]
     meta = entry["meta"]
     items = entry["items"]
@@ -1005,7 +1068,7 @@ def process_long_video(entry, theme_keys):
             all_ok = False
             continue
         for raw_sp in raw_spots:
-            rec = build_spot_record(raw_sp, meta_map, items_map, allowed)
+            rec = build_spot_record(raw_sp, meta_map, items_map, allowed, group_rules, member_rules)
             if rec:
                 valid.append(rec)
 
@@ -1158,8 +1221,15 @@ def translate_missing_i18n(index_data, langs, dry_run=False):
 # ============================================================
 # --clean（API消費ゼロの整形・重複排除）
 # ============================================================
-def clean_existing_index(index_data):
-    stats = {"fixed_key": 0, "fixed_date": 0, "fixed_id": 0, "deduped": 0}
+def clean_existing_index(index_data, group_rules=None, member_rules=None):
+    stats = {
+        "fixed_key": 0,
+        "fixed_date": 0,
+        "fixed_group": 0,
+        "fixed_members": 0,
+        "fixed_id": 0,
+        "deduped": 0,
+    }
     by_vid = defaultdict(list)
 
     for sp in index_data["spots"]:
@@ -1180,6 +1250,21 @@ def clean_existing_index(index_data):
             rec["i18n"] = {}
         if not isinstance(rec.get("members"), list):
             rec["members"] = []
+
+        if group_rules:
+            orig_title = rec.get("original_title", "")
+            old_group = str(rec.get("group") or "")
+            new_group = resolve_group_str(orig_title, group_rules)
+            if new_group != old_group:
+                rec["group"] = new_group
+                stats["fixed_group"] += 1
+
+            if member_rules:
+                old_members = rec.get("members", [])
+                new_members = resolve_members_list(orig_title, new_group, old_members, member_rules)
+                if new_members != old_members:
+                    rec["members"] = new_members
+                    stats["fixed_members"] += 1
 
         by_vid[rec.get("video_id")].append(rec)
 
@@ -1223,16 +1308,18 @@ def parse_args():
 def main():
     args = parse_args()
     index_data = load_spot_index(OUTPUT_JSON_PATH)
+    group_rules, member_rules = load_member_group_rules(TAGS_JSON_PATH)
 
     if args.clean:
         before = len(index_data["spots"])
         print(f"🧹 既存データ整形開始: {OUTPUT_JSON_PATH} ({before}件)")
-        stats = clean_existing_index(index_data)
+        stats = clean_existing_index(index_data, group_rules, member_rules)
         save_spot_index(OUTPUT_JSON_PATH, index_data)
         after = len(index_data["spots"])
         print(
             f"✅ 完了: {before}件 → {after}件 "
             f"(target_key修正: {stats['fixed_key']} / 日付修正: {stats['fixed_date']} / "
+            f"group修正: {stats['fixed_group']} / members修正: {stats['fixed_members']} / "
             f"ID補正: {stats['fixed_id']} / 重複統合: {stats['deduped']})"
         )
         return
@@ -1436,7 +1523,9 @@ def main():
             )
             print(f"   動画ID: {vids_preview}")
 
-            succeeded_vids, new_spots = process_batch_with_fallback(batch_entries, theme_keys)
+            succeeded_vids, new_spots = process_batch_with_fallback(
+                batch_entries, theme_keys, group_rules, member_rules
+            )
             if succeeded_vids:
                 upgraded_now = {
                     e["vid"] for e in batch_entries
@@ -1466,7 +1555,9 @@ def main():
 
         for entry in long_entries:
             theme_keys = list(entry["missing"])
-            all_ok, new_spots = process_long_video(entry, theme_keys)
+            all_ok, new_spots = process_long_video(
+                entry, theme_keys, group_rules, member_rules
+            )
             if all_ok and entry["is_upgrade"]:
                 spots_list = [sp for sp in spots_list if sp.get("video_id") != entry["vid"]]
 

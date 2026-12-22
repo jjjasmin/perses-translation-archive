@@ -1255,15 +1255,22 @@
           const tRes = await fetch('data/tags.json', { cache: 'no-store' });
           if (tRes.ok) {
             const tData = await tRes.json();
-            const rawGroups = tData?.['MEMBERS/GROUPS'];
-            if (rawGroups && typeof rawGroups === 'object') {
-              const cleaned = {};
-              for (const [tag, keywords] of Object.entries(rawGroups)) {
+            const excludedTags = new Set(['#GNEST', '#OTHERS/GUESTS']);
+            const rawSections = [tData?.GROUPS, tData?.MEMBERS];
+            const cleaned = {};
+
+            for (const section of rawSections) {
+              if (!section || typeof section !== 'object') continue;
+              for (const [tag, keywords] of Object.entries(section)) {
+                if (excludedTags.has(tag)) continue;
                 const list = Array.isArray(keywords)
                   ? [...new Set(keywords.map(k => String(k || '').trim().toLowerCase()).filter(Boolean))]
                   : [];
                 cleaned[tag] = list;
               }
+            }
+
+            if (Object.keys(cleaned).length > 0) {
               state.memberGroupTags = cleaned;
             }
           }
