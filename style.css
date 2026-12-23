@@ -51,7 +51,7 @@
 
     body.dark-mode .layout-btn.active,
     body.dark-mode .pink-btn.active {
-      background: #007bff;
+      background: #3B82F6;
       color: #ffffff;
       border-color: #0056b3;
     }
@@ -128,7 +128,7 @@
     }
 
     body.dark-mode .keyword-chip:hover {
-      background-color: #007bff;
+      background-color: #3B82F6;
       color: #ffffff;
     }
 
@@ -219,16 +219,16 @@
     .layout-btn:hover,
     .pink-btn:hover {
       background-color: #fff0f5;
-      color: #ff7597;
-      border-color: #ff7597;
+      color: #E06D53;
+      border-color: #E06D53;
       transform: translateY(-1px);
     }
 
     .layout-btn.active,
     .pink-btn.active {
-      background-color: #ff7597;
+      background-color: #E06D53;
       color: #ffffff;
-      border-color: #ff7597;
+      border-color: #E06D53;
       box-shadow: 0 2px 6px rgba(255, 117, 151, 0.3);
     }
 
@@ -437,7 +437,7 @@
     }
 
     .transcript-card.active {
-      border-left: 4px solid #007bff;
+      border-left: 4px solid #3B82F6;
       background-color: #e8f0fe;
     }
 
@@ -464,7 +464,7 @@
     .dict-word {
       cursor: pointer;
       margin: 0 2px;
-      border-bottom: 1.5px dotted #007bff;
+      border-bottom: 1.5px dotted #3B82F6;
       border-radius: 3px;
       transition: all 0.15s ease;
       display: inline-block;
@@ -584,7 +584,7 @@ body.dark-mode .search-clear-btn:hover {
     .search-btn {
       padding: 4px 10px;
       font-size: 0.8rem;
-      background-color: #007bff;
+      background-color: #3B82F6;
       color: #fff;
       border: none;
       border-radius: 4px;
@@ -624,7 +624,7 @@ body.dark-mode .search-clear-btn:hover {
       font-size: 0.72rem;
       padding: 2px 6px;
       background: #eef2f5;
-      color: #007bff;
+      color: #3B82F6;
       border: 1px solid #d0e1f9;
       border-radius: 12px;
       cursor: pointer;
@@ -634,9 +634,9 @@ body.dark-mode .search-clear-btn:hover {
     }
 
     .keyword-chip:hover {
-      background: #007bff;
+      background: #3B82F6;
       color: #ffffff;
-      border-color: #007bff;
+      border-color: #3B82F6;
     }
 
     .video-grid {
@@ -665,7 +665,7 @@ body.dark-mode .search-clear-btn:hover {
     }
 
     .video-item.active {
-      border-color: #007bff;
+      border-color: #3B82F6;
       background-color: #e8f0fe;
     }
 
@@ -699,7 +699,7 @@ body.dark-mode .search-clear-btn:hover {
 
     .video-keywords {
       font-size: 0.72rem;
-      color: #007bff;
+      color: #3B82F6;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -718,7 +718,7 @@ body.dark-mode .search-clear-btn:hover {
     .playing-badge {
       display: none;
       font-size: 0.7rem;
-      color: #007bff;
+      color: #3B82F6;
       font-weight: bold;
     }
 
@@ -809,7 +809,7 @@ body.dark-mode .search-clear-btn:hover {
        .exit-fullscreen-btn:hover,
        .sub-ctrl-btn:hover {
          background: rgba(0, 123, 255, 0.9);
-         border-color: #007bff;
+         border-color: #3B82F6;
          color: #ffffff;
        }
 
@@ -827,13 +827,13 @@ body.dark-mode .search-clear-btn:hover {
     }
 
     .sub-ctrl-btn:hover {
-      background: #007bff;
-      border-color: #007bff;
+      background: #3B82F6;
+      border-color: #3B82F6;
     }
 
     /* ON / OFF ボタンのアクティブ状態表記 */
     .sub-ctrl-btn.active {
-      background: #007bff;
+      background: #3B82F6;
       border-color: #0056b3;
     }
 
@@ -905,7 +905,7 @@ body.dark-mode .search-clear-btn:hover {
       max-width: 60% !important; /* 中央60%の幅に制限して見切れを防止 */
       margin: 0 auto;
       background: rgba(0, 0, 0, 0.85) !important;
-      border: 2px solid #ff7597 !important; /* ブランドカラー等で強調 */
+      border: 2px solid #E06D53 !important; /* ブランドカラー等で強調 */
       color: #ffffff !important;
       text-align: center;
       word-break: break-word; /* 長い単語も折り返し */
@@ -1004,7 +1004,7 @@ body.dark-mode .search-clear-btn:hover {
     .overlay-subtitle-box.style-pastel-pop {
       background: rgba(255, 240, 245, 0.95);
       color: #ff3366;
-      border: 2px solid #ff7597;
+      border: 2px solid #E06D53;
       box-shadow: 0 4px 10px rgba(255, 117, 151, 0.3);
       text-shadow: none;
       font-weight: bold;
@@ -1151,7 +1151,7 @@ body.dark-mode .search-clear-btn:hover {
         }
 
         .frame-seek-btn {
-          background: #007bff;
+          background: #3B82F6;
           color: #ffffff;
           border: none;
           border-radius: 4px;
@@ -1199,24 +1199,23 @@ body.dark-mode .search-clear-btn:hover {
 
         .header-title-container h1 {
           margin: 0;
-          font-size: 1.5rem; /* 環境に合わせて調整してください */
-          white-space: nowrap;
+          line-height: 0;
+          display: flex;
+          align-items: center;
         }
 
         .site-info {
           display: flex;
           flex-direction: column;
-          align-items: center;
           gap: 3px;
           font-size: 0.6rem;
           color: #8a7a80;
-          margin-top: 8px;
           font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
           line-height: 1.2;
         }
 
         .site-info a {
-          color: #ff7597;
+          color: #E06D53;
           text-decoration: none;
           font-weight: 500;
         }
@@ -1309,7 +1308,7 @@ body.dark-mode .search-clear-btn:hover {
           width: 25px;
           height: 25px;
           background-color: #ffffff;
-          color: #007bff;
+          color: #3B82F6;
           border: 1px solid #d0e1f9;
           border-radius: 6px;
           text-decoration: none;
@@ -1318,9 +1317,9 @@ body.dark-mode .search-clear-btn:hover {
         }
 
         .description-study-btn:hover {
-          background-color: #007bff;
+          background-color: #3B82F6;
           color: #ffffff;
-          border-color: #007bff;
+          border-color: #3B82F6;
           transform: scale(1.05);
         }
 
@@ -1370,7 +1369,7 @@ body.dark-mode .search-clear-btn:hover {
           gap: 4px;
           font-size: 0.75rem;
           padding: 2px 8px;
-          background-color: #007bff;
+          background-color: #3B82F6;
           color: #ffffff;
           border-radius: 12px;
           user-select: none;
@@ -1397,7 +1396,7 @@ body.dark-mode .search-clear-btn:hover {
         }
 
         h1 a{
-              color: #ff7597;
+              color: #E06D53;
               text-decoration: none;
               font-weight: 500;
               font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
@@ -1474,4 +1473,134 @@ body.dark-mode .search-clear-btn:hover {
 .mode-fullscreen .pc-sidebar-menu,
 .mode-fullscreen .sp-floating-footer {
   display: none !important;
+}
+
+
+
+/* ==========================================
+   ヘルプモーダル
+   ========================================== */
+
+
+.help-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.55);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.help-modal.open {
+  display: flex;
+}
+.help-modal-dialog {
+  width: min(560px, 100%);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #333;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+body.dark-mode .help-modal-dialog {
+  background: #1f1f24;
+  color: #f0f0f0;
+  border: 1px solid #3a3a44;
+}
+.help-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+.help-modal-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.help-modal-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.help-modal-body {
+  padding: 12px 16px 16px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.help-section + .help-section {
+  margin-top: 14px;
+}
+.help-section-title {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  color: #E06D53;
+  font-weight: bold;
+}
+.help-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.help-list li {
+  display: flex;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(128, 128, 128, 0.2);
+}
+.help-key {
+  min-width: 74px;
+  font-weight: bold;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+
+/* ==========================================
+   アイコン
+   ========================================== */
+
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  text-decoration: none;
+}
+
+.brand-logo svg {
+  display: block;
+}
+
+.brand-logo:hover svg {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+/* ダークモード対応 */
+body.dark-mode .brand-logo .logo-bg {
+  fill: #2a1f24;
+  stroke: #E06D53;
+}
+body.dark-mode .brand-logo .logo-main {
+  fill: #ff8fae;
+}
+body.dark-mode .brand-logo .logo-sub {
+  fill: #cbbbc1;
+}
+
+/* スマホでは少し縮小 */
+@media (max-width: 768px) {
+  .brand-logo svg {
+    width: 132px;
+    height: auto;
+  }
 }

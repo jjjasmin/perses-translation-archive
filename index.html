@@ -55,7 +55,25 @@
   <div class="container" id="app-container">
     <div class="header-area">
       <div class="header-title-container">
-        <h1><a href="index.html">PERSES翻訳pocket</a></h1>
+        <h1>
+          <a href="index.html" class="brand-logo" aria-label="PERSES翻訳pocket">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 42" width="156" height="42" role="img" aria-hidden="true">
+              <!-- 左アクセント：ポケット型アイコン（Sky Blue） -->
+                    <g transform="translate(9, 7)">
+                      <path class="logo-pocket" d="M2 3a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v12.5c0 4.8-5.2 9.5-12 11.5C7.2 25 2 20.3 2 15.5V3z" fill="#3B82F6"></path>
+                      <!-- ステッチ風ライン -->
+                      <path d="M5.5 6.5h17" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="2.5 2" stroke-linecap="round" opacity="0.85"></path>
+                      <!-- 中央の「P」 -->
+                      <text x="14" y="19.5" text-anchor="middle" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="800">P</text>
+                    </g>
+
+                    <!-- 右テキスト：二段組（Coral / Muted Grey） -->
+                    <text class="logo-main" x="44" y="20" fill="#E06D53" font-family="'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif" font-size="15.5" font-weight="800" letter-spacing="0.3">PERSES<tspan data-i18n="logo_trans">翻訳</tspan></text>
+                    <text class="logo-sub" x="45" y="32.5" fill="#64748B" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="600" letter-spacing="0.6">translation pocket</text>
+                  </svg>
+                </a>
+              </h1>
+
         <div class="site-info">
           <span data-i18n="header_sub">PERSES 日本語翻訳ファンサイト（非公式）</span>
           <span>Managed by <a href="https://x.com/persestranslate" target="_blank" rel="noopener noreferrer">ming@persestranslate</a></span>
@@ -79,22 +97,24 @@
         </select>
       </div>
       <div class="layout-buttons">
-        <button type="button" class="pink-btn" id="jump-to-search-btn" onclick="scrollToSearch()">🔍</button>
+        <button type="button" class="pink-btn" id="jump-to-search-btn" onclick="scrollToSearch()" title="検索">🔍</button>
+        <button type="button" class="pink-btn" id="help-modal-btn" title="機能説明・ヘルプ">?</button>
+        
 
-        <button class="pink-btn theme-btn" id="theme-toggle-btn" title="ダークモード切替" data-i18n-title="title_theme">
+        <button class="pink-btn theme-btn" id="theme-toggle-btn" title="ダークモード切替">
           <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12.3 2a10 10 0 0 0 9.7 12.3 10 10 0 1 1-9.7-12.3z"/>
           </svg>
         </button>
         <!-- ★ X（旧Twitter）シェアボタン -->
-        <button class="pink-btn" id="x-share-btn" title="X(Twitter)でこの動画をシェア" data-i18n-title="title_share">
+        <button class="pink-btn" id="x-share-btn" title="X(Twitter)でこの動画をシェア">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
           </svg>
         </button>
 
         <!-- ★ URLコピーボタン -->
-        <button class="pink-btn" id="copy-url-btn" title="動画のURLをコピー" data-i18n-title="title_copy">
+        <button class="pink-btn" id="copy-url-btn" title="動画のURLをコピー">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
             <path fill-rule="evenodd" d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0z"/>
             <path d="M4 1.5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1H4a1 1 0 0 1-1-1V1.5z"/>
@@ -196,6 +216,16 @@
 
         <!-- ★ コマ送り・微調整フローティングボタン群 -->
         <div class="frame-seek-controls">
+          <!-- ★ ランダム再生ボタン -->
+          <button type="button" class="frame-seek-btn" id="random-play-btn" title="ランダム再生">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
           <!-- ★ シーク・フレーム操作ボタン -->
           <!-- 10分戻る -->
           <button type="button" class="frame-seek-btn" id="seek-prev10m-btn" title="10分戻る">
@@ -273,7 +303,7 @@
             </svg>
           </button>
 
-          <button type="button" class="pink-btn" id="screen-record-btn" onclick="toggleScreenRecord(event)" title="画面録画を開始/停止" data-i18n-title="title_record">
+          <button type="button" class="pink-btn" id="screen-record-btn" onclick="toggleScreenRecord(event)" title="画面録画を開始/停止">
             🎥
           </button>
         </div>
@@ -346,6 +376,16 @@
     <footer class="site-footer" style="margin-top: 40px; padding: 20px 16px; text-align: center; font-size: 0.6rem; color: #8a7a80; line-height: 1.6; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;">
       <p style="margin: 0 0 6px 0;"data-i18n="footer_disclaimer">当サイトは個人が運営するファンによる非公式の翻訳アーカイブです。公式および関係企業様とは一切関係ありません。</p>
     </footer>
+  </div>
+
+  <div id="help-modal" class="help-modal" aria-hidden="true">
+    <div class="help-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+      <div class="help-modal-header">
+        <h2 id="help-modal-title">使い方・機能一覧</h2>
+        <button type="button" id="help-modal-close" class="help-modal-close" aria-label="閉じる">&times;</button>
+      </div>
+      <div id="help-modal-body" class="help-modal-body"></div>
+    </div>
   </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -427,6 +467,15 @@
         "zh-TW": "PERSES 翻譯歌迷網（非官方）",
         th: "เว็บไซต์แฟนคลับแปลซับไทย PERSES (ไม่เป็นทางการ)"
       },
+      logo_trans: {
+        ja: "翻訳",
+        en: " ",
+        ko: "번역",
+        "zh-TW": "翻譯",
+        id: " Trans",
+        pt: " Trad",
+        th: " แปล"
+      },
       tag_btn: { ja: "🏷️ タグ", en: "🏷️ Tags" },
       search_ph: { ja: "検索ワード・タグ...", en: "Search keywords, tags..." },
       search_btn: { ja: "検索", en: "Search" },
@@ -440,20 +489,6 @@
         en: "This site is an unofficial fan archive. It is not affiliated with the artist or official companies.",
         th: "เว็บไซต์นี้จัดทำโดยแฟนคลับเพื่อรวบรวมคำแปลอย่างไม่เป็นทางการ ไม่มีส่วนเกี่ยวข้องกับศิลปินหรือต้นสังกัดแต่อย่างใด"
       },
-      footer_contact: { ja: "問い合わせ・誤訳のご指摘等:", en: "Contact / Report mistakes:" },
-      
-      // ボタンのツールチップ(title)用
-      title_theme: { ja: "ダークモード切替", en: "Toggle Dark Mode" },
-      title_share: { ja: "X(Twitter)でこの動画をシェア", en: "Share on X (Twitter)" },
-      title_copy: { ja: "動画のURLをコピー", en: "Copy Video URL" },
-
-      title_record: { 
-          ja: "画面録画を開始/停止", 
-          en: "Start/Stop Screen Recording",
-          ko: "화면 녹화 시작/중지",
-          "zh-TW": "開始/停止 螢幕錄影"
-        },
-
       noPermissionNotice: {
         ja: "※ 埋め込み許可の確認中のため、YouTubeでご覧ください。",
         en: "※ Embed permission is currently being confirmed. Please watch on YouTube.",
@@ -485,14 +520,6 @@
         const key = el.dataset.i18nPlaceholder;
         if (uiDict[key]) {
           el.placeholder = uiDict[key][lang] || uiDict[key]['en'] || uiDict[key]['ja'];
-        }
-      });
-
-      // ツールチップ(title)の更新 [data-i18n-title]
-      document.querySelectorAll('[data-i18n-title]').forEach(el => {
-        const key = el.dataset.i18nTitle;
-        if (uiDict[key]) {
-          el.title = uiDict[key][lang] || uiDict[key]['en'] || uiDict[key]['ja'];
         }
       });
     }
@@ -1065,6 +1092,45 @@ document.addEventListener('click', (e) => {
         const nextVideo = filteredVideos[nextIndex];
         selectVideoByIndex(nextIndex, nextVideo.file, nextVideo.id);
       }
+    }
+
+    function playRandomVideo() {
+      if (!filteredVideos || filteredVideos.length === 0) return;
+
+      const isOwner = localStorage.getItem('is_site_owner') === 'true';
+
+      // 候補のインデックスを抽出（現在再生中を除外、非オーナー時は #NO PERMISSION も除外）
+      let candidates = filteredVideos
+        .map((video, index) => ({ video, index }))
+        .filter(({ video, index }) => {
+          if (index === currentVideoIndex) return false;
+          if (!isOwner && Array.isArray(video.keywords)) {
+            if (video.keywords.some(kw => kw.toUpperCase() === '#NO PERMISSION')) return false;
+          }
+          return true;
+        });
+
+      // 候補が0件になった場合のフォールバック（動画が1本しかない等）
+      if (candidates.length === 0) {
+        candidates = filteredVideos.map((video, index) => ({ video, index }));
+      }
+
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
+      // まだリストに読み込まれていないインデックスなら追加読み込み
+      while (picked.index >= loadedCount && loadedCount < filteredVideos.length) {
+        loadMoreVideos();
+      }
+
+      selectVideoByIndex(picked.index, picked.video.file, picked.video.id);
+    }
+
+    const randomPlayBtn = document.getElementById('random-play-btn');
+    if (randomPlayBtn) {
+      randomPlayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playRandomVideo();
+      });
     }
 
     function startSync() {
@@ -2235,8 +2301,103 @@ document.addEventListener('click', (e) => {
     }
 
 
+    // uiDict 内への追加
+    // title_help: { ja: "機能説明・ヘルプ", en: "Help / Guide" },
 
+    const HELP_SECTIONS = [
+      {
+        title: { ja: "ヘッダー・便利ボタン", en: "Header Controls" },
+        items: [
+          { key: "🔍", desc: { ja: "検索・タグエリアへジャンプ", en: "Jump to search area" } },
+          { key: "🔀", desc: { ja: "現在の絞り込み結果からランダム再生", en: "Play a random video from filtered list" } },
+          { key: "🌙 / ☀️", desc: { ja: "ダークモード切替", en: "Toggle dark mode" } },
+          { key: "X / コピー", desc: { ja: "動画をXでシェア／URLをコピー", en: "Share on X / copy URL" } },
+          { key: "🎥", desc: { ja: "画面録画の開始・停止（WebM保存）", en: "Start/stop screen recording (WebM)" } }
+        ]
+      },
+      {
+        title: { ja: "レイアウト・字幕操作", en: "Layout & Subtitles" },
+        items: [
+          { key: "1col / 2col", desc: { ja: "画面レイアウト切替（右端は全画面）", en: "Switch layout (rightmost: fullscreen)" } },
+          { key: "目アイコン", desc: { ja: "動画上オーバーレイ字幕のON/OFF", en: "Toggle overlay subtitles" } },
+          { key: "A / パレット", desc: { ja: "文字サイズ（6段階）・デザイン変更", en: "Change font size (6 steps) / style" } },
+          { key: "翻訳 / 読み", desc: { ja: "オーバーレイを翻訳とカナ/ローマ字で切替", en: "Switch translation / phonetic reading" } },
+          { key: "字幕タップ", desc: { ja: "オーバーレイの左右寄せを切替", en: "Toggle overlay align center / left" } }
+        ]
+      },
+      {
+        title: { ja: "再生・シーク", en: "Playback & Seek" },
+        items: [
+          { key: "10m / 1m / 10", desc: { ja: "10分・1分・10秒の戻る／進む", en: "Seek ±10m / ±1m / ±10s" } },
+          { key: "1f", desc: { ja: "約0.05秒のコマ戻し／コマ送り", en: "Frame step ±0.05s" } },
+          { key: "字幕行クリック", desc: { ja: "その行の再生位置へジャンプ", en: "Jump to the line timestamp" } },
+          { key: "タイ語単語", desc: { ja: "タップで読み方・意味を表示（対応動画のみ）", en: "Tap word for reading & meaning" } }
+        ]
+      },
+      {
+        title: { ja: "検索・キーボード操作（PC）", en: "Search & Shortcuts (PC)" },
+        items: [
+          { key: "🏷️ タグ", desc: { ja: "タグ一覧を開閉。複数選択はAND検索", en: "Toggle tags (AND search)" } },
+          { key: "new⬇ / old⬆", desc: { ja: "投稿日の新しい順／古い順を切替", en: "Sort newest / oldest" } },
+          { key: "← / →", desc: { ja: "0.05秒（Shift: 1秒 / Alt: 10秒）", en: "0.05s (Shift: 1s / Alt: 10s)" } },
+          { key: "Space / Enter", desc: { ja: "再生／一時停止", en: "Play / pause" } }
+        ]
+      }
+    ];
 
+    function renderHelpModal() {
+      const titleEl = document.getElementById('help-modal-title');
+      const bodyEl = document.getElementById('help-modal-body');
+      if (!bodyEl) return;
+
+      if (titleEl) {
+        titleEl.textContent = getI18nText({ ja: "使い方・機能一覧", en: "Features & Guide" });
+      }
+
+      bodyEl.innerHTML = HELP_SECTIONS.map(sec => `
+        <div class="help-section">
+          <p class="help-section-title">${escapeHtml(getI18nText(sec.title))}</p>
+          <ul class="help-list">
+            ${sec.items.map(item => `
+              <li>
+                <span class="help-key">${escapeHtml(item.key)}</span>
+                <span>${escapeHtml(getI18nText(item.desc))}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    const helpModal = document.getElementById('help-modal');
+    const helpModalBtn = document.getElementById('help-modal-btn');
+    const helpModalClose = document.getElementById('help-modal-close');
+
+    function openHelpModal() {
+      if (!helpModal) return;
+      renderHelpModal();
+      helpModal.classList.add('open');
+      helpModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeHelpModal() {
+      if (!helpModal) return;
+      helpModal.classList.remove('open');
+      helpModal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (helpModalBtn) helpModalBtn.addEventListener('click', openHelpModal);
+    if (helpModalClose) helpModalClose.addEventListener('click', closeHelpModal);
+    if (helpModal) {
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) closeHelpModal();
+      });
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && helpModal?.classList.contains('open')) {
+        closeHelpModal();
+      }
+    });
 
     document.addEventListener('click', () => {
       window.focus();
@@ -2252,6 +2413,6 @@ document.addEventListener('click', (e) => {
       document.body.focus();
     });
   </script>
-  
+
 </body>
 </html>
