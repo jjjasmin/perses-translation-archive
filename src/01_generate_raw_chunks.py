@@ -123,6 +123,7 @@ if args.lite:
 else:
     print("🌟 【高精度モード起動】 賢い Gemini 3.7 Flash 等で高品質生成を実行します。")
     AVAILABLE_MODELS = [
+        "gemini-helium",
         "gemini-4-hydrogen",
         "gemini-3.8-flash",
         "gemini-3.7-flash",
@@ -353,10 +354,10 @@ def call_gemini_api_with_retry(prompt: str, chunk_info: str = "", default_model_
                 ],
             }
 
-            if "hydrogen" in target_model:
+            if "hydrogen" in target_model or "helium" in target_model:
                 gen_config["max_output_tokens"] = 16384
                 gen_config["thinking_config"] = types.ThinkingConfig(
-                    thinking_level="MEDIUM"
+                    thinking_level="MEDIUM"  # または "LOW" / "MINIMAL"
                 )
 
             response = client.models.generate_content(
