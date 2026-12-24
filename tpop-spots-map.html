@@ -442,6 +442,8 @@
 
          <!-- グループ／メンバー絞り込み（プルダウン） -->
           <div id="groupFilterBar" class="mt-2"></div>
+          <!-- 並び替え（プルダウン） -->
+          <div id="sortBar" class="mt-1.5"></div>
 
           <!-- カテゴリフィルター（スクロール無しで折り返し全表示） -->
           <div id="categoryFilterBar" class="mt-1.5 flex flex-wrap items-center gap-1.5"></div>
@@ -839,6 +841,9 @@
         sheetToggle: 'スポット一覧・検索を開く',
         tabMapped: 'マップ済み', tabUnmapped: '座標未設定',
         btnBangkok: '🏙️ バンコク', btnThailand: '🇹🇭 タイ全土', btnAll: '🌏 すべて表示',
+        sortLatest: '🕒 新着順 (published_at↓ / target↑)',
+        sortTargetAsc: '🔤 キー順 (target_key↑)',
+        sortNameAsc: '🌐 名前順（表示言語↑）',
         catAll: 'すべて', catArea: 'エリア', catVenue: '会場', catFood: 'グルメ・市場', catSpot: '聖地スポット',
         searchPlaceholder: 'スポット名・動画・セリフ・タイ語を検索...',
         groupFilterPrefix: '🏷️ グループ・メンバー：',
@@ -874,6 +879,9 @@
         sheetToggle: 'Open Spot List & Search',
         tabMapped: 'Mapped', tabUnmapped: 'Unmapped',
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Show All',
+        sortLatest: '🕒 新着順 (published_at↓ / target↑)',
+        sortTargetAsc: '🔤 キー順 (target_key↑)',
+        sortNameAsc: '🌐 名前順（表示言語↑）',
         catAll: 'All', catArea: 'Area', catVenue: 'Venue', catFood: 'Food & Market', catSpot: 'Spot',
         searchPlaceholder: 'Search spots, videos, quotes, Thai...',
         groupFilterPrefix: '🏷️ Group / Member: ',
@@ -909,6 +917,9 @@
         sheetToggle: 'เปิดรายการสถานที่และค้นหา',
         tabMapped: 'ปักหมุดแล้ว', tabUnmapped: 'ยังไม่ระบุพิกัด',
         btnBangkok: '🏙️ กรุงเทพฯ', btnThailand: '🇹🇭 ทั่วไทย', btnAll: '🌏 แสดงทั้งหมด',
+        sortLatest: '🕒 ล่าสุด (published_at↓ / target↑)',
+        sortTargetAsc: '🔤 คีย์ (target_key↑)',
+        sortNameAsc: '🌐 ชื่อ (เรียงตามภาษาที่เลือก)',
         catAll: 'ทั้งหมด', catArea: 'ย่าน/จังหวัด', catVenue: 'ฮอลล์/เวที', catFood: 'ของกิน/ตลาด', catSpot: 'จุดเช็กอิน',
         searchPlaceholder: 'ค้นหาชื่อสถานที่ คลิป บทพูด...',
         groupFilterPrefix: '🏷️ วง/เมมเบอร์: ',
@@ -1121,6 +1132,8 @@
       detailTab: 'episodes', // 'episodes' | 'reports'
       selectedTarget: null,
       groupFilter: 'ALL',
+      catFilter: 'ALL',
+      sortBy: 'latest', // 'latest' | 'target_asc' | 'name_asc'
       catFilter: 'ALL',
       memberGroupTags: {},
       jsonPath: 'data/10_spot_index.json',
@@ -1625,6 +1638,18 @@
         </select>
       `;
 
+      const sBar = document.getElementById('sortBar');
+      if (sBar) {
+        sBar.innerHTML = `
+          <select onchange="state.sortBy=this.value; renderAll();" aria-label="並び替え"
+            class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs font-bold text-slate-700 cursor-pointer">
+            <option value="latest" ${state.sortBy === 'latest' ? 'selected' : ''}>${escapeHtml(t('sortLatest'))}</option>
+            <option value="target_asc" ${state.sortBy === 'target_asc' ? 'selected' : ''}>${escapeHtml(t('sortTargetAsc'))}</option>
+            <option value="name_asc" ${state.sortBy === 'name_asc' ? 'selected' : ''}>${escapeHtml(t('sortNameAsc'))}</option>
+          </select>
+        `;
+      }
+
       const cBar = document.getElementById('categoryFilterBar');
       cBar.classList.toggle('hidden', state.sidebarTab !== 'mapped');
       const cats = [
@@ -1668,12 +1693,52 @@
       });
     }
 
+    // スポット内の最新 published_at を取得（なければCSV日付、それもなければ空文字）
+    function getLatestPublishedAt(target, grouped) {
+      const eps = grouped[target] || [];
+      let latest = '';
+      for (const ep of eps) {
+        const d = String(ep.published_at || '').trim();
+        if (d > latest) latest = d;
+      }
+      if (!latest) {
+        const csvItems = [
+          ...state.csvSpots.filter(s => s.target === target),
+          ...getAllReports().filter(r => r.target === target)
+        ];
+        for (const item of csvItems) {
+          const d = String(item.date || '').trim();
+          if (d > latest) latest = d;
+        }
+      }
+      return latest;
+    }
+
     function renderSidebarList(grouped, mappedTargets, unmappedTargets) {
       const container = document.getElementById('spotList');
       const isMapped = state.sidebarTab === 'mapped';
       const allReports = getAllReports();
       const list = (isMapped ? mappedTargets : unmappedTargets)
-        .filter(tgt => matchesFilters(tgt, grouped[tgt] || [], isMapped));
+        .filter(tgt => matchesFilters(tgt, grouped[tgt] || [], isMapped))
+        .sort((a, b) => {
+          if (state.sortBy === 'target_asc') {
+            return a.localeCompare(b, 'en', { sensitivity: 'base' });
+          }
+          if (state.sortBy === 'name_asc') {
+            const nameA = getSpotName(a);
+            const nameB = getSpotName(b);
+            return nameA.localeCompare(nameB, state.lang, { sensitivity: 'base' });
+          }
+          // 初期値：published_at 降順 かつ target_key 昇順
+          const dateA = getLatestPublishedAt(a, grouped);
+          const dateB = getLatestPublishedAt(b, grouped);
+          if (dateA !== dateB) {
+            if (!dateA) return 1;  // 日付なしは後ろへ
+            if (!dateB) return -1;
+            return dateB.localeCompare(dateA); // 降順
+          }
+          return a.localeCompare(b, 'en', { sensitivity: 'base' }); // 同じ日付なら target_key 昇順
+        });
 
       if (list.length === 0) {
         container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs font-bold">${t('noResults')}</div>`;
