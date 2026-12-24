@@ -433,17 +433,26 @@
             </button>
           </div>
 
-          <!-- 検索バー -->
-          <div class="mt-2.5 relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-            <input id="searchInput" type="text" oninput="renderAll()" placeholder="スポット名・動画・セリフ・タイ語を検索..." class="w-full pl-9 pr-8 py-2 rounded-2xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs sm:text-sm font-medium shadow-sm transition" />
-            <button onclick="document.getElementById('searchInput').value=''; renderAll();" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-pop-500 text-sm font-bold">✕</button>
-          </div>
+          <!-- 検索バー ＋ 並び替え -->
+<div class="mt-2.5 flex items-center gap-1.5">
+  <div class="relative flex-1 min-w-0">
+    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+    <input id="searchInput" type="text" oninput="renderAll()" placeholder="スポット名・動画・セリフ・タイ語を検索..." class="w-full pl-9 pr-8 py-2 rounded-2xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs sm:text-sm placeholder:text-[7px] font-medium shadow-sm transition" />
+    <button onclick="document.getElementById('searchInput').value=''; renderAll();" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-pop-500 text-sm font-bold">✕</button>
+  </div>
+  <div id="sortBar" class="shrink-0 w-[124px] sm:w-[136px]"></div>
+</div>
 
-         <!-- グループ／メンバー絞り込み（プルダウン） -->
-          <div id="groupFilterBar" class="mt-2"></div>
-          <!-- 並び替え（プルダウン） -->
-          <div id="sortBar" class="mt-1.5"></div>
+         <!-- グループ／メンバー絞り込み（開閉式＋横スクロール） -->
+         <div class="mt-2">
+           <button type="button" onclick="toggleGroupFilter()"
+             class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl bg-white border-2 border-pop-100 hover:border-pop-300 text-xs font-bold text-slate-700 transition">
+             <span id="groupFilterToggleLabel" class="truncate">🏷️ グループ・メンバー：すべて</span>
+             <span id="groupFilterToggleArrow" class="text-pop-500 ml-2 shrink-0">▼</span>
+           </button>
+<div id="groupFilterBar" class="hidden mt-1.5 flex flex-wrap items-center gap-1 max-h-36 overflow-y-auto pr-1"></div>
+         </div>
+
 
           <!-- カテゴリフィルター（スクロール無しで折り返し全表示） -->
           <div id="categoryFilterBar" class="mt-1.5 flex flex-wrap items-center gap-1.5"></div>
@@ -633,6 +642,7 @@
             <option value="venue">🎤 会場 (venue)</option>
             <option value="area">🏙️ エリア (area)</option>
             <option value="spot">✨ 聖地スポット (spot)</option>
+            <option value="fashion">🛍️ ファッション・商品 (fashion)</option>
           </select>
         </div>
 
@@ -844,7 +854,7 @@
         sortLatest: '🕒 新着順 (published_at↓ / target↑)',
         sortTargetAsc: '🔤 キー順 (target_key↑)',
         sortNameAsc: '🌐 名前順（表示言語↑）',
-        catAll: 'すべて', catArea: 'エリア', catVenue: '会場', catFood: 'グルメ・市場', catSpot: '聖地スポット',
+        catAll: 'すべて', catArea: 'エリア', catVenue: '会場', catFood: 'グルメ・市場', catSpot: '聖地スポット', catFashion: 'ファッション・商品',
         searchPlaceholder: 'スポット名・動画・セリフ・タイ語を検索...',
         groupFilterPrefix: '🏷️ グループ・メンバー：',
         settingsTitle: 'データ連携＆設定', currentSource: '現在のデータ元',
@@ -882,7 +892,7 @@
         sortLatest: '🕒 新着順 (published_at↓ / target↑)',
         sortTargetAsc: '🔤 キー順 (target_key↑)',
         sortNameAsc: '🌐 名前順（表示言語↑）',
-        catAll: 'All', catArea: 'Area', catVenue: 'Venue', catFood: 'Food & Market', catSpot: 'Spot',
+        catAll: 'All', catArea: 'Area', catVenue: 'Venue', catFood: 'Food & Market', catSpot: 'Spot', catFashion: 'Fashion & Items',
         searchPlaceholder: 'Search spots, videos, quotes, Thai...',
         groupFilterPrefix: '🏷️ Group / Member: ',
         settingsTitle: 'Data Sync & Settings', currentSource: 'Current Data Source',
@@ -920,7 +930,7 @@
         sortLatest: '🕒 ล่าสุด (published_at↓ / target↑)',
         sortTargetAsc: '🔤 คีย์ (target_key↑)',
         sortNameAsc: '🌐 ชื่อ (เรียงตามภาษาที่เลือก)',
-        catAll: 'ทั้งหมด', catArea: 'ย่าน/จังหวัด', catVenue: 'ฮอลล์/เวที', catFood: 'ของกิน/ตลาด', catSpot: 'จุดเช็กอิน',
+        catAll: 'ทั้งหมด', catArea: 'ย่าน/จังหวัด', catVenue: 'ฮอลล์/เวที', catFood: 'ของกิน/ตลาด', catSpot: 'จุดเช็กอิน', catFashion: 'แฟชั่น/ไอเทม',
         searchPlaceholder: 'ค้นหาชื่อสถานที่ คลิป บทพูด...',
         groupFilterPrefix: '🏷️ วง/เมมเบอร์: ',
         settingsTitle: 'ตั้งค่าและเชื่อมต่อข้อมูล', currentSource: 'แหล่งข้อมูลปัจจุบัน',
@@ -948,7 +958,7 @@
         sheetToggle: '장소 목록·검색 열기',
         tabMapped: '등록됨', tabUnmapped: '좌표 미설정',
         btnBangkok: '🏙️ 방콕', btnThailand: '🇹🇭 태국 전체', btnAll: '🌏 전체 보기',
-        catAll: '전체', catArea: '지역', catVenue: '공연장', catFood: '맛집·시장', catSpot: '성지',
+        catAll: '전체', catArea: '지역', catVenue: '공연장', catFood: '맛집·시장', catSpot: '성지', catFashion: '패션·아이템',
         searchPlaceholder: '장소, 영상, 대사 검색...',
         groupFilterPrefix: '🏷️ 그룹/멤버: ',
         btnBack: '← 목록으로', detailTabEp: '🎬 성지 & 에피소드', detailTabFan: '💌 팬 리포트 (SNS)',
@@ -973,7 +983,7 @@
         sheetToggle: 'Buka Daftar Spot & Cari',
         tabMapped: 'Terpeta', tabUnmapped: 'Belum Dipetakan',
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Semua',
-        catAll: 'Semua', catArea: 'Area', catVenue: 'Venue', catFood: 'Kuliner & Pasar', catSpot: 'Spot',
+        catAll: 'Semua', catArea: 'Area', catVenue: 'Venue', catFood: 'Kuliner & Pasar', catSpot: 'Spot',catFashion: 'Fashion & Item',
         searchPlaceholder: 'Cari spot, video, kutipan...',
         groupFilterPrefix: '🏷️ Grup / Member: ',
         btnBack: '← Kembali', detailTabEp: '🎬 Spot & Episode', detailTabFan: '💌 Laporan Fan (SNS)',
@@ -997,7 +1007,7 @@
         sheetToggle: 'Abrir Lista e Busca',
         tabMapped: 'Mapeados', tabUnmapped: 'Sem coordenadas',
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Tailândia', btnAll: '🌏 Ver Tudo',
-        catAll: 'Todos', catArea: 'Área', catVenue: 'Local', catFood: 'Comida', catSpot: 'Spot',
+        catAll: 'Todos', catArea: 'Área', catVenue: 'Local', catFood: 'Comida', catSpot: 'Spot',catFashion: 'Moda & Itens',
         searchPlaceholder: 'Buscar locais, vídeos, falas...',
         groupFilterPrefix: '🏷️ Grupo / Membro: ',
         btnBack: '← Voltar', detailTabEp: '🎬 Spots e Episódios', detailTabFan: '💌 Relatos de Fãs',
@@ -1021,7 +1031,7 @@
         sheetToggle: '開啟地點清單與搜尋',
         tabMapped: '已標記', tabUnmapped: '未設座標',
         btnBangkok: '🏙️ 曼谷', btnThailand: '🇹🇭 泰國全境', btnAll: '🌏 顯示全部',
-        catAll: '全部', catArea: '區域', catVenue: '場館', catFood: '美食・市集', catSpot: '景點',
+        catAll: '全部', catArea: '區域', catVenue: '場館', catFood: '美食・市集', catSpot: '景點',catFashion: '穿搭・商品',
         searchPlaceholder: '搜尋地點、影片、台詞...',
         groupFilterPrefix: '🏷️ 團體／成員：',
         btnBack: '← 返回清單', detailTabEp: '🎬 朝聖與影片片段', detailTabFan: '💌 粉絲心得 (SNS)',
@@ -1046,7 +1056,7 @@
         sheetToggle: 'Mở danh sách & tìm kiếm',
         tabMapped: 'Đã ghim', tabUnmapped: 'Chưa có tọa độ',
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thái Lan', btnAll: '🌏 Tất cả',
-        catAll: 'Tất cả', catArea: 'Khu vực', catVenue: 'Địa điểm', catFood: 'Ẩm thực', catSpot: 'Điểm check-in',
+        catAll: 'Tất cả', catArea: 'Khu vực', catVenue: 'Địa điểm', catFood: 'Ẩm thực', catSpot: 'Điểm check-in',catFashion: 'Thời trang & Đồ dùng',
         searchPlaceholder: 'Tìm địa điểm, video, lời thoại...',
         groupFilterPrefix: '🏷️ Nhóm / Thành viên: ',
         btnBack: '← Quay lại', detailTabEp: '🎬 Địa điểm & Tập', detailTabFan: '💌 Review fan (SNS)',
@@ -1070,7 +1080,7 @@
         sheetToggle: 'Buksan ang Listahan at Maghanap',
         tabMapped: 'Naka-map', tabUnmapped: 'Walang Coordinates',
         btnBangkok: '🏙️ Bangkok', btnThailand: '🇹🇭 Thailand', btnAll: '🌏 Lahat',
-        catAll: 'Lahat', catArea: 'Lugar', catVenue: 'Venue', catFood: 'Pagkain', catSpot: 'Spot',
+        catAll: 'Lahat', catArea: 'Lugar', catVenue: 'Venue', catFood: 'Pagkain', catSpot: 'Spot',catFashion: 'Fashion & Items',
         searchPlaceholder: 'Maghanap ng spot, video, linya...',
         groupFilterPrefix: '🏷️ Grupo / Miyembro: ',
         btnBack: '← Bumalik', detailTabEp: '🎬 Spots at Episodes', detailTabFan: '💌 Ulat ng Fans (SNS)',
@@ -1108,7 +1118,8 @@
       area:  { emoji: '🏙️', bg: 'bg-mint-100', border: 'border-mint-400', text: 'text-mint-700', pinBg: '#e9f5c8', labelKey: 'catArea' },
       venue: { emoji: '🎤', bg: 'bg-pop-100', border: 'border-pop-400', text: 'text-pop-600', pinBg: '#e2e8f0', labelKey: 'catVenue' },
       food:  { emoji: '🍜', bg: 'bg-sunny-100', border: 'border-sunny-400', text: 'text-amber-700', pinBg: '#fef9c3', labelKey: 'catFood' },
-      spot:  { emoji: '✨', bg: 'bg-slate-100', border: 'border-slate-300', text: 'text-slate-700', pinBg: '#f1f5f9', labelKey: 'catSpot' }
+      spot:  { emoji: '✨', bg: 'bg-slate-100', border: 'border-slate-300', text: 'text-slate-700', pinBg: '#f1f5f9', labelKey: 'catSpot' },
+      fashion: { emoji: '🛍️', bg: 'bg-pink-100', border: 'border-pink-400', text: 'text-pink-700', pinBg: '#fce7f3', labelKey: 'catFashion' }
     };
 
     // 初期ファンSNSレポサンプル
@@ -1132,6 +1143,7 @@
       detailTab: 'episodes', // 'episodes' | 'reports'
       selectedTarget: null,
       groupFilter: 'ALL',
+      groupFilterOpen: false, // ★追加：グループ・メンバー欄の開閉状態
       catFilter: 'ALL',
       sortBy: 'latest', // 'latest' | 'target_asc' | 'name_asc'
       catFilter: 'ALL',
@@ -1314,9 +1326,9 @@
         const json = await res.json();
         const rawList = Array.isArray(json) ? json : (json.spots || json.episodes || []);
         const places = rawList
-          .filter(item => item && item.category === 'place')
-          .map(normalizeSpot);
-        if (places.length === 0) throw new Error('No place records');
+                  .filter(item => item && (item.category === 'place' || item.category === 'fashion'))
+                  .map(normalizeSpot);
+                if (places.length === 0) throw new Error('No place/fashion records');
         state.episodes = places;
         state.dataSourceLabel = `${url} (${places.length}件)`;
         if (!isInitial) showToast(`ライブ読込完了: ${places.length}件`, 'mint');
@@ -1455,10 +1467,10 @@
           const json = JSON.parse(reader.result);
           const rawList = Array.isArray(json) ? json : (json.spots || json.episodes || []);
           const places = rawList
-            .filter(item => item && item.category === 'place')
+            .filter(item => item && (item.category === 'place' || item.category === 'fashion'))
             .map(normalizeSpot);
           if (!places.length) {
-            showToast('category === "place" のデータが見つかりません', 'error');
+            showToast('category === "place" または "fashion" のデータが見つかりません', 'error');
             return;
           }
           state.episodes = places;
@@ -1625,29 +1637,57 @@
 
     function renderFilterBars() {
       const mgKeys = Object.keys(state.memberGroupTags);
-      const tags = mgKeys.length > 0
-        ? mgKeys
-        : getAllAvailableTags().map(tag => (tag.startsWith('#') ? tag : `#${tag}`));
+const tags = mgKeys.length > 0
+  ? mgKeys
+  : getAllAvailableTags().map(tag => (tag.startsWith('#') ? tag : `#${tag}`));
 
-      const gBar = document.getElementById('groupFilterBar');
-      gBar.innerHTML = `
-        <select onchange="state.groupFilter=this.value; renderAll();" aria-label="グループ・メンバー絞り込み"
-          class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs font-bold text-slate-700 cursor-pointer">
-          <option value="ALL" ${state.groupFilter === 'ALL' ? 'selected' : ''}>${escapeHtml(t('groupFilterPrefix'))}${escapeHtml(t('catAll'))}</option>
-          ${tags.map(tag => `<option value="${escapeHtml(tag)}" ${state.groupFilter === tag ? 'selected' : ''}>${escapeHtml(tag)}</option>`).join('')}
-        </select>
-      `;
+// 開閉ボタンの表示更新
+const gLabel = document.getElementById('groupFilterToggleLabel');
+const gArrow = document.getElementById('groupFilterToggleArrow');
+if (gLabel) {
+  const currentLabel = state.groupFilter === 'ALL' ? t('catAll') : state.groupFilter;
+  gLabel.textContent = `${t('groupFilterPrefix')}${currentLabel}`;
+}
+if (gArrow) {
+  gArrow.textContent = state.groupFilterOpen ? '▲' : '▼';
+}
+
+// 横スクロールのチップボタン描画
+const gBar = document.getElementById('groupFilterBar');
+if (gBar) {
+  gBar.classList.toggle('hidden', !state.groupFilterOpen);
+
+  const items = [
+    { id: 'ALL', label: t('catAll') },
+    ...tags.map(tag => ({ id: tag, label: tag }))
+  ];
+
+  gBar.innerHTML = items.map(item => {
+    const active = state.groupFilter === item.id;
+    return `
+      <button type="button"
+        onclick="state.groupFilter='${escapeHtml(item.id)}'; renderAll();"
+        class="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
+          active
+            ? 'bg-pop-500 text-white border-pop-500 shadow-sm'
+            : 'bg-white text-slate-600 border-pop-100 hover:border-pop-300'
+        }">
+        ${escapeHtml(item.label)}
+      </button>
+    `;
+  }).join('');
+}
 
       const sBar = document.getElementById('sortBar');
       if (sBar) {
         sBar.innerHTML = `
-          <select onchange="state.sortBy=this.value; renderAll();" aria-label="並び替え"
-            class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs font-bold text-slate-700 cursor-pointer">
-            <option value="latest" ${state.sortBy === 'latest' ? 'selected' : ''}>${escapeHtml(t('sortLatest'))}</option>
-            <option value="target_asc" ${state.sortBy === 'target_asc' ? 'selected' : ''}>${escapeHtml(t('sortTargetAsc'))}</option>
-            <option value="name_asc" ${state.sortBy === 'name_asc' ? 'selected' : ''}>${escapeHtml(t('sortNameAsc'))}</option>
-          </select>
-        `;
+  <select onchange="state.sortBy=this.value; renderAll();" aria-label="並び替え"
+    class="w-full px-2.5 py-2 rounded-2xl bg-white border-2 border-pop-100 focus:border-pop-400 focus:outline-none text-xs font-bold text-slate-700 shadow-sm cursor-pointer">
+    <option value="latest" ${state.sortBy === 'latest' ? 'selected' : ''}>${escapeHtml(t('sortLatest'))}</option>
+    <option value="target_asc" ${state.sortBy === 'target_asc' ? 'selected' : ''}>${escapeHtml(t('sortTargetAsc'))}</option>
+    <option value="name_asc" ${state.sortBy === 'name_asc' ? 'selected' : ''}>${escapeHtml(t('sortNameAsc'))}</option>
+  </select>
+`;
       }
 
       const cBar = document.getElementById('categoryFilterBar');
@@ -1657,7 +1697,8 @@
         { id: 'area', label: `🏙️ ${t('catArea')}` },
         { id: 'venue', label: `🎤 ${t('catVenue')}` },
         { id: 'food', label: `🍜 ${t('catFood')}` },
-        { id: 'spot', label: `✨ ${t('catSpot')}` }
+        { id: 'spot', label: `✨ ${t('catSpot')}` },
+        { id: 'fashion', label: `🛍️ ${t('catFashion')}` }
       ];
       cBar.innerHTML = cats.map(c => {
         const active = state.catFilter === c.id;
@@ -2051,6 +2092,9 @@
     function openCoordModal(target, presetLat = '', presetLng = '') {
       editingTarget = target;
       const entry = state.placeDict[target];
+      const ep = state.episodes.find(e => e.target === target);
+      const defaultCat = entry?.category || (ep?.category === 'fashion' ? 'fashion' : 'spot');
+      document.getElementById('coordCategory').value = defaultCat;
       document.getElementById('coordTargetName').textContent = target;
       document.getElementById('gmapShortUrlInput').value = entry?.maps_url || '';
       document.getElementById('gmapUrlInput').value = '';
@@ -2221,6 +2265,11 @@
       el.classList.add('sheet-closed', 'z-20');
       el.classList.remove('sheet-open', 'z-40');
       document.getElementById('mobileSheetArrow').textContent = '▲';
+    }
+
+    function toggleGroupFilter() {
+      state.groupFilterOpen = !state.groupFilterOpen;
+      renderFilterBars();
     }
 
     // ドラッグ＆ドロップ初期化

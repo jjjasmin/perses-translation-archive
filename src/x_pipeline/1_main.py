@@ -222,6 +222,7 @@ CONFIG = {
         "PLUGGY": os.path.join(ASSETS_DIR, "pluggy.jpg"),
     },
     "AVAILABLE_MODELS": [
+        "gemini-3-flash-preview",
         "gemini-helium",
         "gemini-4-hydrogen",
         "gemini-3.8-flash",
@@ -575,8 +576,19 @@ def analyze_video_with_gemini(
 def split_video_into_chunks(video_path: str, chunk_duration: int = 180) -> list[str]:
     """ffmpeg を使用して動画を指定秒数（デフォルト3分）ごとに分割する"""
     base_name, ext = os.path.splitext(video_path)
+    dirname = os.path.dirname(video_path)
+    prefix = os.path.basename(base_name) + "_chunk_"
+
+    # 既存のチャンクファイルがあり、すべてサイズ > 0 なら再利用する
+    existing_chunks = sorted([
+        os.path.join(dirname, f) for f in os.listdir(dirname)
+        if f.startswith(prefix) and f.endswith(ext)
+    ])
+    if existing_chunks and all(os.path.getsize(f) > 0 for f in existing_chunks):
+        print(f"♻️ 既存の分割チャンク {len(existing_chunks)} 個を再利用します。")
+        return existing_chunks
+
     output_pattern = f"{base_name}_chunk_%03d{ext}"
-    
     cmd = [
         "ffmpeg",
         "-y",
@@ -593,13 +605,11 @@ def split_video_into_chunks(video_path: str, chunk_duration: int = 180) -> list[
         print(f"⚠️ 動画の分割に失敗しました（単一ファイルとして処理します）: {e}")
         return [video_path]
 
-    dirname = os.path.dirname(video_path)
-    prefix = os.path.basename(base_name) + "_chunk_"
     chunk_files = sorted([
         os.path.join(dirname, f) for f in os.listdir(dirname)
         if f.startswith(prefix) and f.endswith(ext)
     ])
-    
+
     return chunk_files if chunk_files else [video_path]
 
 
@@ -774,16 +784,23 @@ def main():
         video_path = os.path.join(
             os.path.dirname(__file__), f"temp_video_{status_id}.mp4"
         )
+        should_delete_temp = False
 
         try:
             # 1. 動画解析ステップ
             if needs_video_analysis:
                 print(f"\n🎬 処理中 [{idx + 1}/{len(urls)}] [{platform_prefix.upper()}]: {video_url}")
-                
+
                 post_info = get_x_post_info(video_url)
                 item_published_at = post_info.get("published_at", "")
 
-                downloaded_file = download_x_video(video_url, video_path)
+                # 既存の temp ファイルがあり、サイズが 0 より大きければ再利用
+                if os.path.exists(video_path) and os.path.getsize(video_path) > 0:
+                    print(f"♻️ 既存の temp ファイルを再利用します: {video_path}")
+                    downloaded_file = video_path
+                else:
+                    downloaded_file = download_x_video(video_url, video_path)
+
                 if not downloaded_file:
                     print("❌ 動画のダウンロードに失敗しました。")
                     continue
@@ -796,11 +813,11 @@ def main():
                     translation_rules=translation_rules,
                     member_photo_paths=cfg["member_photos"],
                     config=cfg,
-                    chunk_duration=180,  # 3分（180秒）ごとに自動分割
+                    chunk_duration=180,
                     off_screen_speaker="",
                 )
-                
-                # 中間データ作成（"platform" と 共通の "url" キーを定義）
+
+                # 中間JSON保存まで完了した
                 current_output = {
                     "id": status_id,
                     "platform": platform_prefix,
@@ -811,9 +828,12 @@ def main():
                     "caption": parsed_data.get("caption", {}),
                     "transcript": parsed_data.get("transcript", [])
                 }
-                
+
                 with open(json_output_path, "w", encoding="utf-8") as f:
                     json.dump(current_output, f, ensure_ascii=False, indent=2)
+
+                # 動画解析が成功したので、temp を削除してよい
+                should_delete_temp = True
             else:
                 print(f"\n🔄 多言語翻訳の再実行 [{idx + 1}/{len(urls)}]: [{platform_prefix.upper()}] status_id({status_id}) の既存データを読み込みました。")
                 current_output = existing_data
@@ -845,9 +865,8 @@ def main():
                 print(f"✅ 多言語解析完了！データ保存先: `data/{relative_json_path}`")
 
         finally:
-            if os.path.exists(video_path):
+            if should_delete_temp and os.path.exists(video_path):
                 os.remove(video_path)
-
 
 if __name__ == "__main__":
     main()

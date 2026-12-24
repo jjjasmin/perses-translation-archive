@@ -332,6 +332,13 @@
       text-align: center;
     }
 
+    .speaker-q {
+      font-size: 0.7em;
+      opacity: 0.75;
+      margin-left: 1px;
+      vertical-align: middle;
+    }
+
     .dialogue-content {
       flex: 1;
     }
@@ -1180,6 +1187,11 @@
       return `${minutes}:${formattedSeconds}`;
     }
 
+    function formatSpeakerHtml(speaker) {
+      const spk = (speaker || 'UNKNOWN').trim();
+      return `${escapeHtml(spk)}<span class="speaker-q">(?)</span>`;
+    }
+
     function renderLine(line) {
       const transText = line.translations?.[currentLang] || line.translations?.ja || '';
       const kana = (currentLang === 'ja' && line.pronunciation_kana) ? `[${line.pronunciation_kana}]` : '';
@@ -1190,7 +1202,7 @@
 
       return `
         <div class="transcript-item">
-          <div class="speaker-tag">${escapeHtml(line.speaker || 'UNKNOWN')}</div>
+          <div class="speaker-tag">${formatSpeakerHtml(line.speaker)}</div>
           <div class="dialogue-content">
             <div class="translation">${escapeHtml(transText)}</div>
             <div class="text-th">
@@ -1202,7 +1214,6 @@
         </div>
       `;
     }
-
     function escapeHtml(str) {
       if (!str) return '';
       return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1248,6 +1259,7 @@
       }
 
       const fullText = formatLinesToText(lines);
+      const fullHtml = formatLinesToHtml(lines); // ← 追加
       const titleText = data.title?.[currentLang] || data.title?.ja || '';
       const urlText = data.url || data.x_url || '';
       const headerText = data.video_subtitle?.header_text 
@@ -1318,7 +1330,7 @@
               font-weight: 500;
               white-space: pre-wrap;
               word-break: break-word;
-            ">${escapeHtml(fullText)}</div>
+            ">${fullHtml}</div>
           </div>
 
           <div style="
@@ -1428,6 +1440,20 @@
       }
       return formatted.join('\n');
     }
+
+    function formatLinesToHtml(lines) {
+          const formatted = [];
+          for (const item of lines) {
+            const spk = (item.speaker || '').trim();
+            const trans = (item.translations?.[currentLang] || item.translations?.ja || item.ja || '').trim();
+            if (spk && trans) {
+              formatted.push(`${escapeHtml(spk)}<span class="speaker-q">(?)</span>：${escapeHtml(trans)}`);
+            } else if (trans) {
+              formatted.push(escapeHtml(trans));
+            }
+          }
+          return formatted.join('\n');
+        }
 
     // スクロール時のヘッダー自動表示・非表示処理
     window.addEventListener('scroll', () => {
