@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PERSES SNS発言者修正エディター（管理者）</title>
+  <link rel="stylesheet" href="menu.css">
+  <script src="menu.js" defer></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script async src="https://www.tiktok.com/embed.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #333;
+      padding: 16px;
+      font-size: 90%;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.dark-mode {
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+
+    /* ヘッダー */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .header-left p {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      background: #334155;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .download-btn {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .download-btn:hover { background: #059669; }
+    .download-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    .download-btn.status-btn { background: #6366f1; }
+    .download-btn.status-btn:hover { background: #4f46e5; }
+
+    .download-btn.prompt-btn { background: #f59e0b; color: #1e293b; }
+    .download-btn.prompt-btn:hover { background: #d97706; color: #fff; }
+
+    /* コントロールパネル */
+    .control-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    body.dark-mode .control-panel {
+      background: #1e1e1e;
+      border-color: #333;
+    }
+
+    .select-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .select-label {
+      font-weight: bold;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .file-select {
+      width: 100%;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      outline: none;
+      background: #fff;
+      color: #333;
+    }
+
+    body.dark-mode .file-select {
+      background: #2d2d2d;
+      border-color: #444;
+      color: #fff;
+    }
+
+    .lang-select {
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      outline: none;
+      background: #f8fafc;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    body.dark-mode .lang-select {
+      background: #2d2d2d;
+      border-color: #555;
+      color: #f1f5f9;
+    }
+
+    /* レイアウト */
+    .editor-layout {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .player-sidebar {
+      flex: 0 0 360px;
+      max-width: 360px;
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .embed-box {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    body.dark-mode .embed-box {
+      background: #1e1e1e;
+      border-color: #333;
+    }
+
+    .sync-controls {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .sync-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #fff;
+      color: #333;
+    }
+
+    .sync-btn.active {
+      background: #007bff;
+      color: #fff;
+      border-color: #007bff;
+    }
+
+    body.dark-mode .sync-btn {
+      background: #2d2d2d;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+
+    .video-meta-info {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    body.dark-mode .video-meta-info {
+      background: #1e1e1e;
+      border-color: #333;
+    }
+
+    .transcript-list-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    body.dark-mode .editor-toolbar {
+      background: #1e1e1e;
+      border-color: #333;
+    }
+
+    .clear-all-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .clear-all-btn:hover { background: #dc2626; }
+
+    /* 字幕カード */
+    .transcript-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      transition: all 0.2s;
+    }
+
+    body.dark-mode .transcript-card {
+      background: #252525;
+      border-color: #333333;
+      border-left-color: #555555;
+    }
+
+    .transcript-card.active {
+      border-left-color: #007bff;
+      background-color: #f0f7ff;
+    }
+
+    body.dark-mode .transcript-card.active {
+      border-left-color: #3182ce;
+      background-color: #1a2a3a;
+    }
+
+    .transcript-card.modified {
+      border-left-color: #f59e0b;
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .card-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-mini-btn {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      background: #fff;
+      font-weight: bold;
+    }
+
+    .merge-btn { color: #d97706; border-color: #fcd34d; }
+    .merge-btn:hover { background: #fef3c7; }
+    .merge-btn:disabled { color: #9ca3af; border-color: #e5e7eb; background: #f3f4f6; cursor: not-allowed; }
+
+    .split-btn { color: #0284c7; border-color: #38bdf8; }
+    .split-btn:hover { background: #e0f2fe; }
+
+    .delete-btn { color: #dc2626; border-color: #fca5a5; }
+    .delete-btn:hover { background: #fef2f2; }
+
+    body.dark-mode .action-mini-btn {
+      background: #2d2d2d;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+
+    /* 発言者編集コントロール */
+    .speaker-editor {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    body.dark-mode .speaker-editor {
+      background: #1a1a1a;
+      border-color: #333;
+    }
+
+    .speaker-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .speaker-btn {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .speaker-btn:hover {
+      background: #007bff;
+      color: white;
+      border-color: #0056b3;
+    }
+
+    .speaker-btn.selected {
+      background: #1d9bf0;
+      color: #fff;
+      border-color: #1a8cd8;
+    }
+
+    body.dark-mode .speaker-btn {
+      background: #333;
+      border-color: #444;
+      color: #eee;
+    }
+
+    body.dark-mode .speaker-btn.selected {
+      background: #1d9bf0;
+      color: #fff;
+      border-color: #1a8cd8;
+    }
+
+    .add-btn {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #854d0e;
+    }
+
+    .speaker-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .speaker-input {
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      width: 170px;
+      outline: none;
+      background: #fff;
+      color: #333;
+    }
+
+    body.dark-mode .speaker-input {
+      background: #2d2d2d;
+      border-color: #444;
+      color: #fff;
+    }
+
+    .modified-badge {
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* テキスト入力 */
+    .field-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-input {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #fff;
+      color: #333;
+      outline: none;
+      font-family: inherit;
+      resize: vertical;
+      line-height: 1.4;
+      min-height: 34px;
+      overflow-y: hidden;
+    }
+
+    body.dark-mode .card-input {
+      background: #1a1a1a;
+      border-color: #444;
+      color: #eee;
+    }
+
+    .input-translation { font-weight: bold; font-size: 0.88rem; color: #1a1a1a; }
+    body.dark-mode .input-translation { color: #f1f5f9; }
+    .input-thai { font-size: 0.9rem; color: #1e3a8a; }
+    body.dark-mode .input-thai { color: #93c5fd; }
+    .input-kana { font-size: 0.78rem; color: #d97706; }
+    body.dark-mode .input-kana { color: #fcd34d; }
+    .input-roman { font-size: 0.76rem; color: #4b5563; }
+    body.dark-mode .input-roman { color: #9ca3af; }
+
+    @media (max-width: 900px) {
+      .editor-layout { flex-direction: column; }
+      .player-sidebar {
+        width: 100%;
+        max-width: 100%;
+        position: relative;
+        top: 0;
+      }
+    }
+
+    @media screen and (min-width: 769px) {
+      .container {
+        margin-left: 60px;
+        transition: margin-left 0.3s ease;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- ヘッダー -->
+  <div class="header">
+    <div class="header-left">
+      <h2>SNS 発言者修正エディタ</h2>
+      <p>発言者を修正 → 「修正済みJSONを出力」して再翻訳スクリプトへ渡すか、プロンプトをコピーできます。</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="theme-btn" id="theme-toggle-btn">🌙</button>
+      <button class="download-btn prompt-btn" id="copy-retranslate-prompt-btn" disabled>📝 修正箇所の再翻訳プロンプトをコピー</button>
+      <button class="download-btn status-btn" id="download-status-btn" disabled>📋 status_management.json 出力</button>
+      <button class="download-btn" id="download-json-btn" disabled>💾 修正済みJSONを出力</button>
+    </div>
+  </div>
+
+  <!-- コントロールパネル -->
+  <div class="control-panel">
+    <div class="select-group">
+      <span class="select-label">SNSリストから選択:</span>
+      <select id="post-select" class="file-select">
+        <option value="">status_management.json を読み込み中...</option>
+      </select>
+    </div>
+
+    <div class="select-group" style="flex: 0 0 auto;">
+      <span class="select-label">またはローカルJSONを開く:</span>
+      <input type="file" id="direct-file-input" accept=".json" style="font-size: 0.8rem;">
+    </div>
+  </div>
+
+  <!-- メイン編集エリア -->
+  <div class="editor-layout">
+    <!-- 左側: 動画埋め込み & メタ情報 -->
+    <div class="player-sidebar">
+      <div class="embed-box">
+        <div id="embed-container">
+          <p style="text-align:center; color:#888; padding:24px 8px;">動画を選択するとここに表示されます。</p>
+        </div>
+        <div class="sync-controls">
+          <button type="button" class="sync-btn" id="btn-sync-start" onclick="startTimerSync()">▶ 同期開始</button>
+          <button type="button" class="sync-btn" id="btn-sync-stop" onclick="stopTimerSync()">⏹ 停止</button>
+          <span id="sync-timer-label" style="font-size:0.78rem; align-self:center; color:#64748b;">0:00</span>
+        </div>
+      </div>
+
+      <div class="video-meta-info">
+        <div style="font-size: 0.72rem; font-weight: bold; color: #64748b; margin-bottom: 2px;" id="meta-title-lang-label">
+          タイトル (ja)
+        </div>
+        <textarea class="card-input" id="meta-title-input" rows="1" placeholder="タイトル"
+          style="font-weight:bold; font-size:0.9rem; margin-bottom:6px;"
+          oninput="updateField('title', this.value); autoResizeTextarea(this);"></textarea>
+
+        <div style="font-size: 0.72rem; font-weight: bold; color: #64748b; margin-bottom: 2px;" id="meta-summary-lang-label">
+          要約 (ja)
+        </div>
+        <textarea class="card-input" id="meta-summary-input" rows="2" placeholder="要約"
+          style="font-size:0.8rem; margin-bottom:6px;"
+          oninput="updateField('summary', this.value); autoResizeTextarea(this);"></textarea>
+
+        <div id="meta-details" style="color: #666; font-size: 0.78rem;">-</div>
+      </div>
+    </div>
+
+    <!-- 右側: 字幕カードリスト -->
+    <div class="transcript-list-area">
+      <div class="editor-toolbar" id="editor-toolbar" style="display: none;">
+        <span style="font-size: 0.82rem; font-weight: bold; color: #666;" id="card-count-label">字幕数: 0</span>
+        <span style="font-size: 0.8rem; font-weight: bold; color: #d97706;" id="modified-count-label">発言者変更: 0</span>
+
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <label for="lang-select" style="font-size: 0.78rem; font-weight: bold;">編集言語:</label>
+          <select id="lang-select" class="lang-select" onchange="changeEditLanguage(this.value)">
+            <option value="ja">ja (日本語)</option>
+            <option value="en">en (English)</option>
+            <option value="ko">ko (한국어)</option>
+            <option value="zh-TW">zh-TW (繁體中文)</option>
+            <option value="id">id (Bahasa Indonesia)</option>
+            <option value="pt">pt (Português)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 4px; align-items: center;">
+          <span style="font-size: 0.75rem; font-weight: bold; color: #666;">時間調整:</span>
+          <button class="action-mini-btn" type="button" onclick="shiftAllTimestamps(-1)">-1秒</button>
+          <button class="action-mini-btn" type="button" onclick="shiftAllTimestamps(1)">+1秒</button>
+        </div>
+
+        <button class="clear-all-btn" type="button" onclick="clearAllSpeakers()">⚠️ 発言者を全クリア</button>
+      </div>
+
+      <div id="transcript-editor-container">
+        <p style="text-align: center; color: #888; padding: 20px;">投稿を選択するかローカルJSONを開くと字幕データが展開されます。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let speakerOptions = ['JUNG', 'NAY', 'KRITTIN', 'PALM', 'PLUGGY', 'ALL', 'STAFF', 'GUEST', 'UNKNOWN'];
+  const LANGUAGE_LABELS = {
+    'ja': 'ja (日本語)',
+    'en': 'en (English)',
+    'ko': 'ko (한국어)',
+    'zh-TW': 'zh-TW (繁體中文)',
+    'id': 'id (Bahasa Indonesia)',
+    'pt': 'pt (Português)'
+  };
+
+  let statusData = [];
+  let currentStatusMeta = null;
+  let currentData = null;
+  let originalSpeakers = {}; // { index: speaker }
+  let currentLang = 'ja';
+  let currentLoadedFileName = 'updated_sns.json';
+
+  let syncTimer = null;
+  let syncStartTime = null;
+  let activeIndex = -1;
+
+  // テーマ切替
+  document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    document.getElementById('theme-toggle-btn').textContent = isDark ? '☀️' : '🌙';
+  });
+
+  // 初期読み込み
+  async function init() {
+    const select = document.getElementById('post-select');
+    try {
+      const res = await fetch('data/status_management.json');
+      if (!res.ok) throw new Error('status_management.json load error');
+      statusData = await res.json();
+      document.getElementById('download-status-btn').disabled = false;
+
+      const sorted = [...statusData].sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
+      select.innerHTML = '<option value="">-- 投稿を選択してください --</option>';
+
+      sorted.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.file;
+        const sum = (item.summary && (item.summary.ja || '')) || '';
+        const shortSum = sum.length > 28 ? sum.slice(0, 28) + '…' : sum;
+        opt.textContent = `[${(item.platform || '').toUpperCase()}] ${item.published_at || ''} | ${shortSum} (${item.id})`;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        const fileRel = e.target.value;
+        currentLoadedFileName = fileRel.split('/').pop();
+        currentStatusMeta = statusData.find(s => s.file === fileRel) || null;
+        fetch(`data/${fileRel}`)
+          .then(r => r.json())
+          .then(data => loadJsonData(data))
+          .catch(() => alert(`ファイルの読み込みに失敗しました: data/${fileRel}`));
+      });
+    } catch (e) {
+      select.innerHTML = '<option value="">一覧読込失敗（ローカルJSONを開いてください）</option>';
+    }
+  }
+
+  // ローカルJSON直接開く
+  document.getElementById('direct-file-input').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    currentLoadedFileName = file.name;
+    currentStatusMeta = statusData.find(s => s.file && s.file.endsWith(file.name)) || null;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        loadJsonData(JSON.parse(ev.target.result));
+      } catch {
+        alert('JSONの解析に失敗しました。');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function loadJsonData(data) {
+    stopTimerSync();
+    currentData = data;
+    originalSpeakers = {};
+    if (Array.isArray(currentData.transcript)) {
+      currentData.transcript.forEach((item, idx) => {
+        item.id = idx + 1;
+        originalSpeakers[idx] = item.speaker || '';
+      });
+    }
+
+    syncLanguageOptions(data);
+    document.getElementById('download-json-btn').disabled = false;
+    document.getElementById('copy-retranslate-prompt-btn').disabled = false;
+    document.getElementById('editor-toolbar').style.display = 'flex';
+
+    renderMeta();
+    renderEmbed(data.url || data.x_url || '', data.platform || '');
+    renderEditor();
+  }
+
+  function syncLanguageOptions(data) {
+    const sel = document.getElementById('lang-select');
+    const keys = new Set(['ja', 'en', 'ko', 'zh-TW', 'id', 'pt']);
+    if (data && typeof data.title === 'object' && data.title) {
+      Object.keys(data.title).forEach(k => keys.add(k));
+    }
+    if (data && Array.isArray(data.transcript)) {
+      data.transcript.forEach(item => {
+        if (item.translations && typeof item.translations === 'object') {
+          Object.keys(item.translations).forEach(k => keys.add(k));
+        }
+      });
+    }
+    sel.innerHTML = Array.from(keys).map(k => `<option value="${escapeHtml(k)}">${escapeHtml(LANGUAGE_LABELS[k] || k)}</option>`).join('');
+    if (!keys.has(currentLang)) currentLang = 'ja';
+    sel.value = currentLang;
+  }
+
+  function changeEditLanguage(lang) {
+    currentLang = lang;
+    renderMeta();
+    renderEditor();
+  }
+
+  function renderMeta() {
+    if (!currentData) return;
+    document.getElementById('meta-title-lang-label').textContent = `タイトル (${currentLang})`;
+    document.getElementById('meta-summary-lang-label').textContent = `要約 (${currentLang})`;
+
+    const titleEl = document.getElementById('meta-title-input');
+    const sumEl = document.getElementById('meta-summary-input');
+    titleEl.value = (currentData.title && currentData.title[currentLang]) || '';
+    sumEl.value = (currentData.summary && currentData.summary[currentLang]) || '';
+    autoResizeTextarea(titleEl);
+    autoResizeTextarea(sumEl);
+
+    document.getElementById('meta-details').innerHTML = `
+      <strong>Platform:</strong> ${escapeHtml(currentData.platform || '-')}<br>
+      <strong>ID:</strong> ${escapeHtml(currentData.id || '-')}<br>
+      <strong>公開日:</strong> ${escapeHtml(currentData.published_at || '-')}<br>
+      ${currentData.url ? `<a href="${escapeHtml(currentData.url)}" target="_blank" rel="noopener noreferrer" style="color:#1d9bf0;">元動画を開く ↗</a>` : ''}
+    `;
+  }
+
+  function updateField(field, value) {
+    if (!currentData) return;
+    if (!currentData[field] || typeof currentData[field] !== 'object') currentData[field] = {};
+    currentData[field][currentLang] = value;
+    if (field === 'summary' && currentStatusMeta) {
+      if (!currentStatusMeta.summary || typeof currentStatusMeta.summary !== 'object') currentStatusMeta.summary = {};
+      currentStatusMeta.summary[currentLang] = value;
+    }
+  }
+
+  function renderEmbed(url, platform) {
+    const container = document.getElementById('embed-container');
+    if (!url) {
+      container.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">URLがありません。</p>';
+      return;
+    }
+    const lower = url.toLowerCase();
+    if (platform === 'tiktok' || lower.includes('tiktok.com')) {
+      const m = url.match(/video\/(\d+)/);
+      const vid = m ? m[1] : '';
+      container.innerHTML = `
+        <blockquote class="tiktok-embed" cite="${escapeHtml(url)}" data-video-id="${vid}" data-autoplay="0" style="max-width:100%; min-width:280px;">
+          <section><a target="_blank" href="${escapeHtml(url)}"></a></section>
+        </blockquote>`;
+      const old = document.getElementById('tiktok-embed-reload');
+      if (old) old.remove();
+      const s = document.createElement('script');
+      s.id = 'tiktok-embed-reload';
+      s.src = 'https://www.tiktok.com/embed.js';
+      s.async = true;
+      document.body.appendChild(s);
+    } else if (platform === 'youtube' || lower.includes('youtube.com') || lower.includes('youtu.be')) {
+      const m = url.match(/(?:v=|shorts\/|youtu\.be\/)([a-zA-Z0-9_-]+)/);
+      const vid = m ? m[1] : '';
+      container.innerHTML = `<iframe width="100%" height="260" src="https://www.youtube.com/embed/${vid}" frameborder="0" allowfullscreen></iframe>`;
+    } else {
+      container.innerHTML = `<blockquote class="twitter-tweet" data-media-max-width="340"><a href="${escapeHtml(url)}"></a></blockquote>`;
+      if (window.twttr && window.twttr.widgets) window.twttr.widgets.load();
+    }
+  }
+
+  function formatTime(sec) {
+    const n = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(n / 60);
+    const s = String(n % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function startTimerSync() {
+    if (!currentData || !currentData.transcript) return;
+    stopTimerSync();
+    syncStartTime = Date.now();
+    document.getElementById('btn-sync-start').classList.add('active');
+    syncTimer = setInterval(() => {
+      const elapsed = (Date.now() - syncStartTime) / 1000;
+      document.getElementById('sync-timer-label').textContent = formatTime(elapsed);
+      let idxFound = -1;
+      for (let i = 0; i < currentData.transcript.length; i++) {
+        const st = Number(currentData.transcript[i].start || 0);
+        const en = Number(currentData.transcript[i].end || st + 2);
+        if (elapsed >= st && elapsed <= en) {
+          idxFound = i;
+          break;
+        }
+      }
+      if (idxFound !== -1 && idxFound !== activeIndex) {
+        activeIndex = idxFound;
+        document.querySelectorAll('.transcript-card').forEach((c, i) => {
+          c.classList.toggle('active', i === activeIndex);
+          if (i === activeIndex) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+    }, 250);
+  }
+
+  function stopTimerSync() {
+    if (syncTimer) clearInterval(syncTimer);
+    syncTimer = null;
+    activeIndex = -1;
+    document.getElementById('btn-sync-start').classList.remove('active');
+    document.querySelectorAll('.transcript-card').forEach(c => c.classList.remove('active'));
+  }
+
+  function autoResizeTextarea(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  function updateModifiedCount() {
+    if (!currentData || !currentData.transcript) return;
+    let count = 0;
+    currentData.transcript.forEach((item, idx) => {
+      if ((item.speaker || '') !== (originalSpeakers[idx] || '')) count++;
+    });
+    document.getElementById('modified-count-label').textContent = `発言者変更: ${count}`;
+  }
+
+  function renderEditor() {
+    const container = document.getElementById('transcript-editor-container');
+    if (!currentData || !Array.isArray(currentData.transcript) || currentData.transcript.length === 0) {
+      container.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">字幕データがありません。</p>';
+      document.getElementById('card-count-label').textContent = '字幕数: 0';
+      return;
+    }
+
+    const total = currentData.transcript.length;
+    document.getElementById('card-count-label').textContent = `字幕数: ${total}`;
+
+    container.innerHTML = currentData.transcript.map((item, idx) => {
+      const curSpk = (item.speaker || '').trim();
+      const origSpk = (originalSpeakers[idx] || '').trim();
+      const isMod = curSpk !== origSpk;
+      const transText = (item.translations && item.translations[currentLang]) || '';
+
+      const buttonsHtml = speakerOptions.map(spk => {
+        const cls = curSpk === spk ? 'speaker-btn selected' : 'speaker-btn';
+        return `<button class="${cls}" type="button" onclick="setSpeaker(${idx}, '${spk}')">${spk}</button>`;
+      }).join('');
+
+      return `
+        <div class="transcript-card ${isMod ? 'modified' : ''}" id="card-${idx}">
+          <div class="card-header-row">
+            <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;flex-wrap:wrap;">
+              <label style="font-weight:bold;">Start:</label>
+              <input type="number" step="0.1" value="${item.start ?? 0}" style="width:58px;padding:2px 4px;font-size:0.75rem;" onchange="updateTime(${idx}, 'start', this.value)">
+              <label style="font-weight:bold;">End:</label>
+              <input type="number" step="0.1" value="${item.end ?? 0}" style="width:58px;padding:2px 4px;font-size:0.75rem;" onchange="updateTime(${idx}, 'end', this.value)">
+              <span style="color:#64748b;">(${formatTime(item.start)} - ${formatTime(item.end)})</span>
+            </div>
+            <div class="card-actions-right">
+              <button class="action-mini-btn merge-btn" type="button" onclick="mergeWithNext(${idx})" ${idx === total - 1 ? 'disabled' : ''}>👇 下と結合</button>
+              <button class="action-mini-btn split-btn" type="button" onclick="splitCard(${idx})">✂️ 分割</button>
+              <button class="action-mini-btn delete-btn" type="button" onclick="deleteCard(${idx})">🗑️ 削除</button>
+              <span style="font-size:0.75rem;color:#888;">#${item.id}</span>
+            </div>
+          </div>
+
+          <div class="speaker-editor">
+            <div class="speaker-buttons">
+              <span style="font-size:0.75rem;color:#666;font-weight:bold;">発言者:</span>
+              ${buttonsHtml}
+              <button class="speaker-btn add-btn" type="button" onclick="promptAddSpeaker()">＋ 追加</button>
+            </div>
+            <div class="speaker-input-group">
+              <input type="text" class="speaker-input" id="speaker-input-${idx}" value="${escapeHtml(curSpk)}"
+                placeholder="自由入力可" oninput="setSpeaker(${idx}, this.value, true)">
+              <button class="speaker-btn" type="button" onclick="setSpeaker(${idx}, '')">クリア</button>
+              ${isMod ? `<span class="modified-badge">変更済: ${escapeHtml(origSpk || '(空)')} → ${escapeHtml(curSpk || '(空)')}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="field-input-group">
+            <textarea class="card-input input-translation" rows="1" placeholder="翻訳 (${escapeHtml(currentLang)})"
+              oninput="updateItemField(${idx}, 'translation', this.value); autoResizeTextarea(this);">${escapeHtml(transText)}</textarea>
+            <textarea class="card-input input-thai" rows="1" placeholder="タイ語原文 (text)"
+              oninput="updateItemField(${idx}, 'text', this.value); autoResizeTextarea(this);">${escapeHtml(item.text || '')}</textarea>
+            <textarea class="card-input input-kana" rows="1" placeholder="発音カナ"
+              oninput="updateItemField(${idx}, 'pronunciation_kana', this.value); autoResizeTextarea(this);">${escapeHtml(item.pronunciation_kana || '')}</textarea>
+            <textarea class="card-input input-roman" rows="1" placeholder="発音ローマ字"
+              oninput="updateItemField(${idx}, 'pronunciation_roman', this.value); autoResizeTextarea(this);">${escapeHtml(item.pronunciation_roman || '')}</textarea>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    updateModifiedCount();
+    setTimeout(() => container.querySelectorAll('textarea').forEach(autoResizeTextarea), 0);
+  }
+
+  function setSpeaker(idx, name, fromInput = false) {
+    if (!currentData || !currentData.transcript[idx]) return;
+    currentData.transcript[idx].speaker = name.trim();
+    if (!fromInput) {
+      renderEditor();
+    } else {
+      updateModifiedCount();
+      const card = document.getElementById(`card-${idx}`);
+      if (card) card.classList.toggle('modified', name.trim() !== (originalSpeakers[idx] || '').trim());
+    }
+  }
+
+  function updateTime(idx, field, val) {
+    const num = parseFloat(val);
+    if (!isNaN(num)) currentData.transcript[idx][field] = num;
+  }
+
+  function updateItemField(idx, field, val) {
+    const item = currentData.transcript[idx];
+    if (field === 'translation') {
+      if (!item.translations || typeof item.translations !== 'object') item.translations = {};
+      item.translations[currentLang] = val;
+    } else {
+      item[field] = val;
+    }
+  }
+
+  function promptAddSpeaker() {
+    const name = prompt('追加したい発言者名を入力（例: MC, PUP）:');
+    if (name && !speakerOptions.includes(name.trim())) {
+      speakerOptions.push(name.trim());
+      renderEditor();
+    }
+  }
+
+  function clearAllSpeakers() {
+    if (!currentData || !confirm('すべての発言者をクリアしますか？')) return;
+    currentData.transcript.forEach(item => item.speaker = '');
+    renderEditor();
+  }
+
+  function shiftAllTimestamps(sec) {
+    if (!currentData || !currentData.transcript) return;
+    currentData.transcript.forEach(item => {
+      item.start = Math.max(0, Number(((Number(item.start) || 0) + sec).toFixed(2)));
+      item.end = Math.max(0, Number(((Number(item.end) || 0) + sec).toFixed(2)));
+    });
+    renderEditor();
+  }
+
+  function reindex() {
+    currentData.transcript.forEach((item, i) => item.id = i + 1);
+  }
+
+  function deleteCard(idx) {
+    if (!confirm(`字幕 #${currentData.transcript[idx].id} を削除しますか？`)) return;
+    currentData.transcript.splice(idx, 1);
+    reindex();
+    renderEditor();
+  }
+
+  function mergeWithNext(idx) {
+    if (idx >= currentData.transcript.length - 1) return;
+    const a = currentData.transcript[idx];
+    const b = currentData.transcript[idx + 1];
+    const langs = new Set([...Object.keys(a.translations || {}), ...Object.keys(b.translations || {})]);
+    const mergedTrans = {};
+    langs.forEach(l => {
+      mergedTrans[l] = `${(a.translations && a.translations[l]) || ''}${(b.translations && b.translations[l]) || ''}`;
+    });
+    currentData.transcript.splice(idx, 2, {
+      id: a.id,
+      start: a.start,
+      end: b.end,
+      speaker: a.speaker || '',
+      text: `${a.text || ''}${b.text || ''}`,
+      pronunciation_kana: [a.pronunciation_kana, b.pronunciation_kana].filter(Boolean).join('・'),
+      pronunciation_roman: [a.pronunciation_roman, b.pronunciation_roman].filter(Boolean).join(' '),
+      translations: mergedTrans
+    });
+    reindex();
+    renderEditor();
+  }
+
+  function splitCard(idx) {
+    const a = currentData.transcript[idx];
+    const mid = Number((((Number(a.start) || 0) + (Number(a.end) || 0)) / 2).toFixed(2));
+    const oldEnd = a.end;
+    a.end = mid;
+    currentData.transcript.splice(idx + 1, 0, {
+      id: a.id + 1,
+      start: mid,
+      end: oldEnd,
+      speaker: a.speaker || '',
+      text: a.text || '',
+      pronunciation_kana: a.pronunciation_kana || '',
+      pronunciation_roman: a.pronunciation_roman || '',
+      translations: { ...(a.translations || {}) }
+    });
+    reindex();
+    renderEditor();
+  }
+
+  // 変更された行だけ再翻訳用プロンプトとしてクリップボードへコピー
+  function copyRetranslatePrompt() {
+    if (!currentData || !Array.isArray(currentData.transcript)) return;
+    const targetItems = currentData.transcript.filter((item, idx) => (item.speaker || '') !== (originalSpeakers[idx] || ''));
+    const list = targetItems.length > 0 ? targetItems : currentData.transcript;
+
+    const payload = list.map(i => ({
+      id: i.id,
+      speaker: i.speaker,
+      text: i.text,
+      current_ja: (i.translations && i.translations.ja) || ''
+    }));
+
+    const promptText = `以下のPERSES動画の字幕データについて、修正後の speaker（発言者）のキャラ・口調ルールに合わせて日本語訳（ja）を再翻訳し、JSON配列で返してください。
+・JUNG: 明るく優しいお兄さん口調。「ครับผม」は「カポン〜」「カッポンッ」等にしてカッコ訳を添える
+・NAY: クールで穏やか。「！」は絶対に使用しない
+・KRITTIN: ギャルっぽい高テンション。7割程度に「！」。「〜っす」禁止
+・PALM: 年上メンバーには基本敬語、プラッギーにはタメ口
+・PLUGGY: メンバー全員に完全タメ口、メンバー以外には敬語。おっとり口調
+・STAFF / GUEST: 丁寧な敬語（〜です / 〜ます）
+
+【対象データ】
+${JSON.stringify(payload, null, 2)}`;
+
+    navigator.clipboard.writeText(promptText).then(() => {
+      alert(`再翻訳プロンプト（${payload.length}件分）をコピーしました。`);
+    }).catch(() => {
+      alert('コピーに失敗しました。ブラウザの権限を確認してください。');
+    });
+  }
+
+  function downloadJson(obj, filename) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeHtml(str) {
+    if (str === undefined || str === null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  document.getElementById('copy-retranslate-prompt-btn').addEventListener('click', copyRetranslatePrompt);
+  document.getElementById('download-json-btn').addEventListener('click', () => {
+    if (!currentData) return;
+    downloadJson(currentData, currentLoadedFileName || 'updated_sns.json');
+  });
+  document.getElementById('download-status-btn').addEventListener('click', () => {
+    if (!statusData || statusData.length === 0) return;
+    downloadJson(statusData, 'status_management.json');
+  });
+
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
