@@ -620,6 +620,7 @@
 
   let syncTimer = null;
   let syncStartTime = null;
+  let currentSyncSeconds = 0;
   let activeIndex = -1;
 
   // テーマ切替
@@ -800,10 +801,16 @@
     if (!currentData || !currentData.transcript) return;
     stopTimerSync();
     syncStartTime = Date.now();
+    currentSyncSeconds = 0;
+    document.getElementById('sync-timer-label').textContent = '0:00 (0.0s)';
     document.getElementById('btn-sync-start').classList.add('active');
+
     syncTimer = setInterval(() => {
       const elapsed = (Date.now() - syncStartTime) / 1000;
-      document.getElementById('sync-timer-label').textContent = formatTime(elapsed);
+      currentSyncSeconds = elapsed;
+      document.getElementById('sync-timer-label').textContent =
+        `${formatTime(elapsed)} (${elapsed.toFixed(1)}s)`;
+
       let idxFound = -1;
       for (let i = 0; i < currentData.transcript.length; i++) {
         const st = Number(currentData.transcript[i].start || 0);
@@ -820,7 +827,7 @@
           if (i === activeIndex) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
       }
-    }, 250);
+    }, 100); // 0.1秒単位で滑らかに更新
   }
 
   function stopTimerSync() {
@@ -873,10 +880,12 @@
           <div class="card-header-row">
             <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;flex-wrap:wrap;">
               <label style="font-weight:bold;">Start:</label>
-              <input type="number" step="0.1" value="${item.start ?? 0}" style="width:58px;padding:2px 4px;font-size:0.75rem;" onchange="updateTime(${idx}, 'start', this.value)">
-              <label style="font-weight:bold;">End:</label>
-              <input type="number" step="0.1" value="${item.end ?? 0}" style="width:58px;padding:2px 4px;font-size:0.75rem;" onchange="updateTime(${idx}, 'end', this.value)">
-              <span style="color:#64748b;">(${formatTime(item.start)} - ${formatTime(item.end)})</span>
+              <input type="number" step="0.1" value="${item.start !== undefined && item.start !== null ? parseFloat(item.start).toFixed(1) : ''}" style="width:55px;padding:2px 4px;font-size:0.75rem;" onchange="updateTime(${idx}, 'start', this.value)">
+              <button class="action-mini-btn" type="button" style="color:#0284c7;border-color:#38bdf8;" onclick="setSyncTimeToField(${idx}, 'start')">📍 Startに設定</button>
+
+              <label style="font-weight:bold;margin-left:4px;">End:</label>
+              <input type="number" step="0.1" value="${item.end !== undefined && item.end !== null ? parseFloat(item.end).toFixed(1) : ''}" style="width:55px;padding:2px 4px;font-size:0.75rem;" onchange="updateTime(${idx}, 'end', this.value)">
+              <button class="action-mini-btn" type="button" style="color:#0284c7;border-color:#38bdf8;" onclick="setSyncTimeToField(${idx}, 'end')">📍 Endに設定</button>
             </div>
             <div class="card-actions-right">
               <button class="action-mini-btn merge-btn" type="button" onclick="mergeWithNext(${idx})" ${idx === total - 1 ? 'disabled' : ''}>👇 下と結合</button>
@@ -933,6 +942,26 @@
   function updateTime(idx, field, val) {
     const num = parseFloat(val);
     if (!isNaN(num)) currentData.transcript[idx][field] = num;
+  }
+
+  function setSyncTimeToField(idx, field) {
+    if (!currentData || !currentData.transcript[idx]) return;
+    if (!syncStartTime && !syncTimer) {
+      alert('先に「▶ 同期開始」を押して計測を開始してください。');
+      return;
+    }
+
+    // 計測中ならリアルタイムの経過秒数、停止後なら直前の秒数を使用
+    const rawElapsed = syncTimer ? (Date.now() - syncStartTime) / 1000 : currentSyncSeconds;
+    const currentTime = parseFloat(rawElapsed.toFixed(1));
+
+    currentData.transcript[idx][field] = currentTime;
+
+    if (field === 'start' && idx > 0) {
+      currentData.transcript[idx - 1].end = parseFloat(Math.max(0, currentTime - 0.01).toFixed(2));
+    }
+
+    renderEditor();
   }
 
   function updateItemField(idx, field, val) {
