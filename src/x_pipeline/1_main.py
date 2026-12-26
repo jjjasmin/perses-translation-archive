@@ -268,12 +268,13 @@ def download_x_video(url: str, output_path: str) -> str | None:
         "yt-dlp",
         "--no-warnings",
         "--no-check-certificate",
-        "-f", "bv*[ext=mp4]+ba*[ext=m4a]/b[ext=mp4]/bestvideo+bestaudio/best",
+        "--remote-components", "ejs:github",
+        "-f", "bv*[vcodec^=avc][ext=mp4]+ba*[ext=m4a]/b[ext=mp4]/bv*+ba/b",
         "--merge-output-format", "mp4",
         "-o", output_path,
         url
     ]
-
+    
     try:
         subprocess.run(cmd, check=True)
     except Exception as e:
@@ -472,7 +473,8 @@ def analyze_video_with_gemini(
             video_file = current_client.files.get(name=video_file.name)
 
         if video_file.state.name == "FAILED":
-            raise RuntimeError("Gemini での動画処理に失敗しました。")
+            err_detail = getattr(video_file, "error", None)
+            raise RuntimeError(f"Gemini での動画処理に失敗しました。詳細: {err_detail}")
 
         extra_prompt = ""
         if config["custom_instruction"].strip():

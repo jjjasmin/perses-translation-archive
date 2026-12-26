@@ -4,9 +4,9 @@ import sys
 from dotenv import load_dotenv
 from google import genai
 
-# 1_main_3.py と同じフォルダに置いて実行する想定
+# 1_main.py と同じフォルダに置いて実行する想定
 from importlib import import_module
-main_mod = import_module("1_main_3")
+main_mod = import_module("1_main")
 
 load_dotenv(dotenv_path=os.path.join(main_mod.BASE_DIR, ".env"))
 
