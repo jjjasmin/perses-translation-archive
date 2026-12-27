@@ -219,12 +219,15 @@ def check_id_completeness(raw_text: str, expected_ids: set) -> bool:
 
 def _extract_tag_keywords(tags_data: dict, target_tag: str) -> list[str]:
     """tags.json の辞書から指定タグのキーワード一覧（空文字除外済み）を抽出する"""
-    members_groups = tags_data.get("MEMBERS/GROUPS", {})
-    if isinstance(members_groups, dict) and target_tag in members_groups:
-        raw_list = members_groups[target_tag]
+    groups = tags_data.get("GROUPS", {})
+    if isinstance(groups, dict) and target_tag in groups:
+        raw_list = groups[target_tag]
     else:
         raw_list = []
-        for category_tags in tags_data.values():
+        for category_name, category_tags in tags_data.items():
+            # SUGGEST などの空リスト用カテゴリを除外
+            if category_name == "SUGGEST":
+                continue
             if isinstance(category_tags, dict) and target_tag in category_tags:
                 raw_list = category_tags[target_tag]
                 break

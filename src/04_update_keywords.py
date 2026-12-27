@@ -133,6 +133,10 @@ def update_all_video_keywords():
             elif mode == "standard":
                 new_keywords.append("#完成データ")
 
+            # total_chunks が 1 の場合 #SHORT を付与
+            if ja_status.get("total_chunks") == 1:
+                new_keywords.append("#SHORT")
+
             # words_built の判定 (#単語辞書つき)
             if status_info.get("words_built") == "completed":
                 new_keywords.append("#単語辞書つき")
