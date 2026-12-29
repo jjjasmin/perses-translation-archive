@@ -36,8 +36,11 @@ TARGET_LANGS = {
     "en": "English",
     "ko": "Korean (한국어)",
     "zh-TW": "Traditional Chinese (繁體中文)",
+    "zh-CN": "Simplified Chinese (简体中文)",
     "id": "Indonesian (Bahasa Indonesia)",
-    "pt": "Portuguese (Português)"
+    "vi": "Vietnamese (Tiếng Việt)",
+    "pt": "Portuguese (Português)",
+    "es": "Spanish (Español)",
 }
 
 # priority == 999999 の場合に追加される言語
@@ -50,7 +53,7 @@ ALL_TARGET_LANGS = {**TARGET_LANGS, **PRIORITY_999999_LANGS}
 parser = argparse.ArgumentParser(description="YouTube字幕の多言語翻訳スクリプト")
 parser.add_argument("--lite", "-l", action="store_true", help="Gemini Flash Lite モードで高速生成")
 parser.add_argument("--force", "-f", action="store_true", help="強制再生成")
-parser.add_argument("--lang", type=str, help="特定言語のみ実行する場合（例: en, ko, zh-TW, id, pt, th）")
+parser.add_argument("--lang", type=str, help="特定言語のみ実行する場合（例: en, ko, zh-TW, zh-CN, id, vi, pt, es, th）")
 args = parser.parse_args()
 
 AVAILABLE_MODELS = ["gemini-3.5-flash-lite"] if args.lite else ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash"]

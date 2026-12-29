@@ -13,8 +13,11 @@ LANG_TAG_MAP = {
     "en": "#EN_English",
     "ko": "#KR_한국어",
     "zh-TW": "#TW_繁體中文",
+    "zh-CN": "#CN_简体中文",
     "id": "#ID_BahasaIndonesia",
+    "vi": "#VN_TiếngViệt",
     "pt": "#PT_Português",
+    "es": "#ES_Español",
     "th": "#TH_ภาษาไทย",
 }
 

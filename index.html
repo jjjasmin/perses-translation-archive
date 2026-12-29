@@ -89,11 +89,13 @@
             <option value="en">English (EN)</option>
             <option value="ko">한국어 (KO)</option>
             <option value="zh-TW">繁體中文 (zh-TW)</option>
+            <option value="zh-CN">简体中文 (zh-CN)</option>
             <option value="id">Bahasa Indonesia (ID)</option>
+            <option value="vi">Tiếng Việt (VI)</option>
             <option value="pt">Português (PT)</option>
+            <option value="es">Español (ES)</option>
             <option value="th">ภาษาไทย (TH)</option>
             <option value="ad">Additional (ADMIN)</option>
-            <!-- 今後 th や zh などが増えた場合も option を追加するだけで対応可能 -->
           </select>
           <button type="button" class="pink-btn" id="help-modal-btn" title="機能説明・ヘルプ">?</button>
         </div>
@@ -467,6 +469,11 @@
           en: "PERSES Fan Translation Site (Unofficial)",
           ko: "PERSES 번역 팬사이트 (비공식)",
           "zh-TW": "PERSES 翻譯歌迷網（非官方）",
+          "zh-CN": "PERSES 翻译粉丝站（非官方）",
+          id: "Situs Terjemahan Penggemar PERSES (Tidak Resmi)",
+          vi: "Trang dịch của fan PERSES (Không chính thức)",
+          pt: "Site de Tradução de Fãs do PERSES (Não Oficial)",
+          es: "Sitio de Traducción de Fans de PERSES (No Oficial)",
           th: "เว็บไซต์แฟนคลับแปลซับไทย PERSES (ไม่เป็นทางการ)"
         },
         logo_trans: {
@@ -474,34 +481,67 @@
           en: " ",
           ko: "번역",
           "zh-TW": "翻譯",
+          "zh-CN": "翻译",
           id: " Trans",
+          vi: " Dịch",
           pt: " Trad",
+          es: " Trad",
           th: " แปล"
         },
-        tag_btn: { ja: "🏷️ タグ", en: "🏷️ Tags" },
-        search_ph: { ja: "検索ワード・タグ...", en: "Search keywords, tags..." },
-        search_btn: { ja: "検索", en: "Search" },
+        tag_btn: {
+          ja: "🏷️ タグ",
+          en: "🏷️ Tags",
+          "zh-CN": "🏷️ 标签",
+          vi: "🏷️ Thẻ",
+          es: "🏷️ Etiquetas"
+        },
+        search_ph: {
+          ja: "検索ワード・タグ...",
+          en: "Search keywords, tags...",
+          "zh-CN": "搜索关键词、标签...",
+          vi: "Tìm từ khóa, thẻ...",
+          es: "Buscar palabras, etiquetas..."
+        },
+        search_btn: {
+          ja: "検索",
+          en: "Search",
+          "zh-CN": "搜索",
+          vi: "Tìm",
+          es: "Buscar"
+        },
         select_video_msg: {
           ja: "動画を選択すると字幕が表示されます。",
           en: "Select a video to display subtitles.",
+          "zh-CN": "选择视频后将显示字幕。",
+          vi: "Chọn video để hiển thị phụ đề.",
+          es: "Selecciona un video para ver los subtítulos.",
           th: "เลือกวิดีโอเพื่อแสดงคำบรรยาย"
         },
         footer_disclaimer: {
           ja: "当サイトは個人が運営するファンによる非公式の翻訳アーカイブです。公式および関係企業様とは一切関係ありません。",
           en: "This site is an unofficial fan archive. It is not affiliated with the artist or official companies.",
+          "zh-CN": "本站为粉丝个人运营的非官方翻译档案站，与艺人及官方公司无任何关联。",
+          vi: "Trang web này là kho lưu trữ bản dịch không chính thức do fan thực hiện, không liên quan đến nghệ sĩ hay công ty quản lý.",
+          es: "Este sitio es un archivo de traducción no oficial hecho por fans. No está afiliado al artista ni a empresas oficiales.",
           th: "เว็บไซต์นี้จัดทำโดยแฟนคลับเพื่อรวบรวมคำแปลอย่างไม่เป็นทางการ ไม่มีส่วนเกี่ยวข้องกับศิลปินหรือต้นสังกัดแต่อย่างใด"
         },
         noPermissionNotice: {
           ja: "※ 埋め込み許可の確認中のため、YouTubeでご覧ください。",
           en: "※ Embed permission is currently being confirmed. Please watch on YouTube.",
           ko: "※ 퍼가기 허가를 확인 중이므로 YouTube에서 시청해 주세요.",
-          "zh-TW": "※ 正在確認嵌入許可，請至 YouTube 觀看。"
+          "zh-TW": "※ 正在確認嵌入許可，請至 YouTube 觀看。",
+          "zh-CN": "※ 正在确认嵌入许可，请前往 YouTube 观看。",
+          vi: "※ Đang xác nhận quyền nhúng, vui lòng xem trên YouTube.",
+          es: "※ Se está confirmando el permiso de inserción. Por favor, míralo en YouTube."
         },
         watchOnYoutube: {
           ja: "🎬 YouTubeで見る",
           en: "🎬 Watch on YouTube",
           ko: "🎬 YouTube에서 보기",
-          "zh-TW": "🎬 在 YouTube 上觀看"
+          "zh-TW": "🎬 在 YouTube 上觀看",
+          "zh-CN": "🎬 在 YouTube 上观看",
+          vi: "🎬 Xem trên YouTube",
+          es: "🎬 Ver en YouTube"
         }
       };
 
@@ -2048,7 +2088,7 @@
         // `✨ Translation Updated! / 翻訳を更新しました ✨\nAvailable Subtitles / 対応言語:\n🇯🇵 JP / 🇺🇸 EN / 🇰🇷 KR / 🇹🇼 TC / 🇮🇩 ID / 🇵🇹 PT\n\n#PERSES_translation #PERSES和訳\nCheck out the link below 🔽\n`,
 
         // パターン3：【キャッチー＆コンパクト】「多言語で見れる」をアピール
-        `${videoTitle}\n✨ Watch PERSES with Subtitles in 6 Languages!\n\n🇯🇵 🇺🇸 🇰🇷 🇹🇼 🇮🇩 🇵🇹\nEnjoy the video in your language! 🎬\n#PERSES_translation #PERSES\n`,
+        `${videoTitle}\n✨ Watch PERSES with Subtitles in 9 Languages!\n\n🇯🇵 🇺🇸 🇰🇷 🇹🇼 🇨🇳 🇮🇩 🇻🇳 🇵🇹 🇪🇸\nEnjoy the video in your language! 🎬\n#PERSES_translation #PERSES\n`,
 
         // パターン4：【グローバルファン向けメッセージ風】直感的な呼びかけ
         // `🎉 New Subtitles Added! / 6カ国語の字幕を追加しました！\n\n🎥 『${videoTitle}』\n\n🇯🇵 JP | 🇺🇸 EN | 🇰🇷 KR | 🇹🇼 TC | 🇮🇩 ID | 🇵🇹 PT\n\nSelect your language and enjoy! ✨\n\n#PERSES_translation #PERSES和訳\n`

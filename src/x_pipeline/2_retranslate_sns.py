@@ -68,7 +68,7 @@ def retranslate_file(json_path: str):
     full_data = main_mod.translate_text_fields_with_gemini(
         key_mgr=key_mgr,
         data=data,
-        target_langs=["en", "ko", "zh-TW", "id", "pt"]
+        target_langs=["en", "ko", "zh-TW", "zh-CN", "id", "vi", "pt", "es"]
     )
 
     with open(json_path, "w", encoding="utf-8") as f:

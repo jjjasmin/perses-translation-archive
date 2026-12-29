@@ -442,6 +442,33 @@
       <textarea id="out-trans-ad" class="output-textarea" readonly placeholder="データがある場合、ここにID順で出力されます..."></textarea>
     </div>
 
+    <!-- zh-CN (簡体字中国語) -->
+    <div class="section-card">
+      <div class="section-title">
+        <span class="prop-tag" style="background: #fee2e2; color: #b91c1c;">13. translation: zh-CN (簡体字中国語)</span>
+        <button class="copy-btn" onclick="copyText('out-trans-zh-cn')">📋 一括コピー</button>
+      </div>
+      <textarea id="out-trans-zh-cn" class="output-textarea" readonly placeholder="データがある場合、ここにID順で出力されます..."></textarea>
+    </div>
+
+    <!-- vi (ベトナム語) -->
+    <div class="section-card">
+      <div class="section-title">
+        <span class="prop-tag" style="background: #fef9c3; color: #a16207;">14. translation: vi (ベトナム語)</span>
+        <button class="copy-btn" onclick="copyText('out-trans-vi')">📋 一括コピー</button>
+      </div>
+      <textarea id="out-trans-vi" class="output-textarea" readonly placeholder="データがある場合、ここにID順で出力されます..."></textarea>
+    </div>
+
+    <!-- es (スペイン語) -->
+    <div class="section-card">
+      <div class="section-title">
+        <span class="prop-tag" style="background: #fae8ff; color: #a21caf;">15. translation: es (スペイン語)</span>
+        <button class="copy-btn" onclick="copyText('out-trans-es')">📋 一括コピー</button>
+      </div>
+      <textarea id="out-trans-es" class="output-textarea" readonly placeholder="データがある場合、ここにID順で出力されます..."></textarea>
+    </div>
+
   </div>
   </div>
 </div>
@@ -578,6 +605,9 @@
       const transId = sortedList.map(item => item.translations?.id ?? '').join('\n');
       const transPt = sortedList.map(item => item.translations?.pt ?? '').join('\n');
       const transAd = sortedList.map(item => item.translations?.ad ?? '').join('\n');
+      const transZhCn = sortedList.map(item => item.translations?.['zh-CN'] ?? '').join('\n');
+      const transVi = sortedList.map(item => item.translations?.vi ?? '').join('\n');
+      const transEs = sortedList.map(item => item.translations?.es ?? '').join('\n');
 
       // 出力エリアへ書き込み
       document.getElementById('out-combined').value = combined;
@@ -595,6 +625,9 @@
       document.getElementById('out-trans-id').value = transId;
       document.getElementById('out-trans-pt').value = transPt;
       document.getElementById('out-trans-ad').value = transAd;
+      document.getElementById('out-trans-zh-cn').value = transZhCn;
+      document.getElementById('out-trans-vi').value = transVi;
+      document.getElementById('out-trans-es').value = transEs;
     }
 
     // 一括コピー用関数
