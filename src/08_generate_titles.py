@@ -15,7 +15,12 @@ VIDEOS_JSON_PATH = '../data/videos.json'
 STATUS_FILE_PATH = '../pipeline_status.json'
 
 MODEL_NAME = "gemini-3.5-flash-lite"
-TARGET_LANGS = ["ja", "en", "ko", "zh-TW", "id", "pt"]
+#MODEL_NAME = "gemini-3.1-flash-lite"
+TARGET_LANGS = ["ja", "en", "ko", "zh-TW", "zh-CN", "id", "vi", "pt", "es"]
+
+# 空リスト [] なら全9言語を翻訳。言語を指定すると、その言語だけ翻訳して既存の title に追記（上書き防止）
+ONLY_LANGS = []
+#ONLY_LANGS = ["zh-CN", "vi", "es"]
 
 BATCH_SIZE = 5
 
@@ -384,7 +389,7 @@ def call_gemini_with_retry(prompt, response_mime_type="application/json"):
 
 
 def is_title_valid(video_obj):
-    """6言語すべてのタイトルが正常に埋まっているか検証（過去のゴミデータ混入も検知）"""
+    """9言語すべてのタイトルが正常に埋まっているか検証（過去のゴミデータ混入も検知）"""
     title_obj = video_obj.get("title")
     if not isinstance(title_obj, dict):
         return False
@@ -473,86 +478,83 @@ def get_relevant_song_rules(batch_items):
     return matched
 
 
-def build_translation_prompt(batch_items, reference_videos):
-    """6言語一括タイトル翻訳用のプロンプトを構築"""
+def build_translation_prompt(batch_items, reference_videos, target_langs):
+    """指定された言語リストのタイトル翻訳用プロンプトを構築"""
     matched_rules = get_relevant_song_rules(batch_items)
+    langs_str = ", ".join(f'"{l}"' for l in target_langs)
+    other_langs = [l for l in target_langs if l != "ja"]
 
     # 該当する曲名ルールを強調表示
     matched_rules_text = ""
     if matched_rules:
         lines = []
         for r in matched_rules:
-            lines.append(
-                f"  - 原題キーワード {r['keywords']} を含む場合:\n"
-                f"      ja（日本語）      -> 「{r['ja']}」\n"
-                f"      en/ko/zh-TW/id/pt -> 「{r['other']}」"
-            )
+            parts = []
+            if "ja" in target_langs:
+                parts.append(f"      ja（日本語）      -> 「{r['ja']}」")
+            if other_langs:
+                parts.append(f"      {'/'.join(other_langs)} -> 「{r['other']}」")
+            lines.append(f"  - 原題キーワード {r['keywords']} を含む場合:\n" + "\n".join(parts))
         matched_rules_text = "【★今回の対象タイトルに該当する必須の曲名・番組名指定】\n" + "\n".join(lines) + "\n\n"
 
-    # 全曲名ルール一覧（念のためすべて渡す）
-    all_rules_lines = []
-    for r in SONG_AND_SHOW_RULES:
-        all_rules_lines.append(f"  - {', '.join(r['keywords'])} => ja: 「{r['ja']}」 / 他言語: 「{r['other']}」")
+    # 全曲名ルール一覧
+    all_rules_lines = [
+        f"  - {', '.join(r['keywords'])} => ja: 「{r['ja']}」 / 他言語: 「{r['other']}」"
+        for r in SONG_AND_SHOW_RULES
+    ]
     all_rules_text = "\n".join(all_rules_lines)
 
-    # 参考用の既存翻訳例（Few-shot）
+    # 参考用の既存翻訳例
     ref_text = ""
     if reference_videos:
         ref_lines = []
         for rv in reference_videos:
             t = rv["title"]
-            ref_lines.append(
-                f"  - 原題: {rv['original_title']}\n"
-                f"    ja: {t['ja']} | en: {t['en']} | ko: {t['ko']} | zh-TW: {t['zh-TW']} | id: {t['id']} | pt: {t['pt']}"
-            )
+            t_str = " | ".join(f"{l}: {t.get(l, '')}" for l in target_langs if t.get(l))
+            ref_lines.append(f"  - 原題: {rv['original_title']}\n    {t_str}")
         ref_text = (
-            "【参考：過去の翻訳済み類似タイトル（同じシリーズ・番組名・記号フォーマットがある場合は訳語や語順をこれに完全に揃えること）】\n"
+            "【参考：過去の翻訳済み類似タイトル（同じシリーズ・番組名がある場合は訳語や語順を揃えること）】\n"
             + "\n".join(ref_lines)
             + "\n\n"
         )
 
-    # 今回の翻訳対象リスト
+    # 今回の翻訳対象リスト（既存の ja / en があれば参考として添えると統一感が上がる）
     target_lines = []
     for item in batch_items:
-        target_lines.append(f'  - "{item["id"]}": "{item["original_title"]}"')
+        hint = ""
+        if item.get("existing_en") or item.get("existing_ja"):
+            hint = f" (既存参考 en: {item.get('existing_en', '')} / ja: {item.get('existing_ja', '')})"
+        target_lines.append(f'  - "{item["id"]}": "{item["original_title"]}"{hint}')
     targets_text = "\n".join(target_lines)
 
+    json_example_fields = ",\n".join(f'    "{l}": "..."' for l in target_langs)
+
     prompt = f"""あなたはタイの5人組ボーイズグループ「PERSES」の多言語ファンアーカイブの翻訳者です。
-以下の動画の原題（original_title）リストを、元の雰囲気・テンション・記号（|、EP.xx、[MV]など）を保ったまま、指定された6言語（"ja", "en", "ko", "zh-TW", "id", "pt"）に翻訳してください。
+以下の動画の原題（original_title）リストを、元の雰囲気・テンション・記号（|、EP.xx、[MV]など）を保ったまま、指定された言語（{langs_str}）に翻訳してください。
 
 【絶対厳守ルール】
 1. グループ名・ファンダム名:
    - すべての言語（ja含む）で必ず英語表記に統一すること（PERSES, PIECES）。
 2. メンバー名の表記:
-   - 日本語（"ja"）のみ、メンバー名を必ずカタカナ表記に統一すること:
-     JUNG -> ジャン / NAY -> ネー / KRITTIN -> クリッティン / PALM -> パーム / PLUGGY -> プラッギー
-   - 日本語以外の5言語（"en", "ko", "zh-TW", "id", "pt"）は、すべて英語大文字表記に統一すること:
-     JUNG, NAY, KRITTIN, PALM, PLUGGY
+   - 日本語（"ja"）のみカタカナ表記: JUNG -> ジャン / NAY -> ネー / KRITTIN -> クリッティン / PALM -> パーム / PLUGGY -> プラッギー
+   - 日本語以外はすべて英語大文字表記: JUNG, NAY, KRITTIN, PALM, PLUGGY
 3. 曲名・番組名の統一:
-   - 原題に下記の対応表の曲名・番組名が含まれる場合は、翻訳や省略をせず、指定された文字列をそのまま使用すること。
-   - 日本語（"ja"）には「ja」用の指定表記を、日本語以外の5言語には「他言語」用の指定表記を必ず使うこと。
-4. シリーズ・カテゴリの統一感:
-   - 今回のリスト内や参考例に同じ番組名・コーナー名・定型フレーズが含まれる場合、すべての動画で訳語・語順・記号スタイルを統一すること。
-5. 原題の雰囲気維持:
-   - 煽り文句やバラエティのノリ、絵文字や記号のニュアンスを消さず、各言語で自然な動画タイトルにすること。
-6. 出力フォーマット:
-   - 動画IDをキーとし、値に6言語（"ja", "en", "ko", "zh-TW", "id", "pt"）の辞書を持つ純粋なJSONオブジェクトのみを出力すること。
+   - 原題に下記の対応表の曲名・番組名が含まれる場合は、指定された文字列をそのまま使用すること。
+4. 既存翻訳との統一感:
+   - 「既存参考 en / ja」が付いている動画は、その訳語・ニュアンス・記号スタイルに揃えて翻訳すること。
+5. 出力フォーマット:
+   - 動画IDをキーとし、値に指定された言語（{langs_str}）の辞書を持つ純粋なJSONオブジェクトのみを出力すること。
 
 {matched_rules_text}【曲名・番組名 統一対応表（全リスト）】
 {all_rules_text}
 
-{ref_text}【今回翻訳する動画リスト（ID: original_title）】
+{ref_text}【今回翻訳する動画リスト】
 {targets_text}
 
 【出力JSONフォーマット例】
 {{
   "動画ID_1": {{
-    "ja": "...",
-    "en": "...",
-    "ko": "...",
-    "zh-TW": "...",
-    "id": "...",
-    "pt": "..."
+{json_example_fields}
   }}
 }}
 """
@@ -560,7 +562,10 @@ def build_translation_prompt(batch_items, reference_videos):
 
 
 def main():
+    active_langs = ONLY_LANGS if ONLY_LANGS else TARGET_LANGS
+
     print(f"🚀 多言語タイトル生成を開始します (使用モデル: {MODEL_NAME} / APIキー数: {len(API_KEYS)}個)")
+    print(f"   対象言語: {active_langs}")
     print(f"   設定: FORCE_REGENERATE={FORCE_REGENERATE} / FORCE_LATEST_COUNT={FORCE_LATEST_COUNT} / FORCE_YESTERDAY={FORCE_YESTERDAY}")
 
     videos = load_json(VIDEOS_JSON_PATH, [])
@@ -578,7 +583,6 @@ def main():
     # --- 強制再翻訳対象のインデックスを特定 ---
     force_indices = set()
 
-    # 1. 最新〇件のインデックスを特定（videos.json の並び順で先頭から取得）
     if FORCE_LATEST_COUNT > 0:
         valid_indices = [
             i for i, v in enumerate(videos)
@@ -587,7 +591,6 @@ def main():
         latest_indices = valid_indices[-FORCE_LATEST_COUNT:]
         force_indices.update(latest_indices)
 
-    # 2. published_at が昨日のインデックスを特定
     yesterday_str = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
     if FORCE_YESTERDAY:
         for i, v in enumerate(videos):
@@ -595,7 +598,7 @@ def main():
             if pub.startswith(yesterday_str):
                 force_indices.add(i)
 
-    # --- 対象動画の抽出 ---
+    # --- 対象動画の抽出（active_langs が1つでも空のものを対象にする） ---
     target_indices = []
     force_target_ids = set()
     skipped_count = 0
@@ -608,7 +611,15 @@ def main():
 
         is_forced = FORCE_REGENERATE or (idx in force_indices)
 
-        if not is_forced and is_title_valid(v):
+        existing_title = v.get("title") if isinstance(v.get("title"), dict) else {}
+        is_complete = all(
+            isinstance(existing_title.get(l), str)
+            and existing_title.get(l).strip()
+            and "translation:" not in existing_title.get(l)
+            for l in active_langs
+        )
+
+        if not is_forced and is_complete:
             skipped_count += 1
             continue
 
@@ -643,7 +654,13 @@ def main():
     for start in range(0, len(ordered_indices), BATCH_SIZE):
         batch_idx_slice = ordered_indices[start:start + BATCH_SIZE]
         batch_items = [
-            {"idx": i, "id": videos[i]["id"], "original_title": videos[i]["original_title"]}
+            {
+                "idx": i,
+                "id": videos[i]["id"],
+                "original_title": videos[i]["original_title"],
+                "existing_ja": (videos[i].get("title") or {}).get("ja", ""),
+                "existing_en": (videos[i].get("title") or {}).get("en", ""),
+            }
             for i in batch_idx_slice
         ]
 
@@ -652,14 +669,13 @@ def main():
             tag = " [FORCE]" if item["id"] in force_target_ids else ""
             print(f"   - [{item['id']}]{tag} {item['original_title']}")
 
-        # 強制再翻訳対象のうち、まだ今回の実行で再翻訳していない古いタイトルは参考例から除外する
         exclude_ids = {item["id"] for item in batch_items} | (force_target_ids - newly_translated_ids)
 
         ref_videos = find_similar_translated_examples(batch_items, videos, exclude_ids, max_examples=4)
         if ref_videos:
             print(f"   🔗 統一感のため過去翻訳 {len(ref_videos)} 件を参考例として参照します")
 
-        prompt = build_translation_prompt(batch_items, ref_videos)
+        prompt = build_translation_prompt(batch_items, ref_videos, active_langs)
 
         try:
             raw_res = call_gemini_with_retry(prompt, response_mime_type="application/json")
@@ -681,7 +697,7 @@ def main():
 
                 cleaned_title = {}
                 valid = True
-                for lang in TARGET_LANGS:
+                for lang in active_langs:
                     val = res_obj.get(lang)
                     if not isinstance(val, str) or not val.strip():
                         valid = False
@@ -689,12 +705,14 @@ def main():
                     cleaned_title[lang] = val.strip()
 
                 if valid:
-                    videos[idx]["title"] = cleaned_title
+                    if not isinstance(videos[idx].get("title"), dict):
+                        videos[idx]["title"] = {}
+                    videos[idx]["title"].update(cleaned_title)  # 既存の6言語を残して追記
                     newly_translated_ids.add(vid)
                     updated_count += 1
                     batch_updated += 1
-                    print(f"   ✅ [{vid}] JA: {cleaned_title['ja']}")
-                    print(f"              EN: {cleaned_title['en']}")
+                    preview = " | ".join(f"{l}: {cleaned_title[l]}" for l in active_langs[:2])
+                    print(f"   ✅ [{vid}] {preview}")
                 else:
                     print(f"   ⚠️ [{vid}] 一部の言語が空だったため保存をスキップしました。")
 
