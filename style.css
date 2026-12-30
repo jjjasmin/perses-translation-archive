@@ -755,7 +755,7 @@ body.dark-mode .search-clear-btn:hover {
     }
 
     .overlay-text {
-      color: #ffffff;
+      color: inherit;
       font-weight: 500;
       display: inline;
     }
@@ -900,14 +900,13 @@ body.dark-mode .search-clear-btn:hover {
       color: #f1f5f9 !important;
     }
 
-    /* 5.X（旧Twitter）投稿用の見切れ防止スタイル */
+    /* 5. X（旧Twitter）投稿用の見切れ防止スタイル */
     .overlay-subtitle-box.style-x-fit {
       max-width: 60% !important; /* 中央60%の幅に制限して見切れを防止 */
       margin: 0 auto;
       background: rgba(0, 0, 0, 0.85) !important;
       border: 2px solid #E06D53 !important; /* ブランドカラー等で強調 */
       color: #ffffff !important;
-      text-align: center;
       word-break: break-word; /* 長い単語も折り返し */
     }
 
@@ -915,30 +914,29 @@ body.dark-mode .search-clear-btn:hover {
        style-x-fit バリエーション 3パターン
        ========================================== */
 
-    /* 1. X-Fit Yellow Tag（鮮やかなイエロータグ風 / 動画配信・テロップ風） */
+    /* 1. X-Fit Yellow（透明背景＋黄文字のテロップ風） */
     .overlay-subtitle-box.style-x-fit-yellow {
       max-width: 60% !important; /* 中央60%の幅に制限して見切れを防止 */
       margin: 0 auto;
       display: inline-block;
       width: auto;
-      max-width: fit-content;
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
-      color: #ffffff;
+      color: #ffeb3b;
       font-weight: 800;
       -webkit-text-stroke: 4px #000000; /* 縁取りの太さと色 */
       paint-order: stroke fill;           /* 輪郭線を文字の塗りの背面に描画 */
       text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.8); /* 視認性を高める薄い落ち影のみ維持 */
+      word-break: break-word;
     }
 
-    /* 2. X-Fit Cyber Cyan（グラデーションフチ＋ダーク背景の近未来風フィット） */
+    /* 2. X-Fit Cyber Cyan（ネオンシアンフチ＋ダーク背景の近未来風フィット） */
     .overlay-subtitle-box.style-x-fit-cyber {
       max-width: 60% !important; /* 中央60%の幅に制限して見切れを防止 */
       margin: 0 auto;
       display: inline-block;
       width: auto;
-      max-width: fit-content;
       background: rgba(15, 23, 42, 0.92);
       color: #38bdf8;
       border: 1.5px solid #0284c7;
@@ -946,6 +944,7 @@ body.dark-mode .search-clear-btn:hover {
       text-shadow: 0 0 5px rgba(56, 189, 248, 0.6);
       border-radius: 6px;
       padding: 4px 12px;
+      word-break: break-word;
     }
 
     /* 3. X-Fit Capsule Red（丸みのあるスポーティーな赤カプセル風） */
@@ -954,7 +953,6 @@ body.dark-mode .search-clear-btn:hover {
       margin: 0 auto;
       display: inline-block;
       width: auto;
-      max-width: fit-content;
       background: rgba(225, 29, 72, 0.9);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.3);
@@ -962,6 +960,11 @@ body.dark-mode .search-clear-btn:hover {
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
       border-radius: 9999px; /* 完全なカプセル型（角丸） */
       padding: 4px 16px;
+      word-break: break-word;
+    }
+
+    .overlay-subtitle-box.style-x-fit-capsule .overlay-speaker {
+      color: #fef08a; /* 赤背景で見えにくくなる青を淡イエローに補正 */
     }
 
     /* ==========================================
@@ -1009,6 +1012,10 @@ body.dark-mode .search-clear-btn:hover {
       text-shadow: none;
       font-weight: bold;
       border-radius: 16px;
+    }
+
+    .overlay-subtitle-box.style-pastel-pop .overlay-speaker {
+      color: #2563eb;
     }
 
     /* 5. Minimal Shadow（ミニマルシャドウ / 背景なし・太影のみのシンプルデザイン） */
@@ -1604,3 +1611,234 @@ body.dark-mode .brand-logo .logo-sub {
     height: auto;
   }
 }
+
+  .transcript-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .transcript-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    border-radius: 999px;
+    border: 1px solid #d8dee6;
+    background: #f8fafc;
+    color: #475569;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .transcript-action-btn:hover {
+    background: #eef2f7;
+    border-color: #94a3b8;
+  }
+
+  .transcript-action-btn.card-copy-url-btn.copied {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #15803d;
+  }
+
+  .transcript-action-btn.card-rec-fullscreen-btn {
+    border-color: #fecdd3;
+    background: #fff1f2;
+    color: #e11d48;
+    font-weight: 600;
+  }
+
+  .transcript-action-btn.card-rec-fullscreen-btn:hover {
+    background: #ffe4e6;
+    border-color: #fb7185;
+  }
+
+  body.dark-mode .transcript-action-btn {
+    background: #2b303a;
+    border-color: #454c5a;
+    color: #e2e8f0;
+  }
+
+  body.dark-mode .transcript-action-btn.card-copy-url-btn.copied {
+    background: #14532d;
+    border-color: #22c55e;
+    color: #bbf7d0;
+  }
+
+  body.dark-mode .transcript-action-btn.card-rec-fullscreen-btn {
+    background: #4c1d2c;
+    border-color: #9f1239;
+    color: #fda4af;
+  }
+
+  .rec-settings-note {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin: 0 0 10px;
+    line-height: 1.5;
+  }
+
+  body.dark-mode .rec-settings-note {
+    color: #94a3b8;
+  }
+
+  .rec-preview-stage {
+    background: linear-gradient(135deg, #1f2937, #111827);
+    border-radius: 10px;
+    padding: 18px 14px;
+    margin-bottom: 14px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .rec-preview-stage.is-left {
+    text-align: left;
+  }
+
+  .rec-preview-stage .overlay-subtitle-box {
+    position: static !important;
+    transform: none !important;
+    margin: 0 !important;
+    display: inline-block !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+
+  .rec-field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .rec-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .rec-field-full {
+    grid-column: 1 / -1;
+  }
+
+  .rec-field select,
+  .rec-field input[type="number"] {
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    font-size: 0.85rem;
+  }
+
+  body.dark-mode .rec-field select,
+  body.dark-mode .rec-field input[type="number"] {
+    background: #1f2430;
+    border-color: #454c5a;
+    color: #f1f5f9;
+  }
+
+  .rec-lead-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rec-lead-row input[type="number"] {
+    width: 84px;
+  }
+
+  .rec-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .rec-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .rec-btn-sub {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #334155;
+  }
+
+  .rec-btn-primary {
+    background: #e11d48;
+    color: #fff;
+  }
+
+  body.dark-mode .rec-btn-sub {
+    background: #2b303a;
+    border-color: #454c5a;
+    color: #e2e8f0;
+  }
+
+  @media (max-width: 480px) {
+    .rec-field-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  body.hide-card-actions .transcript-card-actions {
+    display: none;
+  }
+
+  .rec-checkbox-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .rec-checkbox-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  /* 設定セクション（共通） */
+  .settings-section + .settings-section {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(128, 128, 128, 0.22);
+  }
+
+  .settings-section-title {
+    margin: 0 0 8px;
+    font-size: 0.88rem;
+    font-weight: bold;
+    color: #E06D53;
+  }
+
+  .settings-section-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* 既存の .rec-modal-actions を置き換え（下部固定フッター用） */
+  .rec-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
+    flex-shrink: 0;
+  }

@@ -98,6 +98,12 @@
             <option value="ad">Additional (ADMIN)</option>
           </select>
           <button type="button" class="pink-btn" id="help-modal-btn" title="機能説明・ヘルプ">?</button>
+          <button type="button" class="pink-btn" id="rec-settings-btn" title="ユーザー設定" aria-label="ユーザー設定">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
         </div>
 
 
@@ -392,6 +398,86 @@
       </div>
     </div>
 
+    <div id="rec-settings-modal" class="help-modal" aria-hidden="true">
+      <div class="help-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rec-settings-title">
+        <div class="help-modal-header">
+          <h2 id="rec-settings-title">ユーザー設定</h2>
+          <button type="button" id="rec-settings-close" class="help-modal-close" aria-label="閉じる">&times;</button>
+        </div>
+
+        <div class="help-modal-body rec-settings-body">
+          <!-- ▼ セクション1：録画用字幕の設定 -->
+          <section class="settings-section">
+            <h3 class="settings-section-title">録画用字幕の設定</h3>
+            <p class="rec-settings-note">
+              字幕カードの「REC」ボタンから最大化したときだけ適用されます。通常視聴用の設定とは別でブラウザに保存されます。
+            </p>
+
+            <div id="rec-preview-stage" class="rec-preview-stage">
+              <div id="rec-preview-box" class="overlay-subtitle-box align-center size-medium style-default">
+                <span id="rec-preview-speaker" class="overlay-speaker">[ SPEAKER ]</span>
+                <span id="rec-preview-text" class="overlay-text">ありがとう！（字幕表示テストです）</span>
+              </div>
+            </div>
+
+            <div class="rec-field-grid">
+              <label class="rec-field">
+                <span>文字サイズ</span>
+                <select id="rec-size-select"></select>
+              </label>
+              <label class="rec-field">
+                <span>字幕デザイン</span>
+                <select id="rec-style-select"></select>
+              </label>
+              <label class="rec-field">
+                <span>文字の配置</span>
+                <select id="rec-align-select">
+                  <option value="align-center">中央揃え</option>
+                  <option value="align-left">左揃え</option>
+                </select>
+              </label>
+              <label class="rec-field">
+                <span>表示モード</span>
+                <select id="rec-mode-select">
+                  <option value="trans">翻訳字幕</option>
+                  <option value="phonetic">発音（カナ / ローマ字）</option>
+                </select>
+              </label>
+              <div class="rec-field rec-field-full">
+                <label for="rec-lead-sec-input">開始前の予備秒数（YouTubeのUI消去待ち）</label>
+                <div class="rec-lead-row">
+                  <input type="number" id="rec-lead-sec-input" min="0" max="60" step="1" value="10">
+                  <span>秒前から再生</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ▼ セクション2：字幕カードの操作ボタン -->
+          <section class="settings-section">
+            <h3 class="settings-section-title">字幕カードの操作ボタン</h3>
+            <div class="settings-section-items">
+              <label class="rec-checkbox-row" for="rec-show-card-actions-input">
+                <input type="checkbox" id="rec-show-card-actions-input" checked>
+                <span>「URLコピー」「REC」ボタンを表示する</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- ▲ 新しい設定セクションはこの位置に追加 -->
+        </div>
+
+        <!-- スクロール外の下部固定フッター -->
+        <div class="rec-modal-actions">
+          <button type="button" id="rec-copy-normal-btn" class="rec-btn rec-btn-sub">通常設定を取り込む</button>
+          <button type="button" id="rec-reset-btn" class="rec-btn rec-btn-sub">初期値に戻す</button>
+          <button type="button" id="rec-save-btn" class="rec-btn rec-btn-primary">保存する</button>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
     <script src="https://www.youtube.com/iframe_api"></script>
 
     <script>
@@ -430,6 +516,7 @@
       const keywordFloatingBox = document.getElementById('keyword-floating-box');
       const activeTagsContainer = document.getElementById('active-tags-container');
       const savedLang = localStorage.getItem('user_lang');
+      const SELECTED_TAGS_STORAGE_KEY = 'selected_tags';
 
       let player = null;
       let transcriptData = [];
@@ -461,6 +548,77 @@
       let isRecording = false;
 
       const layoutBtns = document.querySelectorAll('.layout-btn');
+
+      const REC_SETTINGS_STORAGE_KEY = 'rec_subtitle_settings';
+
+      const DEFAULT_REC_SETTINGS = {
+        sizeIndex: 3,          // 'size-medium'
+        styleIndex: 0,         // 'style-default'
+        align: 'align-center', // 'align-center' | 'align-left'
+        displayMode: 'trans',  // 'trans' | 'phonetic'
+        leadSeconds: 10,       // YouTube操作画面が消えるまでの予備秒数
+        showCardActions: false  // 字幕カード下の操作ボタン表示
+      };
+            let recSubtitleSettings = { ...DEFAULT_REC_SETTINGS };
+            let isRecordModeActive = false;
+            let savedNormalSubState = null;
+
+            const SIZE_LABELS = {
+              'size-xxsmall': '極々小',
+              'size-xsmall': '極小',
+              'size-small': '小',
+              'size-medium': '中',
+              'size-large': '大',
+              'size-xlarge': '極大'
+            };
+
+            const STYLE_LABELS = {
+              'style-default': 'デフォルト',
+              'style-outline': '白文字＋縁取り',
+              'style-highcontrast': '高コントラスト',
+              'style-soft': 'ソフト',
+              'style-x-fit': 'X風',
+              'style-x-fit-yellow': 'X風（イエロー）',
+              'style-x-fit-cyber': 'X風（サイバー）',
+              'style-x-fit-capsule': 'X風（カプセル）',
+              'style-neon-cyan': 'ネオンシアン',
+              'style-glass': 'グラス',
+              'style-gold': 'ゴールド',
+              'style-pastel-pop': 'パステルポップ',
+              'style-minimal-shadow': 'ミニマルシャドウ'
+            };
+
+            function formatTimestamp(seconds) {
+              const total = Math.max(0, Math.floor(parseFloat(seconds) || 0));
+              const h = Math.floor(total / 3600);
+              const m = Math.floor((total % 3600) / 60);
+              const s = total % 60;
+              if (h > 0) {
+                return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+              }
+              return `${m}:${String(s).padStart(2, '0')}`;
+            }
+
+            async function copyTextToClipboard(text) {
+              if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return;
+              }
+              const textarea = document.createElement('textarea');
+              textarea.value = text;
+              textarea.style.position = 'fixed';
+              textarea.style.opacity = '0';
+              document.body.appendChild(textarea);
+              textarea.focus();
+              textarea.select();
+              try {
+                document.execCommand('copy');
+              } finally {
+                document.body.removeChild(textarea);
+              }
+            }
+
+      
 
       // UI固定テキスト用の多言語辞書
       const uiDict = {
@@ -671,8 +829,44 @@
     executeSearch();
   }
 
-  // 選択中タグの描画関数
-  function renderActiveTags() {
+  // 選択中タグを localStorage に保存
+  function saveSelectedTags() {
+    try {
+      if (selectedTags.length > 0) {
+        localStorage.setItem(SELECTED_TAGS_STORAGE_KEY, JSON.stringify(selectedTags));
+      } else {
+        localStorage.removeItem(SELECTED_TAGS_STORAGE_KEY);
+      }
+    } catch (e) {
+      console.warn('選択タグの保存に失敗しました:', e);
+    }
+  }
+
+  // localStorage から前回選択タグを読み込み
+  function loadSelectedTags() {
+    try {
+      const raw = localStorage.getItem(SELECTED_TAGS_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return [...new Set(
+        parsed
+          .filter(tag => typeof tag === 'string')
+          .map(tag => tag.trim())
+          .filter(Boolean)
+      )];
+    } catch (e) {
+      console.warn('選択タグの復元に失敗しました:', e);
+      return [];
+    }
+  }
+
+  // 選択中タグの描画関数（shouldSave = true のときに自動保存）
+  function renderActiveTags(shouldSave = true) {
+    if (shouldSave) {
+      saveSelectedTags();
+    }
+
     const container = document.getElementById('active-tags-container');
     if (!container) return;
     container.innerHTML = '';
@@ -948,6 +1142,7 @@
 
         } else {
           document.body.classList.add(`mode-${mode}`);
+          exitRecordSubtitleMode();
 
           // ★ 3. 全画面解除時に画面ロックを解除
           if (screen.orientation && screen.orientation.unlock) {
@@ -966,6 +1161,15 @@
         currentLayoutMode = mode;
         updateActiveButton(mode);
       }
+
+      function handleNativeFullscreenExit() {
+        const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isNativeFs && currentLayoutMode === 'fullscreen') {
+          setLayoutMode(previousLayoutMode);
+        }
+      }
+      document.addEventListener('fullscreenchange', handleNativeFullscreenExit);
+      document.addEventListener('webkitfullscreenchange', handleNativeFullscreenExit);
 
       function updateActiveButton(mode) {
         layoutBtns.forEach(btn => {
@@ -1022,6 +1226,10 @@
         } else {
           overlaySubtitleBox.classList.remove('align-left');
           overlaySubtitleBox.classList.add('align-center');
+        }
+        if (isRecordModeActive) {
+          recSubtitleSettings.align = overlaySubtitleBox.classList.contains('align-left') ? 'align-left' : 'align-center';
+          saveRecSubtitleSettings();
         }
       });
 
@@ -1239,8 +1447,9 @@
 
         if (activeIndex !== -1) {
           const currentData = transcriptData[activeIndex];
+          const effectiveDisplayMode = isRecordModeActive ? recSubtitleSettings.displayMode : subtitleDisplayMode;
           let displayContent = '';
-          if (subtitleDisplayMode === 'phonetic') {
+          if (effectiveDisplayMode === 'phonetic') {
             displayContent = (currentLang === 'ja')
               ? (currentData?.pronunciation_kana || '')
               : (currentData?.pronunciation_roman || '');
@@ -1304,15 +1513,23 @@
        * オーバーレイ字幕の表示モード切替（翻訳 / カタカナ・ローマ字読み）
        */
       function toggleSubtitleDisplayMode() {
+        if (isRecordModeActive) {
+          recSubtitleSettings.displayMode = (recSubtitleSettings.displayMode === 'trans') ? 'phonetic' : 'trans';
+          saveRecSubtitleSettings();
+          const modeText = (recSubtitleSettings.displayMode === 'trans') ? 'ph' : 'tra';
+          if (subSubModeBtn) subSubModeBtn.textContent = modeText;
+          if (seekSubModeBtn) seekSubModeBtn.textContent = modeText;
+          if (activeIndex !== -1) applyActiveTranscript(activeIndex);
+          return;
+        }
+
         subtitleDisplayMode = (subtitleDisplayMode === 'trans') ? 'phonetic' : 'trans';
-        
         const modeText = (subtitleDisplayMode === 'trans') ? 'ph' : 'tra';
         if (subSubModeBtn) subSubModeBtn.textContent = modeText;
         if (seekSubModeBtn) seekSubModeBtn.textContent = modeText;
 
-        // 即時反映
-        if (typeof updateActiveTranscript === 'function') {
-          updateActiveTranscript();
+        if (activeIndex !== -1) {
+          applyActiveTranscript(activeIndex);
         }
       }
 
@@ -1361,46 +1578,68 @@
               });
 
               allVideos = videoList;
-              // ★ 変更: 初期検索・表示時に #HIDDEN タグを持つ動画を除外する
-              filteredVideos = allVideos.filter(video => {
-                if (!Array.isArray(video.keywords)) return true;
-                return !video.keywords.some(kw => kw.toUpperCase() === '#HIDDEN');
-              });
 
-              sortVideos();
+              // 前回選択タグを復元してチップを表示（読み込み直後なので再保存はしない）
+              selectedTags = loadSelectedTags();
+              renderActiveTags(false);
+              if (searchClearBtn && selectedTags.length > 0) {
+                searchClearBtn.style.display = 'block';
+              }
 
               // tags.json を元にキーワードチップを構築（データ順を保持）
               setupKeywordsFloatingBox(tagsData);
               setupSearchEvents();
               setupSortEvent();
 
-              resetVideoListDisplay();
+              // 保存タグがあればAND絞り込み、なければ #HIDDEN 除外で初期一覧を構築（sortVideos / resetVideoListDisplay も内部で実行）
+              executeSearch();
 
               // URLパラメータ (?v=...&t=...) から動画ID・開始秒数を取得
               const urlParams = new URLSearchParams(window.location.search);
               const initialVideoId = urlParams.get('v');
               const initialStartTime = parseTimeParam(urlParams.get('t'));
 
-              let targetIndex = 0;
-              let matchedVideo = false;
+              let targetIndex = -1;
+              let matchedVideo = null;
+              let isExactUrlMatch = false;
+
               if (initialVideoId) {
                 const foundIndex = filteredVideos.findIndex(v => v.id === initialVideoId || v.file === initialVideoId);
                 if (foundIndex !== -1) {
                   targetIndex = foundIndex;
-                  matchedVideo = true;
+                  matchedVideo = filteredVideos[foundIndex];
+                  isExactUrlMatch = true;
+                } else {
+                  // 保存タグに引っかからない共有URLでも、動画が存在すれば優先して開く
+                  const foundInAll = allVideos.find(v => v.id === initialVideoId || v.file === initialVideoId);
+                  if (foundInAll) {
+                    matchedVideo = foundInAll;
+                    isExactUrlMatch = true;
+                  }
                 }
               }
 
-              const startTimeToApply = (!initialVideoId || matchedVideo) ? initialStartTime : null;
+              // URL指定なし、または指定IDが見つからない場合は絞り込み結果の先頭を表示
+              if (!matchedVideo && filteredVideos.length > 0) {
+                targetIndex = 0;
+                matchedVideo = filteredVideos[0];
+              }
 
-              selectVideoByIndex(
-                targetIndex,
-                filteredVideos[targetIndex].file,
-                filteredVideos[targetIndex].id,
-                false,
-                false,
-                startTimeToApply
-              );
+              const startTimeToApply = (!initialVideoId || isExactUrlMatch) ? initialStartTime : null;
+
+              if (targetIndex !== -1 && matchedVideo) {
+                selectVideoByIndex(
+                  targetIndex,
+                  matchedVideo.file,
+                  matchedVideo.id,
+                  false,
+                  false,
+                  startTimeToApply
+                );
+              } else if (matchedVideo) {
+                // 保存タグ外の ?v=... 指定時（一覧のタグ絞り込みは維持）
+                loadVideo(matchedVideo.file, matchedVideo.id, startTimeToApply);
+              }
               setupScrollListener();
             })
             .catch(error => {
@@ -1807,7 +2046,10 @@
 
         // ★ 現在選択中の動画IDを取得（study.htmlへの遷移用）
         const currentVideo = filteredVideos[currentVideoIndex];
-        const currentVideoId = currentVideo ? currentVideo.id : '';
+        const currentVideoId = (currentVideo && currentVideo.id)
+          || new URLSearchParams(window.location.search).get('v')
+          || '';
+        const escapedVideoId = escapeHtml(currentVideoId);
 
         // ★ 追加: 動画概要が存在する場合は先頭に概要HTMLを作成（右上ボタン付き）
         let descriptionHtml = '';
@@ -1870,6 +2112,27 @@
               
               <!-- 単語詳細のインライン表示エリア -->
               <div class="word-detail-box"></div>
+
+              <!-- 単語詳細のインライン表示エリア -->
+              <div class="word-detail-box"></div>
+
+              <!-- 行ごとの操作ボタン -->
+              <div class="transcript-card-actions">
+                <button type="button" class="transcript-action-btn card-copy-url-btn" data-video-id="${escapedVideoId}" title="この時間のURLをコピー" aria-label="この時間のURLをコピー">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                  </svg>
+                  <span class="btn-label">${formatTimestamp(startTime)}</span>
+                </button>
+                <button type="button" class="transcript-action-btn card-rec-fullscreen-btn" title="この時間の少し前から録画用字幕で最大化" aria-label="録画用字幕で最大化">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m22 8-6 4 6 4V8Z"></path>
+                    <rect width="14" height="12" x="2" y="6" rx="2" ry="2"></rect>
+                  </svg>
+                  <span>REC</span>
+                </button>
+              </div>
             </div>
           `;
         }).join('');
@@ -1917,6 +2180,48 @@
             }
           });
         });
+
+        // 時間付きURLコピーボタン
+        const copyRowBtns = transcriptContainer.querySelectorAll('.card-copy-url-btn');
+        copyRowBtns.forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const card = btn.closest('.transcript-card');
+            const startTime = parseFloat(card.dataset.start || '0');
+            const tSec = Math.max(0, Math.floor(startTime));
+            const vid = btn.dataset.videoId || '';
+            const baseUrl = `${window.location.origin}${window.location.pathname}`;
+            const targetUrl = vid
+              ? `${baseUrl}?v=${encodeURIComponent(vid)}&t=${tSec}`
+              : `${baseUrl}?t=${tSec}`;
+
+            const labelEl = btn.querySelector('.btn-label');
+            const originalLabel = labelEl ? labelEl.textContent : '';
+
+            try {
+              await copyTextToClipboard(targetUrl);
+              btn.classList.add('copied');
+              if (labelEl) labelEl.textContent = 'コピー済';
+              setTimeout(() => {
+                btn.classList.remove('copied');
+                if (labelEl) labelEl.textContent = originalLabel;
+              }, 1500);
+            } catch (err) {
+              console.error('URLコピー失敗:', err);
+            }
+          });
+        });
+
+        // 録画用字幕で最大化ボタン（設定秒数前から再生）
+        const recRowBtns = transcriptContainer.querySelectorAll('.card-rec-fullscreen-btn');
+        recRowBtns.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const card = btn.closest('.transcript-card');
+            const startTime = parseFloat(card.dataset.start || '0');
+            startRecordFullscreenAt(startTime);
+          });
+        });
       }
 
       // HTMLエスケープヘルパー
@@ -1944,7 +2249,14 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (document.activeElement === searchInput) {
+        const activeTag = document.activeElement?.tagName;
+        if (
+          document.activeElement === searchInput ||
+          recSettingsModal?.classList.contains('open') ||
+          activeTag === 'INPUT' ||
+          activeTag === 'SELECT' ||
+          activeTag === 'TEXTAREA'
+        ) {
           return;
         }
 
@@ -2020,37 +2332,156 @@
 
       // 初期設定の適用
       function applySubtitleSettings() {
-        // サイズ設定の更新
-        sizeClasses.forEach(cls => overlaySubtitleBox.classList.remove(cls));
-        overlaySubtitleBox.classList.add(sizeClasses[currentSizeIndex]);
+        const sizeIdx = isRecordModeActive ? recSubtitleSettings.sizeIndex : currentSizeIndex;
+        const styleIdx = isRecordModeActive ? recSubtitleSettings.styleIndex : currentStyleIndex;
 
-        // デザイン設定の更新
+        const safeSizeIdx = (sizeIdx >= 0 && sizeIdx < sizeClasses.length) ? sizeIdx : 3;
+        const safeStyleIdx = (styleIdx >= 0 && styleIdx < styleClasses.length) ? styleIdx : 0;
+
+        sizeClasses.forEach(cls => overlaySubtitleBox.classList.remove(cls));
+        overlaySubtitleBox.classList.add(sizeClasses[safeSizeIdx]);
+
         styleClasses.forEach(cls => overlaySubtitleBox.classList.remove(cls));
-        overlaySubtitleBox.classList.add(styleClasses[currentStyleIndex]);
+        overlaySubtitleBox.classList.add(styleClasses[safeStyleIdx]);
+
+        if (isRecordModeActive) {
+          overlaySubtitleBox.classList.remove('align-center', 'align-left');
+          overlaySubtitleBox.classList.add(recSubtitleSettings.align || 'align-center');
+        }
+      }
+
+      function cycleSubtitleSize() {
+        if (isRecordModeActive) {
+          recSubtitleSettings.sizeIndex = (recSubtitleSettings.sizeIndex + 1) % sizeClasses.length;
+          saveRecSubtitleSettings();
+        } else {
+          currentSizeIndex = (currentSizeIndex + 1) % sizeClasses.length;
+          localStorage.setItem('sub_size_index', currentSizeIndex);
+        }
+        applySubtitleSettings();
+      }
+
+      function cycleSubtitleStyle() {
+        if (isRecordModeActive) {
+          recSubtitleSettings.styleIndex = (recSubtitleSettings.styleIndex + 1) % styleClasses.length;
+          saveRecSubtitleSettings();
+        } else {
+          currentStyleIndex = (currentStyleIndex + 1) % styleClasses.length;
+          localStorage.setItem('sub_style_index', currentStyleIndex);
+        }
+        applySubtitleSettings();
       }
 
       // ボタンイベント設定
       if (subSizeBtn) {
         subSizeBtn.addEventListener('click', (e) => {
-          e.stopPropagation(); // 字幕位置の左右切替イベントへの波及を防止
-          currentSizeIndex = (currentSizeIndex + 1) % sizeClasses.length;
-          localStorage.setItem('sub_size_index', currentSizeIndex);
-          applySubtitleSettings();
+          e.stopPropagation();
+          cycleSubtitleSize();
+        });
+      }
+      if (subStyleBtn) {
+        subStyleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          cycleSubtitleStyle();
         });
       }
 
-      if (subStyleBtn) {
-        subStyleBtn.addEventListener('click', (e) => {
-          e.stopPropagation(); // 字幕位置の左右切替イベントへの波及を防止
-          currentStyleIndex = (currentStyleIndex + 1) % styleClasses.length;
-          localStorage.setItem('sub_style_index', currentStyleIndex);
-          applySubtitleSettings();
-        });
+      function normalizeRecSettings(raw) {
+        const data = (raw && typeof raw === 'object') ? raw : {};
+        const parsedSize = parseInt(data.sizeIndex, 10);
+        const parsedStyle = parseInt(data.styleIndex, 10);
+        const parsedLead = parseInt(data.leadSeconds, 10);
+        return {
+          sizeIndex: (Number.isInteger(parsedSize) && parsedSize >= 0 && parsedSize < sizeClasses.length)
+            ? parsedSize
+            : DEFAULT_REC_SETTINGS.sizeIndex,
+          styleIndex: (Number.isInteger(parsedStyle) && parsedStyle >= 0 && parsedStyle < styleClasses.length)
+            ? parsedStyle
+            : DEFAULT_REC_SETTINGS.styleIndex,
+          align: data.align === 'align-left' ? 'align-left' : 'align-center',
+          displayMode: data.displayMode === 'phonetic' ? 'phonetic' : 'trans',
+          leadSeconds: Number.isInteger(parsedLead) ? Math.min(60, Math.max(0, parsedLead)) : DEFAULT_REC_SETTINGS.leadSeconds,
+          showCardActions: data.showCardActions !== false
+        };
       }
+
+      function applyCardActionsVisibility() {
+        document.body.classList.toggle('hide-card-actions', !recSubtitleSettings.showCardActions);
+      }
+
+            function loadRecSubtitleSettings() {
+              try {
+                const raw = localStorage.getItem(REC_SETTINGS_STORAGE_KEY);
+                if (!raw) return { ...DEFAULT_REC_SETTINGS };
+                return normalizeRecSettings(JSON.parse(raw));
+              } catch (e) {
+                console.warn('録画用字幕設定の読み込みに失敗しました:', e);
+                return { ...DEFAULT_REC_SETTINGS };
+              }
+            }
+
+            function saveRecSubtitleSettings() {
+              try {
+                localStorage.setItem(REC_SETTINGS_STORAGE_KEY, JSON.stringify(recSubtitleSettings));
+              } catch (e) {
+                console.warn('録画用字幕設定の保存に失敗しました:', e);
+              }
+            }
+
+            function enterRecordSubtitleMode() {
+              if (!isRecordModeActive) {
+                savedNormalSubState = {
+                  align: overlaySubtitleBox.classList.contains('align-left') ? 'align-left' : 'align-center'
+                };
+                isRecordModeActive = true;
+              }
+              applySubtitleSettings();
+              if (activeIndex !== -1) {
+                applyActiveTranscript(activeIndex);
+              }
+            }
+
+            function exitRecordSubtitleMode() {
+              if (!isRecordModeActive) return;
+              isRecordModeActive = false;
+              if (savedNormalSubState) {
+                overlaySubtitleBox.classList.remove('align-center', 'align-left');
+                overlaySubtitleBox.classList.add(savedNormalSubState.align);
+                savedNormalSubState = null;
+              }
+              applySubtitleSettings();
+              if (activeIndex !== -1) {
+                applyActiveTranscript(activeIndex);
+              }
+            }
+
+            function startRecordFullscreenAt(startTime) {
+              const iframeWrapperEl = document.querySelector('.iframe-wrapper');
+              if (!iframeWrapperEl || iframeWrapperEl.style.display === 'none') {
+                alert('この動画は埋め込み非対応のため、YouTubeでご覧ください。');
+                return;
+              }
+
+              const leadSec = Number.isFinite(recSubtitleSettings.leadSeconds)
+                ? Math.max(0, recSubtitleSettings.leadSeconds)
+                : DEFAULT_REC_SETTINGS.leadSeconds;
+              const targetTime = Math.max(0, startTime - leadSec);
+
+              // 録画用字幕を適用してから最大化（ユーザージェスチャー内で requestFullscreen を実行）
+              enterRecordSubtitleMode();
+              setLayoutMode('fullscreen');
+
+              if (player && typeof player.seekTo === 'function') {
+                player.seekTo(targetTime, true);
+                player.playVideo();
+              }
+            }
+
+            recSubtitleSettings = loadRecSubtitleSettings();
+            applyCardActionsVisibility();
 
       // 初期化時にスタイル適用
       applySubtitleSettings();
-      
 
       // ★ シェア＆URLコピー機能の実装
       const xShareBtn = document.getElementById('x-share-btn');
@@ -2190,19 +2621,13 @@
       if (seekSubSizeBtn) {
         seekSubSizeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          currentSizeIndex = (currentSizeIndex + 1) % sizeClasses.length;
-          localStorage.setItem('sub_size_index', currentSizeIndex);
-          applySubtitleSettings();
+          cycleSubtitleSize();
         });
       }
-
-      // ヘッダー側：デザイン切替
       if (seekSubStyleBtn) {
         seekSubStyleBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          currentStyleIndex = (currentStyleIndex + 1) % styleClasses.length;
-          localStorage.setItem('sub_style_index', currentStyleIndex);
-          applySubtitleSettings();
+          cycleSubtitleStyle();
         });
       }
 
@@ -2427,6 +2852,140 @@
         helpModal.classList.remove('open');
         helpModal.setAttribute('aria-hidden', 'true');
       }
+
+      const recSettingsModal = document.getElementById('rec-settings-modal');
+            const recSettingsBtn = document.getElementById('rec-settings-btn');
+            const recSettingsClose = document.getElementById('rec-settings-close');
+            const recSizeSelect = document.getElementById('rec-size-select');
+            const recStyleSelect = document.getElementById('rec-style-select');
+            const recAlignSelect = document.getElementById('rec-align-select');
+            const recModeSelect = document.getElementById('rec-mode-select');
+            const recLeadSecInput = document.getElementById('rec-lead-sec-input');
+            const recPreviewStage = document.getElementById('rec-preview-stage');
+            const recPreviewBox = document.getElementById('rec-preview-box');
+            const recPreviewText = document.getElementById('rec-preview-text');
+            const recCopyNormalBtn = document.getElementById('rec-copy-normal-btn');
+            const recResetBtn = document.getElementById('rec-reset-btn');
+            const recSaveBtn = document.getElementById('rec-save-btn');
+
+            function populateRecSettingsSelects() {
+              if (recSizeSelect && recSizeSelect.options.length === 0) {
+                recSizeSelect.innerHTML = sizeClasses
+                  .map((cls, idx) => `<option value="${idx}">${SIZE_LABELS[cls] || cls}</option>`)
+                  .join('');
+              }
+              if (recStyleSelect && recStyleSelect.options.length === 0) {
+                recStyleSelect.innerHTML = styleClasses
+                  .map((cls, idx) => `<option value="${idx}">${STYLE_LABELS[cls] || cls}</option>`)
+                  .join('');
+              }
+            }
+
+            const recShowCardActionsInput = document.getElementById('rec-show-card-actions-input');
+
+            function readRecSettingsFromForm() {
+              return normalizeRecSettings({
+                sizeIndex: recSizeSelect ? recSizeSelect.value : DEFAULT_REC_SETTINGS.sizeIndex,
+                styleIndex: recStyleSelect ? recStyleSelect.value : DEFAULT_REC_SETTINGS.styleIndex,
+                align: recAlignSelect ? recAlignSelect.value : DEFAULT_REC_SETTINGS.align,
+                displayMode: recModeSelect ? recModeSelect.value : DEFAULT_REC_SETTINGS.displayMode,
+                leadSeconds: recLeadSecInput ? recLeadSecInput.value : DEFAULT_REC_SETTINGS.leadSeconds,
+                showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : DEFAULT_REC_SETTINGS.showCardActions
+              });
+            }
+
+            function syncRecSettingsForm(settings) {
+              if (recSizeSelect) recSizeSelect.value = String(settings.sizeIndex);
+              if (recStyleSelect) recStyleSelect.value = String(settings.styleIndex);
+              if (recAlignSelect) recAlignSelect.value = settings.align;
+              if (recModeSelect) recModeSelect.value = settings.displayMode;
+              if (recLeadSecInput) recLeadSecInput.value = String(settings.leadSeconds);
+              if (recShowCardActionsInput) recShowCardActionsInput.checked = settings.showCardActions !== false;
+              updateRecPreview(settings);
+            }
+
+            function updateRecPreview(settings = readRecSettingsFromForm()) {
+              if (!recPreviewBox || !recPreviewStage) return;
+              sizeClasses.forEach(cls => recPreviewBox.classList.remove(cls));
+              styleClasses.forEach(cls => recPreviewBox.classList.remove(cls));
+              recPreviewBox.classList.remove('align-center', 'align-left');
+
+              recPreviewBox.classList.add(sizeClasses[settings.sizeIndex]);
+              recPreviewBox.classList.add(styleClasses[settings.styleIndex]);
+              recPreviewBox.classList.add(settings.align);
+              recPreviewStage.classList.toggle('is-left', settings.align === 'align-left');
+
+              if (recPreviewText) {
+                recPreviewText.textContent = settings.displayMode === 'phonetic'
+                  ? (currentLang === 'ja' ? 'コップン・クラップ！' : 'khop khun khrap!')
+                  : 'ありがとう！（字幕表示テストです）';
+              }
+            }
+
+            function openRecSettingsModal() {
+              if (!recSettingsModal) return;
+              populateRecSettingsSelects();
+              syncRecSettingsForm(recSubtitleSettings);
+              recSettingsModal.classList.add('open');
+              recSettingsModal.setAttribute('aria-hidden', 'false');
+            }
+
+            function closeRecSettingsModal() {
+              if (!recSettingsModal) return;
+              recSettingsModal.classList.remove('open');
+              recSettingsModal.setAttribute('aria-hidden', 'true');
+            }
+
+            if (recSettingsBtn) recSettingsBtn.addEventListener('click', openRecSettingsModal);
+            if (recSettingsClose) recSettingsClose.addEventListener('click', closeRecSettingsModal);
+            if (recSettingsModal) {
+              recSettingsModal.addEventListener('click', (e) => {
+                if (e.target === recSettingsModal) closeRecSettingsModal();
+              });
+            }
+
+            [recSizeSelect, recStyleSelect, recAlignSelect, recModeSelect].forEach(el => {
+              if (el) el.addEventListener('change', () => updateRecPreview());
+            });
+
+            if (recCopyNormalBtn) {
+              recCopyNormalBtn.addEventListener('click', () => {
+                const copied = normalizeRecSettings({
+                  sizeIndex: currentSizeIndex,
+                  styleIndex: currentStyleIndex,
+                  align: overlaySubtitleBox.classList.contains('align-left') ? 'align-left' : 'align-center',
+                  displayMode: subtitleDisplayMode,
+                  leadSeconds: recLeadSecInput ? recLeadSecInput.value : recSubtitleSettings.leadSeconds,
+                  showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : recSubtitleSettings.showCardActions
+                });
+                syncRecSettingsForm(copied);
+              });
+            }
+
+            if (recResetBtn) {
+              recResetBtn.addEventListener('click', () => {
+                syncRecSettingsForm({ ...DEFAULT_REC_SETTINGS });
+              });
+            }
+
+            if (recSaveBtn) {
+              recSaveBtn.addEventListener('click', () => {
+                recSubtitleSettings = readRecSettingsFromForm();
+                saveRecSubtitleSettings();
+                applyCardActionsVisibility();
+                if (isRecordModeActive) {
+                  applySubtitleSettings();
+                  if (activeIndex !== -1) applyActiveTranscript(activeIndex);
+                }
+                closeRecSettingsModal();
+              });
+            }
+
+            window.addEventListener('keydown', (e) => {
+              if (e.key === 'Escape' && recSettingsModal?.classList.contains('open')) {
+                closeRecSettingsModal();
+              }
+            });
 
       if (helpModalBtn) helpModalBtn.addEventListener('click', openHelpModal);
       if (helpModalClose) helpModalClose.addEventListener('click', closeHelpModal);
