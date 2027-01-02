@@ -1612,11 +1612,26 @@ body.dark-mode .brand-logo .logo-sub {
   }
 }
 
-  .transcript-card-actions {
+.transcript-card-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 6px;
     margin-top: 6px;
+  }
+
+  .transcript-action-btn.card-share-text-btn:hover,
+  .transcript-action-btn.card-share-url-btn:hover {
+    background: #111827;
+    border-color: #111827;
+    color: #ffffff;
+  }
+
+  body.dark-mode .transcript-action-btn.card-share-text-btn:hover,
+  body.dark-mode .transcript-action-btn.card-share-url-btn:hover {
+    background: #f1f5f9;
+    border-color: #f1f5f9;
+    color: #0f172a;
   }
 
   .transcript-action-btn {

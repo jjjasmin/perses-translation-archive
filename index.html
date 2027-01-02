@@ -484,6 +484,21 @@
             </div>
           </section>
 
+          <!-- ▼ セクション4：再生中の字幕カード表示位置 -->
+          <section class="settings-section">
+            <h3 class="settings-section-title">字幕カードの表示位置</h3>
+            <div class="settings-section-items">
+              <label class="rec-field" for="rec-active-card-pos-select">
+                <span>現在再生中のカードを上から何番目に表示するか</span>
+                <select id="rec-active-card-pos-select">
+                  <option value="1" selected>1番目（一番上・初期値）</option>
+                  <option value="2">2番目（直前の1件を上に表示）</option>
+                  <option value="3">3番目（直前の2件を上に表示）</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
           <!-- ▲ 新しい設定セクションはこの位置に追加 -->
         </div>
 
@@ -580,7 +595,8 @@
         leadSeconds: 10,           // YouTube操作画面が消えるまでの予備秒数
         showCardActions: false,    // 字幕カード下の操作ボタン表示
         showSeekBelowVideo: false, // 動画の下にシークバーを複製表示
-        showSeekInSpFooter: false  // スマホ下部メニューにシークバーを複製表示
+        showSeekInSpFooter: false, // スマホ下部メニューにシークバーを複製表示
+        activeCardPosition: 1      // 再生中字幕カードの表示位置（1 / 2 / 3 番目）
       };
             let recSubtitleSettings = { ...DEFAULT_REC_SETTINGS };
             let isRecordModeActive = false;
@@ -1450,23 +1466,28 @@
 
         const cards = transcriptContainer.querySelectorAll('.transcript-card');
         cards.forEach((card, index) => {
-          if (index === activeIndex) {
-            card.classList.add('active');
-            const doScroll = () => {
-              transcriptSection.scrollTo({
-                top: card.offsetTop - transcriptContainer.offsetTop,
-                behavior: 'instant'
-              });
-            };
-            if (useRafScroll) {
-              requestAnimationFrame(doScroll);
-            } else {
-              doScroll();
-            }
-          } else {
-            card.classList.remove('active');
-          }
+          card.classList.toggle('active', index === activeIndex);
         });
+
+        if (activeIndex !== -1 && cards[activeIndex]) {
+          const targetPos = [1, 2, 3].includes(recSubtitleSettings.activeCardPosition)
+            ? recSubtitleSettings.activeCardPosition
+            : 1;
+          const targetIndex = Math.max(0, activeIndex - (targetPos - 1));
+          const targetCard = cards[targetIndex] || cards[activeIndex];
+
+          const doScroll = () => {
+            transcriptSection.scrollTo({
+              top: targetCard.offsetTop - transcriptContainer.offsetTop,
+              behavior: 'instant'
+            });
+          };
+          if (useRafScroll) {
+            requestAnimationFrame(doScroll);
+          } else {
+            doScroll();
+          }
+        }
 
         if (activeIndex !== -1) {
           const currentData = transcriptData[activeIndex];
@@ -2060,6 +2081,37 @@
     });
   }
 
+      function buildCardTimestampUrl(card, videoId) {
+        const startTime = parseFloat(card?.dataset.start || '0');
+        const tSec = Math.max(0, Math.floor(startTime));
+        const baseUrl = `${window.location.origin}${window.location.pathname}`;
+        return videoId
+          ? `${baseUrl}?v=${encodeURIComponent(videoId)}&t=${tSec}`
+          : `${baseUrl}?t=${tSec}`;
+      }
+
+      function getCardTranslationShareText(card) {
+        const idx = parseInt(card?.dataset.index, 10);
+        const item = (Number.isInteger(idx) && transcriptData[idx]) ? transcriptData[idx] : null;
+        if (!item) {
+          return (card?.querySelector('.text-translation')?.textContent || '').trim();
+        }
+        const translation = (item.translations ? getI18nText(item.translations) : (item.translation || '')).trim();
+        if (!translation) return '';
+        //話者名: 訳文
+        //return item.speaker ? `${item.speaker}: ${translation}` : translation;
+        //訳文のみ
+        return translation;
+      }
+
+      function openXShare(text, url = '') {
+        const query = [];
+        if (text) query.push(`text=${encodeURIComponent(text)}`);
+        if (url) query.push(`url=${encodeURIComponent(url)}`);
+        if (query.length === 0) return;
+        window.open(`https://twitter.com/intent/tweet?${query.join('&')}`, '_blank', 'width=550,height=420');
+      }
+
       /* ★ 修正・拡張：字幕と単語インライン辞書の描画関数 */
       function renderTranscript(transcriptList, description = '') {
         if (!transcriptList || transcriptList.length === 0) {
@@ -2145,6 +2197,18 @@
                   </svg>
                   <span class="btn-label">${formatTimestamp(startTime)}</span>
                 </button>
+                <button type="button" class="transcript-action-btn card-share-text-btn" title="この訳文をXでシェア" aria-label="この訳文をXでシェア">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                  </svg>
+                  <span>訳文</span>
+                </button>
+                <button type="button" class="transcript-action-btn card-share-url-btn" data-video-id="${escapedVideoId}" title="この訳文とURLをXでシェア" aria-label="この訳文とURLをXでシェア">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                  </svg>
+                  <span>訳文+URL</span>
+                </button>
                 <button type="button" class="transcript-action-btn card-rec-fullscreen-btn" title="この時間の少し前から録画用字幕で最大化" aria-label="録画用字幕で最大化">
                   <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m22 8-6 4 6 4V8Z"></path>
@@ -2207,13 +2271,7 @@
           btn.addEventListener('click', async (e) => {
             e.stopPropagation();
             const card = btn.closest('.transcript-card');
-            const startTime = parseFloat(card.dataset.start || '0');
-            const tSec = Math.max(0, Math.floor(startTime));
-            const vid = btn.dataset.videoId || '';
-            const baseUrl = `${window.location.origin}${window.location.pathname}`;
-            const targetUrl = vid
-              ? `${baseUrl}?v=${encodeURIComponent(vid)}&t=${tSec}`
-              : `${baseUrl}?t=${tSec}`;
+            const targetUrl = buildCardTimestampUrl(card, btn.dataset.videoId || '');
 
             const labelEl = btn.querySelector('.btn-label');
             const originalLabel = labelEl ? labelEl.textContent : '';
@@ -2229,6 +2287,29 @@
             } catch (err) {
               console.error('URLコピー失敗:', err);
             }
+          });
+        });
+
+        // 訳文のみをXでシェア
+        const shareTextBtns = transcriptContainer.querySelectorAll('.card-share-text-btn');
+        shareTextBtns.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const card = btn.closest('.transcript-card');
+            const shareText = getCardTranslationShareText(card);
+            openXShare(shareText);
+          });
+        });
+
+        // 訳文＋時間付きURLをXでシェア
+        const shareUrlBtns = transcriptContainer.querySelectorAll('.card-share-url-btn');
+        shareUrlBtns.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const card = btn.closest('.transcript-card');
+            const shareText = getCardTranslationShareText(card);
+            const targetUrl = buildCardTimestampUrl(card, btn.dataset.videoId || '');
+            openXShare(shareText, targetUrl);
           });
         });
 
@@ -2411,6 +2492,7 @@
         const parsedSize = parseInt(data.sizeIndex, 10);
         const parsedStyle = parseInt(data.styleIndex, 10);
         const parsedLead = parseInt(data.leadSeconds, 10);
+        const parsedCardPos = parseInt(data.activeCardPosition, 10);
         return {
           sizeIndex: (Number.isInteger(parsedSize) && parsedSize >= 0 && parsedSize < sizeClasses.length)
             ? parsedSize
@@ -2421,9 +2503,12 @@
           align: data.align === 'align-left' ? 'align-left' : 'align-center',
           displayMode: data.displayMode === 'phonetic' ? 'phonetic' : 'trans',
           leadSeconds: Number.isInteger(parsedLead) ? Math.min(60, Math.max(0, parsedLead)) : DEFAULT_REC_SETTINGS.leadSeconds,
-          showCardActions: data.showCardActions === true,
+          showCardActions: data.showCardActions !== false,
           showSeekBelowVideo: data.showSeekBelowVideo === true,
-          showSeekInSpFooter: data.showSeekInSpFooter === true
+          showSeekInSpFooter: data.showSeekInSpFooter === true,
+          activeCardPosition: [1, 2, 3].includes(parsedCardPos)
+            ? parsedCardPos
+            : DEFAULT_REC_SETTINGS.activeCardPosition
         };
       }
 
@@ -3023,6 +3108,7 @@
             const recShowCardActionsInput = document.getElementById('rec-show-card-actions-input');
             const recShowSeekBelowVideoInput = document.getElementById('rec-show-seek-below-video-input');
             const recShowSeekSpFooterInput = document.getElementById('rec-show-seek-sp-footer-input');
+            const recActiveCardPosSelect = document.getElementById('rec-active-card-pos-select');
 
             function readRecSettingsFromForm() {
               return normalizeRecSettings({
@@ -3033,7 +3119,8 @@
                 leadSeconds: recLeadSecInput ? recLeadSecInput.value : DEFAULT_REC_SETTINGS.leadSeconds,
                 showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : DEFAULT_REC_SETTINGS.showCardActions,
                 showSeekBelowVideo: recShowSeekBelowVideoInput ? recShowSeekBelowVideoInput.checked : DEFAULT_REC_SETTINGS.showSeekBelowVideo,
-                showSeekInSpFooter: recShowSeekSpFooterInput ? recShowSeekSpFooterInput.checked : DEFAULT_REC_SETTINGS.showSeekInSpFooter
+                showSeekInSpFooter: recShowSeekSpFooterInput ? recShowSeekSpFooterInput.checked : DEFAULT_REC_SETTINGS.showSeekInSpFooter,
+                activeCardPosition: recActiveCardPosSelect ? recActiveCardPosSelect.value : DEFAULT_REC_SETTINGS.activeCardPosition
               });
             }
 
@@ -3043,9 +3130,10 @@
               if (recAlignSelect) recAlignSelect.value = settings.align;
               if (recModeSelect) recModeSelect.value = settings.displayMode;
               if (recLeadSecInput) recLeadSecInput.value = String(settings.leadSeconds);
-              if (recShowCardActionsInput) recShowCardActionsInput.checked = settings.showCardActions === true;
+              if (recShowCardActionsInput) recShowCardActionsInput.checked = settings.showCardActions !== false;
               if (recShowSeekBelowVideoInput) recShowSeekBelowVideoInput.checked = settings.showSeekBelowVideo === true;
               if (recShowSeekSpFooterInput) recShowSeekSpFooterInput.checked = settings.showSeekInSpFooter === true;
+              if (recActiveCardPosSelect) recActiveCardPosSelect.value = String(settings.activeCardPosition);
               updateRecPreview(settings);
             }
 
@@ -3103,7 +3191,8 @@
                   leadSeconds: recLeadSecInput ? recLeadSecInput.value : recSubtitleSettings.leadSeconds,
                   showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : recSubtitleSettings.showCardActions,
                   showSeekBelowVideo: recShowSeekBelowVideoInput ? recShowSeekBelowVideoInput.checked : recSubtitleSettings.showSeekBelowVideo,
-                  showSeekInSpFooter: recShowSeekSpFooterInput ? recShowSeekSpFooterInput.checked : recSubtitleSettings.showSeekInSpFooter
+                  showSeekInSpFooter: recShowSeekSpFooterInput ? recShowSeekSpFooterInput.checked : recSubtitleSettings.showSeekInSpFooter,
+                  activeCardPosition: recActiveCardPosSelect ? recActiveCardPosSelect.value : recSubtitleSettings.activeCardPosition
                 });
                 syncRecSettingsForm(copied);
               });
@@ -3123,7 +3212,9 @@
                 applyExtraSeekControlsVisibility();
                 if (isRecordModeActive) {
                   applySubtitleSettings();
-                  if (activeIndex !== -1) applyActiveTranscript(activeIndex);
+                }
+                if (activeIndex !== -1) {
+                  applyActiveTranscript(activeIndex);
                 }
                 closeRecSettingsModal();
               });
