@@ -2016,3 +2016,224 @@ body.show-seek-below-video:not(.mode-fullscreen) .seek-controls-slot--below-vide
     padding-bottom: calc(var(--sp-footer-offset, 100px) + 56px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* ===== 自動クロップ録画モード（PC Chrome / Edge） ===== */
+body.is-clip-recording {
+  overflow: hidden;
+}
+
+body.is-clip-recording::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: #0b0f19;
+  z-index: 9500;
+}
+
+body.is-clip-recording .iframe-wrapper {
+  position: fixed !important;
+  top: calc(52px + (100vh - 60px) / 2) !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(calc(100vw - 16px), calc((100vh - 60px) * 16 / 9)) !important;
+  height: min(calc(100vh - 60px), calc((100vw - 16px) * 9 / 16)) !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 9501 !important;
+  background: #000;
+}
+
+body.is-clip-recording.is-clip-short .iframe-wrapper {
+  width: min(calc(100vw - 16px), calc((100vh - 60px) * 9 / 16)) !important;
+  height: min(calc(100vh - 60px), calc((100vw - 16px) * 16 / 9)) !important;
+}
+
+body.is-clip-recording .iframe-wrapper iframe {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* 録画中にサイト側のオーバーレイ操作ボタンが映り込むのを防止 */
+body.is-clip-recording .iframe-wrapper .fullscreen-btn,
+body.is-clip-recording .iframe-wrapper .exit-fullscreen-btn,
+body.is-clip-recording .iframe-wrapper .subtitle-controls {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 映像外（画面上端）に出すステータス・中止バー */
+.clip-rec-status {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9502;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 16px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.clip-rec-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clip-rec-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.clip-rec-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #334155;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.clip-rec-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.clip-rec-btn--save {
+  background: #2563eb;
+  border-color: #3b82f6;
+}
+
+.clip-rec-btn--cancel {
+  background: #991b1b;
+  border-color: #dc2626;
+}
+
+/* ===== 操作バー内 IN / OUT / 録画 ボタン ===== */
+.clip-seek-divider {
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgba(148, 163, 184, 0.55);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.frame-seek-btn.clip-seek-btn {
+  width: auto !important;
+  min-width: 34px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.frame-seek-btn.clip-seek-btn.is-set {
+  background: #0ea5e9;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.frame-seek-btn.clip-seek-btn.is-invalid {
+  background: #dc2626;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.frame-seek-btn.clip-seek-btn--rec.is-ready {
+  background: #e11d48;
+  border-color: #be123c;
+  color: #ffffff;
+}
+
+.frame-seek-btn.clip-seek-btn--clear {
+  min-width: 26px;
+  padding: 0 6px;
+}
+
+.frame-seek-btn.clip-seek-btn--clear[hidden] {
+  display: none !important;
+}
+
+/* ===== 字幕カード CLIP 2回押し選択 ===== */
+.transcript-card.is-clip-start-card {
+  outline: 2px solid #f59e0b;
+  outline-offset: -2px;
+}
+
+.transcript-action-btn.card-clip-record-btn.is-clip-start {
+  background: #f59e0b;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+/* 始点選択中にスクロールしても見失わないガイドバー */
+.clip-start-hint {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.clip-start-hint[hidden],
+body.is-clip-recording .clip-start-hint {
+  display: none !important;
+}
+
+.clip-start-hint-cancel {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: #334155;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* オーナー以外のときは自分専用UIを非表示 */
+body:not(.is-owner) .card-clip-record-btn {
+  display: none;
+}
+
+/* 操作バーの IN / OUT / 録画 / × ボタンと区切り線も隠す場合 */
+body:not(.is-owner) .clip-seek-divider,
+body:not(.is-owner) .clip-seek-btn {
+  display: none;
+}
+
+/* 設定モーダルの「指定範囲の自動録画」セクションも隠す場合 */
+body:not(.is-owner) #clip-range-section {
+  display: none;
+}

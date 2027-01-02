@@ -317,6 +317,12 @@
                 <text x="12" y="15" font-size="7" font-weight="bold" text-anchor="middle" fill="currentColor" stroke="none">10m</text>
               </svg>
             </button>
+
+            <span class="clip-seek-divider" aria-hidden="true"></span>
+            <button type="button" class="frame-seek-btn clip-seek-btn" id="clip-in-btn" title="現在の再生位置を開始点（IN）に設定">IN</button>
+            <button type="button" class="frame-seek-btn clip-seek-btn" id="clip-out-btn" title="現在の再生位置を終了点（OUT）に設定">OUT</button>
+            <button type="button" class="frame-seek-btn clip-seek-btn clip-seek-btn--rec" id="clip-quick-rec-btn" title="設定した IN〜OUT を自動クロップ録画">録画</button>
+            <button type="button" class="frame-seek-btn clip-seek-btn clip-seek-btn--clear" id="clip-clear-btn" title="IN / OUT と CLIP 選択をクリア" aria-label="切り抜き範囲をクリア" hidden>×</button>
           </div>
         </div>
       </div>
@@ -506,6 +512,34 @@
             </div>
           </section>
 
+          <!-- ▼ セクション5：指定範囲の自動録画（PC Chrome/Edge 実験用） -->
+          <section class="settings-section" id="clip-range-section">
+            <h3 class="settings-section-title">指定範囲の自動録画（PC Chrome / Edge）</h3>
+            <p class="rec-settings-note">
+              動画＋オーバーレイ字幕の枠だけを自動クロップして WebM 保存します。時間は <code>1:05</code> / <code>1:02:03</code> / <code>65.5</code> のどれでも入力できます。共有ダイアログで「このタブ」を選び、「タブの音声も共有」をオンにしてください。
+            </p>
+            <div class="rec-field-grid">
+              <div class="rec-field">
+                <label for="clip-start-sec-input">開始</label>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <input type="text" id="clip-start-sec-input" placeholder="例: 1:05" style="flex: 1; min-width: 0;">
+                  <button type="button" id="clip-set-start-now-btn" class="rec-btn rec-btn-sub" style="white-space: nowrap; flex-shrink: 0; padding: 6px 10px;">今</button>
+                </div>
+              </div>
+              <div class="rec-field">
+                <label for="clip-end-sec-input">終了</label>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <input type="text" id="clip-end-sec-input" placeholder="例: 1:18" style="flex: 1; min-width: 0;">
+                  <button type="button" id="clip-set-end-now-btn" class="rec-btn rec-btn-sub" style="white-space: nowrap; flex-shrink: 0; padding: 6px 10px;">今</button>
+                </div>
+              </div>
+              <div id="clip-range-preview" class="rec-field-full" style="font-size: 0.78rem; color: #64748b;">
+                例: 1:05 や 1:02:03、65.5 の形式で入力できます
+              </div>
+              <button type="button" id="clip-range-start-btn" class="rec-btn rec-btn-primary rec-field-full">この範囲を自動録画</button>
+            </div>
+          </section>
+
           <!-- ▲ 新しい設定セクションはこの位置に追加 -->
         </div>
 
@@ -664,6 +698,18 @@
                 document.body.removeChild(textarea);
               }
             }
+
+      function syncOwnerFlag() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('my_secret_key') === 'true') {
+          localStorage.setItem('is_site_owner', 'true');
+        } else if (urlParams.get('my_secret_key') === 'false') {
+          localStorage.removeItem('is_site_owner');
+        }
+        const isOwner = localStorage.getItem('is_site_owner') === 'true';
+        document.body.classList.toggle('is-owner', isOwner);
+        return isOwner;
+      }      
 
       
 
@@ -1969,6 +2015,7 @@
     if (!fileName || !videoId) return;
 
     activeIndex = -1;
+    resetClipRange();
 
     if (overlaySpeaker) overlaySpeaker.textContent = '';
     if (overlayText) overlayText.textContent = '';
@@ -1978,13 +2025,7 @@
     }
 
     // ★ NOPERM権限
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('my_secret_key') === 'true') { 
-      localStorage.setItem('is_site_owner', 'true');
-    } else if (urlParams.get('my_secret_key') === 'false') {
-      localStorage.removeItem('is_site_owner');
-    }
-    const isOwner = localStorage.getItem('is_site_owner') === 'true';
+    const isOwner = syncOwnerFlag();
 
     // ★ 変更：#NO PERMISSION タグの判定ロジック
     const currentVideo = allVideos.find(v => v.id === videoId || v.file === fileName);
@@ -2224,6 +2265,13 @@
                   </svg>
                   <span>REC</span>
                 </button>
+                <button type="button" class="transcript-action-btn card-clip-record-btn" title="この行の範囲を自動クロップ録画（PC Chrome/Edge）" aria-label="この行を自動録画">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+                  </svg>
+                  <span>CLIP</span>
+                </button>
               </div>
             </div>
           `;
@@ -2331,6 +2379,16 @@
             startRecordFullscreenAt(startTime);
           });
         });
+        // 行の2回押し範囲選択（1回目で始点・2回目で終点）→ 自動クロップ録画
+        const clipRowBtns = transcriptContainer.querySelectorAll('.card-clip-record-btn');
+        clipRowBtns.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const card = btn.closest('.transcript-card');
+            handleCardClipClick(card);
+          });
+        });
+        refreshCardClipButtonsUI();
       }
 
       // HTMLエスケープヘルパー
@@ -2368,6 +2426,7 @@
         ) {
           return;
         }
+        if (clipSession) return;
 
         const key = e.key;
         const code = e.keyCode || e.which;
@@ -2545,6 +2604,22 @@
         }
         if (actionId === 'screen-record-btn') {
           toggleScreenRecord(e);
+          return;
+        }
+        if (actionId === 'clip-in-btn') {
+          setClipInFromPlayer();
+          return;
+        }
+        if (actionId === 'clip-out-btn') {
+          setClipOutFromPlayer();
+          return;
+        }
+        if (actionId === 'clip-quick-rec-btn') {
+          startClipFromRange();
+          return;
+        }
+        if (actionId === 'clip-clear-btn') {
+          resetClipRange();
           return;
         }
 
@@ -2999,18 +3074,433 @@
 
 
 
-      /**
-       * 画面録画の開始・停止を切り替える関数
-       */
+      let clipSession = null;
+
+      function getCurrentVideoIdSafe() {
+        const currentVideo = (filteredVideos && currentVideoIndex >= 0 && currentVideoIndex < filteredVideos.length)
+          ? filteredVideos[currentVideoIndex]
+          : null;
+        return (currentVideo && currentVideo.id)
+          || new URLSearchParams(window.location.search).get('v')
+          || 'video';
+      }
+
+      function isCurrentVideoShort() {
+        const currentVideo = (filteredVideos && currentVideoIndex >= 0 && currentVideoIndex < filteredVideos.length)
+          ? filteredVideos[currentVideoIndex]
+          : null;
+        return Boolean(
+          currentVideo &&
+          Array.isArray(currentVideo.keywords) &&
+          currentVideo.keywords.some(kw => kw.toUpperCase().includes('SHORT'))
+        );
+      }
+
+      function getCardTimeRange(card) {
+        const idx = parseInt(card?.dataset.index, 10);
+        if (Number.isInteger(idx) && transcriptData[idx]) {
+          const item = transcriptData[idx];
+          const startSec = Math.max(0, parseFloat(item.start || 0));
+          let endSec;
+          if (item.end !== undefined && item.end !== null && item.end !== '') {
+            endSec = parseFloat(item.end);
+          } else if (idx < transcriptData.length - 1) {
+            endSec = parseFloat(transcriptData[idx + 1].start || (startSec + 5));
+          } else {
+            endSec = startSec + 5;
+          }
+          if (!Number.isFinite(endSec) || endSec <= startSec) {
+            endSec = startSec + 5;
+          }
+          return { startSec, endSec };
+        }
+        const fallbackStart = Math.max(0, parseFloat(card?.dataset.start || '0'));
+        return { startSec: fallbackStart, endSec: fallbackStart + 5 };
+      }
+
+      function formatSecForFilename(sec) {
+        const fixed = Math.max(0, Number(sec) || 0).toFixed(1);
+        return fixed.endsWith('.0') ? fixed.slice(0, -2) : fixed;
+      }
+
+      function buildClipFilename(videoId, startSec = null, endSec = null) {
+        const safeId = String(videoId || 'video').replace(/[^a-zA-Z0-9_-]/g, '_');
+        if (startSec !== null && endSec !== null) {
+          return `PERSES_${safeId}_${formatSecForFilename(startSec)}s-${formatSecForFilename(endSec)}s.webm`;
+        }
+        return `PERSES_${safeId}_${new Date().toISOString().slice(0, 10)}.webm`;
+      }
+
+      function pickSupportedWebmMimeType() {
+        const candidates = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+          return '';
+        }
+        return candidates.find(type => MediaRecorder.isTypeSupported(type)) || '';
+      }
+
+      function createWebmMediaRecorder(stream) {
+        const mimeType = pickSupportedWebmMimeType();
+        const options = {
+          videoBitsPerSecond: 5_000_000,
+          audioBitsPerSecond: 128_000
+        };
+        if (mimeType) options.mimeType = mimeType;
+        return new MediaRecorder(stream, options);
+      }
+
+      function downloadWebmBlob(chunks, mimeType, filename) {
+        if (!chunks || chunks.length === 0) return;
+        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function captureCurrentTabStream() {
+        return navigator.mediaDevices.getDisplayMedia({
+          video: {
+            displaySurface: 'browser',
+            frameRate: { ideal: 30, max: 60 }
+          },
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          },
+          preferCurrentTab: true,
+          selfBrowserSurface: 'include',
+          systemAudio: 'include'
+        });
+      }
+
+      async function applyRegionCrop(stream, targetEl) {
+        const videoTrack = stream.getVideoTracks()[0];
+        if (!videoTrack || !targetEl) return false;
+        if (
+          typeof window.CropTarget === 'undefined' ||
+          typeof CropTarget.fromElement !== 'function' ||
+          typeof videoTrack.cropTo !== 'function'
+        ) {
+          return false;
+        }
+        try {
+          const cropTarget = await CropTarget.fromElement(targetEl);
+          await videoTrack.cropTo(cropTarget);
+          return true;
+        } catch (err) {
+          console.warn('自動クロップ非対応、または別タブ／画面が選択されたため通常録画を続行します:', err);
+          return false;
+        }
+      }
+
+      function waitTwoFrames() {
+        return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+
+      function createClipStatusBar(session) {
+        const existing = document.getElementById('clip-rec-status');
+        if (existing) existing.remove();
+
+        const bar = document.createElement('div');
+        bar.id = 'clip-rec-status';
+        bar.className = 'clip-rec-status';
+        bar.innerHTML = `
+          <span class="clip-rec-msg">準備中...</span>
+          <div class="clip-rec-btns">
+            <button type="button" class="clip-rec-btn clip-rec-btn--start">今すぐ開始</button>
+            <button type="button" class="clip-rec-btn clip-rec-btn--save" disabled>停止・保存</button>
+            <button type="button" class="clip-rec-btn clip-rec-btn--cancel">破棄</button>
+          </div>
+        `;
+
+        session.statusEl = bar;
+        session.msgEl = bar.querySelector('.clip-rec-msg');
+        session.startNowBtn = bar.querySelector('.clip-rec-btn--start');
+        session.stopSaveBtn = bar.querySelector('.clip-rec-btn--save');
+        session.cancelBtn = bar.querySelector('.clip-rec-btn--cancel');
+
+        session.startNowBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          beginClipMediaRecording(session);
+        });
+        session.stopSaveBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stopClipRecording(false);
+        });
+        session.cancelBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stopClipRecording(true);
+        });
+
+        document.body.appendChild(bar);
+      }
+
+      function cleanupClipRecording(session) {
+        if (!session || session.cleaned) return;
+        session.cleaned = true;
+
+        if (session.timerId) {
+          clearInterval(session.timerId);
+          session.timerId = null;
+        }
+        if (session.stream) {
+          session.stream.getTracks().forEach(track => track.stop());
+        }
+        if (session.statusEl) {
+          session.statusEl.remove();
+          session.statusEl = null;
+        }
+
+        document.body.classList.remove('is-clip-recording', 'is-clip-short');
+        exitRecordSubtitleMode();
+        updateSubtitleVisibility(session.prevSubVisible);
+
+        isRecording = false;
+        mediaRecorder = null;
+        clipSession = null;
+        updateScreenRecordButtonsUI(false);
+      }
+
+      function beginClipMediaRecording(session) {
+        if (!session || session.cleaned) return;
+        if (session.phase === 'recording' || session.phase === 'stopping') return;
+
+        session.phase = 'recording';
+        updateActiveTranscript();
+        recordedChunks = [];
+        session.recorder.start(250);
+        isRecording = true;
+        updateScreenRecordButtonsUI(true);
+
+        if (session.startNowBtn) session.startNowBtn.style.display = 'none';
+        if (session.stopSaveBtn) session.stopSaveBtn.disabled = false;
+      }
+
+      function stopClipRecording(discard = false) {
+        const session = clipSession;
+        if (!session || session.cleaned || session.phase === 'stopping') return;
+
+        session.phase = 'stopping';
+        session.discardOnStop = discard;
+
+        if (session.timerId) {
+          clearInterval(session.timerId);
+          session.timerId = null;
+        }
+        if (player && typeof player.pauseVideo === 'function') {
+          player.pauseVideo();
+        }
+
+        if (session.recorder && session.recorder.state !== 'inactive') {
+          session.recorder.stop();
+        } else {
+          cleanupClipRecording(session);
+        }
+      }
+
+      async function startClipRecording({ startSec, endSec, copyText = '' }) {
+        if (clipSession) {
+          alert('すでに自動録画が進行中です。上部のバーで停止または破棄してください。');
+          return;
+        }
+        if (isRecording) {
+          alert('通常録画が進行中です。先に 🎥 ボタンで停止してください。');
+          return;
+        }
+        if (!Number.isFinite(startSec) || !Number.isFinite(endSec) || startSec < 0 || endSec <= startSec) {
+          alert('終了秒は開始秒より大きい値を入力してください。');
+          return;
+        }
+        if (!iframeWrapper || iframeWrapper.style.display === 'none') {
+          alert('この動画は埋め込み非対応のため、YouTubeでご覧ください。');
+          return;
+        }
+        if (!player || typeof player.seekTo !== 'function') {
+          alert('動画プレイヤーの準備完了後に実行してください。');
+          return;
+        }
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+          alert('お使いのブラウザは画面キャプチャに対応していません（PCの Chrome / Edge を使用してください）。');
+          return;
+        }
+
+        closeRecSettingsModal();
+
+        // クリック直後のユーザージェスチャー内でコピーを開始（awaitせず共有許可を優先）
+        let copiedFlag = false;
+        if (copyText) {
+          copyTextToClipboard(copyText)
+            .then(() => { copiedFlag = true; })
+            .catch(() => {});
+        }
+
+        let stream = null;
+        try {
+          stream = await captureCurrentTabStream();
+        } catch (err) {
+          console.error('画面共有の開始に失敗しました:', err);
+          return;
+        }
+
+        const rawLead = Number.isFinite(recSubtitleSettings.leadSeconds)
+          ? Math.max(0, recSubtitleSettings.leadSeconds)
+          : DEFAULT_REC_SETTINGS.leadSeconds;
+        const preRollSec = Math.max(0, startSec - rawLead);
+
+        const session = {
+          phase: 'seeking',
+          stream,
+          videoTrack: stream.getVideoTracks()[0] || null,
+          recorder: null,
+          timerId: null,
+          discardOnStop: false,
+          cleaned: false,
+          startSec,
+          endSec,
+          preRollSec,
+          isCropped: false,
+          prevSubVisible: isSubtitleVisible,
+          videoId: getCurrentVideoIdSafe(),
+          seekingStartedAt: Date.now(),
+          statusEl: null,
+          msgEl: null,
+          startNowBtn: null,
+          stopSaveBtn: null,
+          cancelBtn: null
+        };
+        clipSession = session;
+
+        // 共有がブラウザ側ボタンで停止されたときの処理
+        if (session.videoTrack) {
+          session.videoTrack.onended = () => {
+            if (!session || session.cleaned) return;
+            if (session.recorder && session.recorder.state !== 'inactive') {
+              stopClipRecording(false);
+            } else {
+              cleanupClipRecording(session);
+            }
+          };
+        }
+
+        try {
+          // 録画用字幕＆中央最大化レイアウトへ切り替え、描画確定後に Region Capture を適用
+          enterRecordSubtitleMode();
+          updateSubtitleVisibility(true);
+          document.body.classList.add('is-clip-recording');
+          if (isCurrentVideoShort()) {
+            document.body.classList.add('is-clip-short');
+          }
+          createClipStatusBar(session);
+          await waitTwoFrames();
+
+          session.isCropped = await applyRegionCrop(stream, iframeWrapper);
+
+          const recorder = createWebmMediaRecorder(stream);
+          session.recorder = recorder;
+          mediaRecorder = recorder;
+
+          recorder.ondataavailable = (event) => {
+            if (event.data && event.data.size > 0) {
+              recordedChunks.push(event.data);
+            }
+          };
+
+          recorder.onstop = () => {
+            const shouldSave = !session.discardOnStop && recordedChunks.length > 0;
+            const mime = recorder.mimeType || 'video/webm';
+            const filename = buildClipFilename(session.videoId, session.startSec, session.endSec);
+            const chunks = recordedChunks.slice();
+            recordedChunks = [];
+            cleanupClipRecording(session);
+            if (shouldSave) {
+              downloadWebmBlob(chunks, mime, filename);
+            }
+          };
+
+          const cropLabel = session.isCropped ? '自動クロップON' : '通常タブ録画';
+          const copiedLabel = () => (copiedFlag ? '・訳文コピー済' : '');
+
+          session.seekingStartedAt = Date.now();
+          player.seekTo(preRollSec, true);
+          player.playVideo();
+
+          session.timerId = setInterval(() => {
+            if (session.cleaned || !player || typeof player.getCurrentTime !== 'function') return;
+
+            const cur = player.getCurrentTime();
+            const state = typeof player.getPlayerState === 'function' ? player.getPlayerState() : -1;
+
+            // 通常の250ms同期より細かく字幕を合わせる
+            updateActiveTranscript();
+
+            if (session.phase === 'seeking') {
+              const settled = (
+                state === YT.PlayerState.PLAYING &&
+                cur >= preRollSec - 0.5 &&
+                cur < Math.max(startSec + 0.5, preRollSec + 1.5)
+              );
+              const fallback = (
+                Date.now() - session.seekingStartedAt > 4000 &&
+                state === YT.PlayerState.PLAYING &&
+                cur >= preRollSec - 0.5 &&
+                cur <= endSec
+              );
+              if (settled || fallback) {
+                session.phase = 'preroll';
+              } else if (session.msgEl) {
+                session.msgEl.textContent = `シーク待機中...（${cropLabel}・マウスを動画の外へ）`;
+              }
+            }
+
+            if (session.phase === 'preroll') {
+              if (cur >= startSec) {
+                beginClipMediaRecording(session);
+              } else if (session.msgEl) {
+                const remain = Math.max(0, startSec - cur);
+                session.msgEl.textContent = `開始待機 あと ${remain.toFixed(1)}s（${cropLabel}${copiedLabel()}）マウスを動画の外へ`;
+              }
+            }
+
+            if (session.phase === 'recording') {
+              const elapsed = Math.max(0, cur - startSec);
+              const total = Math.max(0.1, endSec - startSec);
+              if (session.msgEl) {
+                session.msgEl.textContent = `● 録画中 ${formatTimestamp(elapsed)} / ${formatTimestamp(total)}（${cur.toFixed(1)}s → ${endSec.toFixed(1)}s）${copiedLabel()}`;
+              }
+              if (cur >= endSec || state === YT.PlayerState.ENDED) {
+                stopClipRecording(false);
+              }
+            }
+          }, 50);
+        } catch (err) {
+          console.error('自動録画の初期化に失敗しました:', err);
+          cleanupClipRecording(session);
+          alert('自動録画の開始に失敗しました。コンソールログを確認してください。');
+        }
+      }
+
+      // 既存の 🎥 ボタン（手動開始・停止＋自動クロップ対応）
       async function toggleScreenRecord(e) {
         if (e) {
           e.preventDefault();
           e.stopPropagation();
         }
 
-        const recordBtn = document.getElementById('screen-record-btn');
+        if (clipSession) {
+          stopClipRecording(false);
+          return;
+        }
 
-        // すでに録画中の場合は停止処理
         if (isRecording) {
           if (mediaRecorder && mediaRecorder.state !== 'inactive') {
             mediaRecorder.stop();
@@ -3018,62 +3508,340 @@
           return;
         }
 
-        // 録画開始処理
         try {
-          // 画面（画面全体・ウィンドウ・タブ）の映像および音声を取得
-          const stream = await navigator.mediaDevices.getDisplayMedia({
-            video: { mediaSource: "screen" },
-            audio: true // 音声も同時にキャプチャ（ユーザーがタブ共有時に「音声も共有」をチェックした場合）
-          });
+          const stream = await captureCurrentTabStream();
+          const videoId = getCurrentVideoIdSafe();
+
+          if (iframeWrapper && iframeWrapper.style.display !== 'none') {
+            await applyRegionCrop(stream, iframeWrapper);
+          }
 
           recordedChunks = [];
-          mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+          const recorder = createWebmMediaRecorder(stream);
+          mediaRecorder = recorder;
 
-          // 録画データが小分けに届くたびに配列に保持
-          mediaRecorder.ondataavailable = (event) => {
-            if (event.data.size > 0) {
+          recorder.ondataavailable = (event) => {
+            if (event.data && event.data.size > 0) {
               recordedChunks.push(event.data);
             }
           };
 
-          // 録画停止時の自動ダウンロード処理
-          mediaRecorder.onstop = () => {
+          recorder.onstop = () => {
             isRecording = false;
+            mediaRecorder = null;
             updateScreenRecordButtonsUI(false);
-
-            // 録画ストリームのトラックを停止（共有中バーを消す）
             stream.getTracks().forEach(track => track.stop());
 
-            // 録画データが存在すれば WebM ファイルとして保存
             if (recordedChunks.length > 0) {
-              const blob = new Blob(recordedChunks, { type: 'video/webm' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `PERSES_record_${new Date().toISOString().slice(0,10)}.webm`;
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              URL.revokeObjectURL(url);
+              const chunks = recordedChunks.slice();
+              recordedChunks = [];
+              downloadWebmBlob(chunks, recorder.mimeType || 'video/webm', buildClipFilename(videoId));
             }
           };
 
-          // ユーザーがブラウザ標準の「共有を停止」ボタンを押した場合のハンドリング
-          stream.getVideoTracks()[0].onended = () => {
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-              mediaRecorder.stop();
-            }
-          };
+          const videoTrack = stream.getVideoTracks()[0];
+          if (videoTrack) {
+            videoTrack.onended = () => {
+              if (recorder && recorder.state !== 'inactive') {
+                recorder.stop();
+              }
+            };
+          }
 
-          // 録画スタート
-          mediaRecorder.start();
+          recorder.start(250);
           isRecording = true;
           updateScreenRecordButtonsUI(true);
-
         } catch (err) {
           console.error('画面録画の開始に失敗しました:', err);
-          // ユーザーが画面共有をキャンセルした場合などはエラーメッセージを出さない
         }
+      }
+
+      let clipRange = { startSec: null, endSec: null };
+      let pendingClipStart = null; // { videoId, index, startSec, endSec }
+
+      function formatTimeForClipInput(seconds) {
+        const safe = Math.max(0, Number(seconds) || 0);
+        const totalTenths = Math.round(safe * 10);
+        const tenths = totalTenths % 10;
+        const totalSec = Math.floor(totalTenths / 10);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const frac = tenths > 0 ? `.${tenths}` : '';
+        if (h > 0) {
+          return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${frac}`;
+        }
+        return `${m}:${String(s).padStart(2, '0')}${frac}`;
+      }
+
+      function getCardsTranslationShareText(startIdx, endIdx) {
+        const from = Math.max(0, Math.min(startIdx, endIdx));
+        const to = Math.min(transcriptData.length - 1, Math.max(startIdx, endIdx));
+        const lines = [];
+        for (let i = from; i <= to; i++) {
+          const item = transcriptData[i];
+          if (!item) continue;
+          const text = (item.translations ? getI18nText(item.translations) : (item.translation || '')).trim();
+          if (text) lines.push(text);
+        }
+        return lines.join('\n');
+      }
+
+      // 設定モーダル内の「この範囲を自動録画」ボタン
+      const clipStartSecInput = document.getElementById('clip-start-sec-input');
+      const clipEndSecInput = document.getElementById('clip-end-sec-input');
+      const clipSetStartNowBtn = document.getElementById('clip-set-start-now-btn');
+      const clipSetEndNowBtn = document.getElementById('clip-set-end-now-btn');
+      const clipRangePreview = document.getElementById('clip-range-preview');
+      const clipRangeStartBtn = document.getElementById('clip-range-start-btn');
+
+      function updateClipRangePreview() {
+        if (!clipRangePreview) return;
+        const { startSec, endSec } = clipRange;
+        if (startSec === null || endSec === null) {
+          clipRangePreview.textContent = '例: 1:05 や 1:02:03、65.5 の形式で入力できます';
+          clipRangePreview.style.color = '#64748b';
+          return;
+        }
+        if (endSec <= startSec) {
+          clipRangePreview.textContent = '※ 終了は開始より後の時間にしてください';
+          clipRangePreview.style.color = '#dc2626';
+          return;
+        }
+        const duration = (endSec - startSec).toFixed(1);
+        clipRangePreview.textContent = `${formatTimeForClipInput(startSec)} → ${formatTimeForClipInput(endSec)}（長さ ${duration} 秒）`;
+        clipRangePreview.style.color = '';
+      }
+
+      function updateClipControlsUI() {
+        const hasStart = clipRange.startSec !== null && Number.isFinite(clipRange.startSec);
+        const hasEnd = clipRange.endSec !== null && Number.isFinite(clipRange.endSec);
+        const isValid = hasStart && hasEnd && clipRange.endSec > clipRange.startSec;
+        const hasAny = hasStart || hasEnd || Boolean(pendingClipStart);
+
+        document.querySelectorAll('#clip-in-btn, [data-seek-action="clip-in-btn"]').forEach(btn => {
+          btn.textContent = hasStart ? `IN ${formatTimestamp(clipRange.startSec)}` : 'IN';
+          btn.classList.toggle('is-set', hasStart);
+          btn.title = hasStart
+            ? `開始点: ${formatTimeForClipInput(clipRange.startSec)}（クリックで現在位置に更新）`
+            : '現在の再生位置を開始点（IN）に設定';
+        });
+
+        document.querySelectorAll('#clip-out-btn, [data-seek-action="clip-out-btn"]').forEach(btn => {
+          btn.textContent = hasEnd ? `OUT ${formatTimestamp(clipRange.endSec)}` : 'OUT';
+          btn.classList.toggle('is-set', hasEnd);
+          btn.classList.toggle('is-invalid', hasStart && hasEnd && !isValid);
+          btn.title = hasEnd
+            ? `終了点: ${formatTimeForClipInput(clipRange.endSec)}（クリックで現在位置に更新）`
+            : '現在の再生位置を終了点（OUT）に設定';
+        });
+
+        document.querySelectorAll('#clip-quick-rec-btn, [data-seek-action="clip-quick-rec-btn"]').forEach(btn => {
+          btn.classList.toggle('is-ready', isValid);
+          btn.title = isValid
+            ? `${formatTimeForClipInput(clipRange.startSec)} → ${formatTimeForClipInput(clipRange.endSec)}（${(clipRange.endSec - clipRange.startSec).toFixed(1)}秒）を自動クロップ録画`
+            : 'IN と OUT を設定すると自動クロップ録画できます';
+        });
+
+        document.querySelectorAll('#clip-clear-btn, [data-seek-action="clip-clear-btn"]').forEach(btn => {
+          btn.hidden = !hasAny;
+        });
+      }
+
+      function syncClipInputsFromState() {
+        if (clipStartSecInput) {
+          clipStartSecInput.value = clipRange.startSec !== null
+            ? formatTimeForClipInput(clipRange.startSec)
+            : '';
+        }
+        if (clipEndSecInput) {
+          clipEndSecInput.value = clipRange.endSec !== null
+            ? formatTimeForClipInput(clipRange.endSec)
+            : '';
+        }
+        updateClipRangePreview();
+        updateClipControlsUI();
+      }
+
+      function ensureClipStartHintEl() {
+        let el = document.getElementById('clip-start-hint');
+        if (el) return el;
+        el = document.createElement('div');
+        el.id = 'clip-start-hint';
+        el.className = 'clip-start-hint';
+        el.hidden = true;
+        el.innerHTML = `
+          <span class="clip-start-hint-text"></span>
+          <button type="button" class="clip-start-hint-cancel">解除</button>
+        `;
+        el.querySelector('.clip-start-hint-cancel').addEventListener('click', (e) => {
+          e.stopPropagation();
+          cancelPendingClipStart();
+        });
+        document.body.appendChild(el);
+        return el;
+      }
+
+      function refreshCardClipButtonsUI() {
+        const currentVideoId = getCurrentVideoIdSafe();
+        const isActiveForCurrent = Boolean(pendingClipStart && pendingClipStart.videoId === currentVideoId);
+
+        transcriptContainer.querySelectorAll('.transcript-card').forEach(card => {
+          const idx = parseInt(card.dataset.index, 10);
+          const isStart = isActiveForCurrent && idx === pendingClipStart.index;
+          card.classList.toggle('is-clip-start-card', isStart);
+
+          const btn = card.querySelector('.card-clip-record-btn');
+          if (!btn) return;
+          btn.classList.toggle('is-clip-start', isStart);
+          const label = btn.querySelector('span');
+          if (label) {
+            label.textContent = isStart ? '始点' : 'CLIP';
+          }
+          btn.title = isStart
+            ? '始点として選択中：もう一度押すとこの1行だけ録画／別の行を押すとそこまでまとめて録画'
+            : (isActiveForCurrent
+              ? 'この行までをまとめて自動クロップ録画'
+              : '1回目で始点、2回目で終点を選んで自動クロップ録画（同じ行2回で1行のみ）');
+        });
+
+        const hint = ensureClipStartHintEl();
+        if (isActiveForCurrent) {
+          hint.querySelector('.clip-start-hint-text').textContent =
+            `始点 ${formatTimeForClipInput(pendingClipStart.startSec)} 選択中 — 終点の行で CLIP を押してください（同じ行で1行録画）`;
+          hint.hidden = false;
+        } else {
+          hint.hidden = true;
+        }
+      }
+
+      function cancelPendingClipStart() {
+        pendingClipStart = null;
+        if (clipRange.endSec === null) {
+          clipRange.startSec = null;
+        }
+        syncClipInputsFromState();
+        refreshCardClipButtonsUI();
+      }
+
+      function resetClipRange() {
+        pendingClipStart = null;
+        clipRange.startSec = null;
+        clipRange.endSec = null;
+        syncClipInputsFromState();
+        refreshCardClipButtonsUI();
+      }
+
+      function setClipInFromPlayer() {
+        if (!player || typeof player.getCurrentTime !== 'function') return;
+        const now = Math.max(0, player.getCurrentTime());
+        pendingClipStart = null;
+        clipRange.startSec = now;
+        // 次の切り抜きに移りやすいよう、古いOUTより後ろにINを置いたらOUTを自動クリア
+        if (clipRange.endSec !== null && clipRange.endSec <= now) {
+          clipRange.endSec = null;
+        }
+        syncClipInputsFromState();
+        refreshCardClipButtonsUI();
+      }
+
+      function setClipOutFromPlayer() {
+        if (!player || typeof player.getCurrentTime !== 'function') return;
+        const now = Math.max(0, player.getCurrentTime());
+        pendingClipStart = null;
+        clipRange.endSec = now;
+        syncClipInputsFromState();
+        refreshCardClipButtonsUI();
+      }
+
+      function startClipFromRange() {
+        if (clipRange.startSec === null || clipRange.endSec === null) {
+          alert('IN と OUT の両方を設定してください（例: 動画で IN → 進めて OUT）。');
+          return;
+        }
+        if (clipRange.endSec <= clipRange.startSec) {
+          alert('OUT（終了）は IN（開始）より後の時間にしてください。');
+          return;
+        }
+        startClipRecording({ startSec: clipRange.startSec, endSec: clipRange.endSec });
+      }
+
+      function handleCardClipClick(card) {
+        const idx = parseInt(card?.dataset.index, 10);
+        if (!Number.isInteger(idx)) return;
+        const { startSec, endSec } = getCardTimeRange(card);
+        const videoId = getCurrentVideoIdSafe();
+
+        // 1回目（または別動画の場合）：始点を記憶
+        if (!pendingClipStart || pendingClipStart.videoId !== videoId) {
+          pendingClipStart = { videoId, index: idx, startSec, endSec };
+          clipRange.startSec = startSec;
+          clipRange.endSec = null;
+          syncClipInputsFromState();
+          refreshCardClipButtonsUI();
+          return;
+        }
+
+        // 2回目：範囲を確定して自動クロップ録画（逆順クリックや同一行2回押しにも対応）
+        const rangeStart = Math.min(pendingClipStart.startSec, startSec);
+        const rangeEnd = Math.max(pendingClipStart.endSec, endSec);
+        const idxFrom = Math.min(pendingClipStart.index, idx);
+        const idxTo = Math.max(pendingClipStart.index, idx);
+        const copyText = getCardsTranslationShareText(idxFrom, idxTo);
+
+        pendingClipStart = null;
+        clipRange.startSec = rangeStart;
+        clipRange.endSec = rangeEnd;
+        syncClipInputsFromState();
+        refreshCardClipButtonsUI();
+
+        startClipRecording({ startSec: rangeStart, endSec: rangeEnd, copyText });
+      }
+
+      // 元バー側のボタンにもクリックイベントを接続（複製バーは handleFrameSeekAction を自動経由）
+      ['clip-in-btn', 'clip-out-btn', 'clip-quick-rec-btn', 'clip-clear-btn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.addEventListener('click', (e) => handleFrameSeekAction(id, e));
+        }
+      });
+
+      // Escape：録画中なら破棄／CLIP始点選択中なら解除
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (clipSession) {
+          stopClipRecording(true);
+          return;
+        }
+        if (pendingClipStart && !recSettingsModal?.classList.contains('open') && !helpModal?.classList.contains('open')) {
+          cancelPendingClipStart();
+        }
+      });
+
+      // モーダル手入力と IN/OUT 状態を双方向同期
+      function syncClipStateFromModalInputs() {
+        clipRange.startSec = parseTimeParam(clipStartSecInput?.value);
+        clipRange.endSec = parseTimeParam(clipEndSecInput?.value);
+        updateClipRangePreview();
+        updateClipControlsUI();
+      }
+
+      [clipStartSecInput, clipEndSecInput].forEach(el => {
+        if (el) el.addEventListener('input', syncClipStateFromModalInputs);
+      });
+
+      if (clipSetStartNowBtn) clipSetStartNowBtn.addEventListener('click', setClipInFromPlayer);
+      if (clipSetEndNowBtn) clipSetEndNowBtn.addEventListener('click', setClipOutFromPlayer);
+
+      if (clipRangeStartBtn) {
+        clipRangeStartBtn.addEventListener('click', () => {
+          syncClipStateFromModalInputs();
+          if (clipRange.startSec === null || clipRange.endSec === null) {
+            alert('開始・終了は 1:05 / 1:02:03 / 65.5 のような形式で入力してください。');
+            return;
+          }
+          startClipFromRange();
+        });
       }
 
 
@@ -3333,6 +4101,7 @@
       });
 
       window.addEventListener('DOMContentLoaded', () => {
+        syncOwnerFlag();
         init();
         
         // 初期化（通常画面スタートなのでデフォルト「字幕なし」を適用）
