@@ -1032,7 +1032,7 @@
         seekPrev10Btn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (player && typeof player.getCurrentTime === 'function') {
-            player.pauseVideo(); // 微調整時は一時停止
+            //player.pauseVideo(); // 微調整時は一時停止
             const cur = player.getCurrentTime();
             player.seekTo(Math.max(0, cur - 10), true);
           }
@@ -1044,7 +1044,7 @@
         seekNext10Btn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (player && typeof player.getCurrentTime === 'function') {
-            player.pauseVideo(); // 微調整時は一時停止
+            //player.pauseVideo(); // 微調整時は一時停止
             const cur = player.getCurrentTime();
             player.seekTo(cur + 10, true);
           }
