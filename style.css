@@ -1842,3 +1842,87 @@ body.dark-mode .brand-logo .logo-sub {
     border-top: 1px solid rgba(128, 128, 128, 0.2);
     flex-shrink: 0;
   }
+
+  /* ===== 複製シーク操作バー（デフォルト非表示） ===== */
+
+/* 共通：元の .frame-seek-controls の sticky / float を打ち消す */
+.frame-seek-clone {
+  position: static;
+  top: auto;
+  float: none;
+  z-index: auto;
+}
+
+/* 1. 動画のすぐ下（左寄せ） */
+.seek-controls-slot--below-video {
+  display: none;
+}
+
+body.show-seek-below-video:not(.mode-fullscreen) .seek-controls-slot--below-video {
+  display: block;
+  margin: 8px 0 0;
+}
+
+.frame-seek-clone--below-video {
+  display: flex;
+  flex-wrap: wrap;             /* 1行横スクロールにする場合は nowrap + overflow-x: auto */
+  justify-content: flex-start; /* 左寄せ */
+  gap: 4px;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  body.show-seek-below-video:not(.mode-fullscreen) .seek-controls-slot--below-video {
+    padding: 0 12px; /* ヘッダー・字幕エリアと左端を揃える */
+  }
+}
+
+/* 2. スマホ用の独立固定バー（sp-floating-footer とは完全に別要素） */
+.seek-controls-slot--sp-fixed {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body.show-seek-sp-footer:not(.mode-fullscreen) .seek-controls-slot--sp-fixed {
+    --sp-footer-offset: 76px; /* menu.css の下部メニュー高さ＋余白に合わせて調整 */
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--sp-footer-offset) + env(safe-area-inset-bottom, 0px));
+    z-index: 90; /* モーダル(9999)より下で干渉を防止 */
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid rgba(128, 128, 128, 0.22);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(6px);
+  }
+
+  body.dark-mode.show-seek-sp-footer:not(.mode-fullscreen) .seek-controls-slot--sp-fixed {
+    background: rgba(30, 30, 30, 0.96);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  body.dark-mode .frame-seek-clone--sp-fixed,
+  .frame-seek-clone--sp-fixed {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 6px 10px;
+    margin: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .frame-seek-clone--sp-fixed > button {
+    flex-shrink: 0;
+  }
+
+  /* インライン padding を上書きし、最下部要素が固定バーに隠れないようにする */
+  body.show-seek-sp-footer:not(.mode-fullscreen) .site-footer {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

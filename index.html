@@ -351,7 +351,9 @@
                 <span data-i18n="watchOnYoutube">🎬 YouTubeで見る</span>
               </a>
             </div>
+            <div id="seek-controls-below-video" class="seek-controls-slot seek-controls-slot--below-video"></div>
           </div>
+
 
           <div id="transcript-section" class="transcript-section">
             <div id="transcript-container" class="transcript-list">
@@ -458,8 +460,26 @@
             <h3 class="settings-section-title">字幕カードの操作ボタン</h3>
             <div class="settings-section-items">
               <label class="rec-checkbox-row" for="rec-show-card-actions-input">
-                <input type="checkbox" id="rec-show-card-actions-input" checked>
+                <input type="checkbox" id="rec-show-card-actions-input">
                 <span>「URLコピー」「REC」ボタンを表示する</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- ▼ セクション3：操作ボタンの追加表示 -->
+          <section class="settings-section">
+            <h3 class="settings-section-title">操作ボタンの追加表示</h3>
+            <p class="rec-settings-note">
+              動画の上にある再生・シーク操作バーと同じボタンを、押しやすい位置に複製できます（初期設定はオフ）。
+            </p>
+            <div class="settings-section-items">
+              <label class="rec-checkbox-row" for="rec-show-seek-below-video-input">
+                <input type="checkbox" id="rec-show-seek-below-video-input">
+                <span>動画のすぐ下に表示する</span>
+              </label>
+              <label class="rec-checkbox-row" for="rec-show-seek-sp-footer-input">
+                <input type="checkbox" id="rec-show-seek-sp-footer-input">
+                <span>画面下部に固定バーとして表示する（スマホのみ）</span>
               </label>
             </div>
           </section>
@@ -476,7 +496,8 @@
       </div>
     </div>
 
-    </div>
+    <!-- ▼ 追加：スマホ用・独立固定シークバー（menu.js のメニューとは別要素） -->
+    <div id="seek-controls-sp-fixed" class="seek-controls-slot seek-controls-slot--sp-fixed"></div>
 
     <script src="https://www.youtube.com/iframe_api"></script>
 
@@ -552,12 +573,14 @@
       const REC_SETTINGS_STORAGE_KEY = 'rec_subtitle_settings';
 
       const DEFAULT_REC_SETTINGS = {
-        sizeIndex: 3,          // 'size-medium'
-        styleIndex: 0,         // 'style-default'
-        align: 'align-center', // 'align-center' | 'align-left'
-        displayMode: 'trans',  // 'trans' | 'phonetic'
-        leadSeconds: 10,       // YouTube操作画面が消えるまでの予備秒数
-        showCardActions: false  // 字幕カード下の操作ボタン表示
+        sizeIndex: 3,              // 'size-medium'
+        styleIndex: 0,             // 'style-default'
+        align: 'align-center',     // 'align-center' | 'align-left'
+        displayMode: 'trans',      // 'trans' | 'phonetic'
+        leadSeconds: 10,           // YouTube操作画面が消えるまでの予備秒数
+        showCardActions: false,    // 字幕カード下の操作ボタン表示
+        showSeekBelowVideo: false, // 動画の下にシークバーを複製表示
+        showSeekInSpFooter: false  // スマホ下部メニューにシークバーを複製表示
       };
             let recSubtitleSettings = { ...DEFAULT_REC_SETTINGS };
             let isRecordModeActive = false;
@@ -2113,9 +2136,6 @@
               <!-- 単語詳細のインライン表示エリア -->
               <div class="word-detail-box"></div>
 
-              <!-- 単語詳細のインライン表示エリア -->
-              <div class="word-detail-box"></div>
-
               <!-- 行ごとの操作ボタン -->
               <div class="transcript-card-actions">
                 <button type="button" class="transcript-action-btn card-copy-url-btn" data-video-id="${escapedVideoId}" title="この時間のURLをコピー" aria-label="この時間のURLをコピー">
@@ -2401,12 +2421,139 @@
           align: data.align === 'align-left' ? 'align-left' : 'align-center',
           displayMode: data.displayMode === 'phonetic' ? 'phonetic' : 'trans',
           leadSeconds: Number.isInteger(parsedLead) ? Math.min(60, Math.max(0, parsedLead)) : DEFAULT_REC_SETTINGS.leadSeconds,
-          showCardActions: data.showCardActions !== false
+          showCardActions: data.showCardActions === true,
+          showSeekBelowVideo: data.showSeekBelowVideo === true,
+          showSeekInSpFooter: data.showSeekInSpFooter === true
         };
       }
 
       function applyCardActionsVisibility() {
         document.body.classList.toggle('hide-card-actions', !recSubtitleSettings.showCardActions);
+      }
+
+      function updateScreenRecordButtonsUI(recording) {
+        const buttons = document.querySelectorAll('#screen-record-btn, [data-seek-action="screen-record-btn"]');
+        buttons.forEach(btn => {
+          btn.style.color = recording ? '#ff4d4f' : '';
+          btn.classList.toggle('recording', recording);
+        });
+      }
+
+      function handleFrameSeekAction(actionId, e) {
+        if (e) e.stopPropagation();
+
+        if (actionId === 'random-play-btn') {
+          playRandomVideo();
+          return;
+        }
+        if (actionId === 'screen-record-btn') {
+          toggleScreenRecord(e);
+          return;
+        }
+
+        if (!player) return;
+
+        if (actionId === 'seek-play-pause-btn') {
+          if (typeof player.getPlayerState === 'function') {
+            const state = player.getPlayerState();
+            if (state === YT.PlayerState.PLAYING) {
+              player.pauseVideo();
+            } else {
+              player.playVideo();
+            }
+          }
+          return;
+        }
+
+        if (typeof player.getCurrentTime !== 'function') return;
+        const cur = player.getCurrentTime();
+
+        switch (actionId) {
+          case 'seek-prev10m-btn':
+            player.seekTo(Math.max(0, cur - 600), true);
+            break;
+          case 'seek-prev1m-btn':
+            player.seekTo(Math.max(0, cur - 60), true);
+            break;
+          case 'seek-prev10-btn':
+            //player.pauseVideo();
+            player.seekTo(Math.max(0, cur - 10), true);
+            break;
+          case 'seek-prev-btn':
+            player.pauseVideo();
+            player.seekTo(Math.max(0, cur - 0.05), true);
+            break;
+          case 'seek-next-btn':
+            player.pauseVideo();
+            player.seekTo(cur + 0.05, true);
+            break;
+          case 'seek-next10-btn':
+            //player.pauseVideo();
+            player.seekTo(cur + 10, true);
+            break;
+          case 'seek-next1m-btn':
+            player.seekTo(cur + 60, true);
+            break;
+          case 'seek-next10m-btn':
+            player.seekTo(cur + 600, true);
+            break;
+        }
+      }
+
+      function createFrameSeekClone(extraClass) {
+        const original = document.querySelector('.frame-seek-controls:not(.frame-seek-clone)');
+        if (!original) return null;
+
+        const clone = original.cloneNode(true);
+        clone.classList.add('frame-seek-clone', extraClass);
+
+        clone.querySelectorAll('button').forEach(btn => {
+          const origId = btn.id;
+          if (origId) {
+            btn.dataset.seekAction = origId;
+            btn.removeAttribute('id'); // id重複を防止
+          }
+          btn.removeAttribute('onclick'); // インラインonclickを外して共通ハンドラに統一
+          btn.addEventListener('click', (e) => {
+            handleFrameSeekAction(btn.dataset.seekAction, e);
+          });
+        });
+
+        return clone;
+      }
+
+      function mountSeekControlsBelowVideo() {
+        const slot = document.getElementById('seek-controls-below-video');
+        if (!slot || slot.querySelector('.frame-seek-clone--below-video')) return;
+        const clone = createFrameSeekClone('frame-seek-clone--below-video');
+        if (clone) {
+          slot.appendChild(clone);
+          if (isRecording) updateScreenRecordButtonsUI(true);
+        }
+      }
+
+      function mountSeekControlsSpFixed() {
+        const slot = document.getElementById('seek-controls-sp-fixed');
+        if (!slot || slot.querySelector('.frame-seek-clone--sp-fixed')) return;
+
+        const clone = createFrameSeekClone('frame-seek-clone--sp-fixed');
+        if (clone) {
+          slot.appendChild(clone);
+          if (isRecording) updateScreenRecordButtonsUI(true);
+        }
+      }
+
+      function initClonedSeekControls() {
+        mountSeekControlsBelowVideo();
+        mountSeekControlsSpFixed();
+      }
+
+      function applyExtraSeekControlsVisibility() {
+        document.body.classList.toggle('show-seek-below-video', recSubtitleSettings.showSeekBelowVideo === true);
+        document.body.classList.toggle('show-seek-sp-footer', recSubtitleSettings.showSeekInSpFooter === true);
+
+        if (recSubtitleSettings.showSeekBelowVideo) mountSeekControlsBelowVideo();
+        if (recSubtitleSettings.showSeekInSpFooter) mountSeekControlsSpFixed();
       }
 
             function loadRecSubtitleSettings() {
@@ -2722,10 +2869,7 @@
           // 録画停止時の自動ダウンロード処理
           mediaRecorder.onstop = () => {
             isRecording = false;
-            if (recordBtn) {
-              recordBtn.style.color = '';
-              recordBtn.classList.remove('recording');
-            }
+            updateScreenRecordButtonsUI(false);
 
             // 録画ストリームのトラックを停止（共有中バーを消す）
             stream.getTracks().forEach(track => track.stop());
@@ -2754,12 +2898,7 @@
           // 録画スタート
           mediaRecorder.start();
           isRecording = true;
-
-          // ボタンの見た目を録画中状態にする（アイコンの色を赤に変更など）
-          if (recordBtn) {
-            recordBtn.style.color = '#ff4d4f';
-            recordBtn.classList.add('recording');
-          }
+          updateScreenRecordButtonsUI(true);
 
         } catch (err) {
           console.error('画面録画の開始に失敗しました:', err);
@@ -2882,6 +3021,8 @@
             }
 
             const recShowCardActionsInput = document.getElementById('rec-show-card-actions-input');
+            const recShowSeekBelowVideoInput = document.getElementById('rec-show-seek-below-video-input');
+            const recShowSeekSpFooterInput = document.getElementById('rec-show-seek-sp-footer-input');
 
             function readRecSettingsFromForm() {
               return normalizeRecSettings({
@@ -2890,7 +3031,9 @@
                 align: recAlignSelect ? recAlignSelect.value : DEFAULT_REC_SETTINGS.align,
                 displayMode: recModeSelect ? recModeSelect.value : DEFAULT_REC_SETTINGS.displayMode,
                 leadSeconds: recLeadSecInput ? recLeadSecInput.value : DEFAULT_REC_SETTINGS.leadSeconds,
-                showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : DEFAULT_REC_SETTINGS.showCardActions
+                showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : DEFAULT_REC_SETTINGS.showCardActions,
+                showSeekBelowVideo: recShowSeekBelowVideoInput ? recShowSeekBelowVideoInput.checked : DEFAULT_REC_SETTINGS.showSeekBelowVideo,
+                showSeekInSpFooter: recShowSeekSpFooterInput ? recShowSeekSpFooterInput.checked : DEFAULT_REC_SETTINGS.showSeekInSpFooter
               });
             }
 
@@ -2900,7 +3043,9 @@
               if (recAlignSelect) recAlignSelect.value = settings.align;
               if (recModeSelect) recModeSelect.value = settings.displayMode;
               if (recLeadSecInput) recLeadSecInput.value = String(settings.leadSeconds);
-              if (recShowCardActionsInput) recShowCardActionsInput.checked = settings.showCardActions !== false;
+              if (recShowCardActionsInput) recShowCardActionsInput.checked = settings.showCardActions === true;
+              if (recShowSeekBelowVideoInput) recShowSeekBelowVideoInput.checked = settings.showSeekBelowVideo === true;
+              if (recShowSeekSpFooterInput) recShowSeekSpFooterInput.checked = settings.showSeekInSpFooter === true;
               updateRecPreview(settings);
             }
 
@@ -2956,7 +3101,9 @@
                   align: overlaySubtitleBox.classList.contains('align-left') ? 'align-left' : 'align-center',
                   displayMode: subtitleDisplayMode,
                   leadSeconds: recLeadSecInput ? recLeadSecInput.value : recSubtitleSettings.leadSeconds,
-                  showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : recSubtitleSettings.showCardActions
+                  showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : recSubtitleSettings.showCardActions,
+                  showSeekBelowVideo: recShowSeekBelowVideoInput ? recShowSeekBelowVideoInput.checked : recSubtitleSettings.showSeekBelowVideo,
+                  showSeekInSpFooter: recShowSeekSpFooterInput ? recShowSeekSpFooterInput.checked : recSubtitleSettings.showSeekInSpFooter
                 });
                 syncRecSettingsForm(copied);
               });
@@ -2973,6 +3120,7 @@
                 recSubtitleSettings = readRecSettingsFromForm();
                 saveRecSubtitleSettings();
                 applyCardActionsVisibility();
+                applyExtraSeekControlsVisibility();
                 if (isRecordModeActive) {
                   applySubtitleSettings();
                   if (activeIndex !== -1) applyActiveTranscript(activeIndex);
@@ -3009,6 +3157,9 @@
         
         // 初期化（通常画面スタートなのでデフォルト「字幕なし」を適用）
         updateSubtitleVisibility(true);
+
+        initClonedSeekControls();
+        applyExtraSeekControlsVisibility();
         
         window.focus();
         document.body.focus();
