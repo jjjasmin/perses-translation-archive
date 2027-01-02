@@ -224,6 +224,10 @@
               </svg>
             </button>
 
+            <button type="button" class="pink-btn" id="screen-record-btn" onclick="toggleScreenRecord(event)" title="画面録画を開始/停止">
+              🎥
+            </button>
+
           <!-- ★ コマ送り・微調整フローティングボタン群 -->
           <div class="frame-seek-controls">
             <!-- ★ ランダム再生ボタン -->
@@ -311,10 +315,6 @@
                 <path d="M21 3v5h-5"/>
                 <text x="12" y="15" font-size="7" font-weight="bold" text-anchor="middle" fill="currentColor" stroke="none">10m</text>
               </svg>
-            </button>
-
-            <button type="button" class="pink-btn" id="screen-record-btn" onclick="toggleScreenRecord(event)" title="画面録画を開始/停止">
-              🎥
             </button>
           </div>
         </div>
@@ -408,11 +408,12 @@
         </div>
 
         <div class="help-modal-body rec-settings-body">
+          
           <!-- ▼ セクション1：録画用字幕の設定 -->
           <section class="settings-section">
             <h3 class="settings-section-title">録画用字幕の設定</h3>
             <p class="rec-settings-note">
-              字幕カードの「REC」ボタンから最大化したときだけ適用されます。通常視聴用の設定とは別でブラウザに保存されます。
+              字幕カードの「REC」ボタンから最大化したときだけ適用されます。
             </p>
 
             <div id="rec-preview-stage" class="rec-preview-stage">
@@ -452,17 +453,7 @@
                   <span>秒前から再生</span>
                 </div>
               </div>
-            </div>
-          </section>
-
-          <!-- ▼ セクション2：字幕カードの操作ボタン -->
-          <section class="settings-section">
-            <h3 class="settings-section-title">字幕カードの操作ボタン</h3>
-            <div class="settings-section-items">
-              <label class="rec-checkbox-row" for="rec-show-card-actions-input">
-                <input type="checkbox" id="rec-show-card-actions-input">
-                <span>「URLコピー」「REC」ボタンを表示する</span>
-              </label>
+              <button type="button" id="rec-copy-normal-btn" class="rec-btn rec-btn-sub">通常設定を取り込む</button>
             </div>
           </section>
 
@@ -480,6 +471,21 @@
               <label class="rec-checkbox-row" for="rec-show-seek-sp-footer-input">
                 <input type="checkbox" id="rec-show-seek-sp-footer-input">
                 <span>画面下部に固定バーとして表示する（スマホのみ）</span>
+              </label>
+              <label class="rec-field" for="rec-seek-sp-offset-input">
+                <span>固定バーの下からの高さ（px・スマホのみ／初期値: 100）</span>
+                <input type="number" id="rec-seek-sp-offset-input" min="0" max="300" step="1" value="100">
+              </label>
+            </div>
+          </section>
+
+          <!-- ▼ セクション2：字幕カードの操作ボタン -->
+          <section class="settings-section">
+            <h3 class="settings-section-title">字幕カードの操作ボタン</h3>
+            <div class="settings-section-items">
+              <label class="rec-checkbox-row" for="rec-show-card-actions-input">
+                <input type="checkbox" id="rec-show-card-actions-input">
+                <span>「URLコピー」「Xシェア」「REC」ボタンを表示する</span>
               </label>
             </div>
           </section>
@@ -504,7 +510,7 @@
 
         <!-- スクロール外の下部固定フッター -->
         <div class="rec-modal-actions">
-          <button type="button" id="rec-copy-normal-btn" class="rec-btn rec-btn-sub">通常設定を取り込む</button>
+          
           <button type="button" id="rec-reset-btn" class="rec-btn rec-btn-sub">初期値に戻す</button>
           <button type="button" id="rec-save-btn" class="rec-btn rec-btn-primary">保存する</button>
         </div>
@@ -596,7 +602,8 @@
         showCardActions: false,    // 字幕カード下の操作ボタン表示
         showSeekBelowVideo: false, // 動画の下にシークバーを複製表示
         showSeekInSpFooter: false, // スマホ下部メニューにシークバーを複製表示
-        activeCardPosition: 1      // 再生中字幕カードの表示位置（1 / 2 / 3 番目）
+        activeCardPosition: 1,     // 再生中字幕カードの表示位置（1 / 2 / 3 番目）
+        seekSpBottomOffset: 100    // スマホ固定バーの下端オフセット（px）
       };
             let recSubtitleSettings = { ...DEFAULT_REC_SETTINGS };
             let isRecordModeActive = false;
@@ -2493,6 +2500,7 @@
         const parsedStyle = parseInt(data.styleIndex, 10);
         const parsedLead = parseInt(data.leadSeconds, 10);
         const parsedCardPos = parseInt(data.activeCardPosition, 10);
+        const parsedOffset = parseInt(data.seekSpBottomOffset, 10);
         return {
           sizeIndex: (Number.isInteger(parsedSize) && parsedSize >= 0 && parsedSize < sizeClasses.length)
             ? parsedSize
@@ -2508,7 +2516,10 @@
           showSeekInSpFooter: data.showSeekInSpFooter === true,
           activeCardPosition: [1, 2, 3].includes(parsedCardPos)
             ? parsedCardPos
-            : DEFAULT_REC_SETTINGS.activeCardPosition
+            : DEFAULT_REC_SETTINGS.activeCardPosition,
+          seekSpBottomOffset: Number.isInteger(parsedOffset)
+            ? Math.min(300, Math.max(0, parsedOffset))
+            : DEFAULT_REC_SETTINGS.seekSpBottomOffset
         };
       }
 
@@ -2617,15 +2628,83 @@
         }
       }
 
+      const SEEK_SP_MINIMIZED_KEY = 'seek_sp_minimized';
+
+      function setSeekSpMinimized(minimized) {
+        const slot = document.getElementById('seek-controls-sp-fixed');
+        if (!slot) return;
+
+        slot.classList.toggle('is-minimized', minimized);
+
+        const minBtn = slot.querySelector('.seek-minimize-btn');
+        const restoreBtn = slot.querySelector('.seek-restore-fab');
+        if (minBtn) minBtn.setAttribute('aria-expanded', String(!minimized));
+        if (restoreBtn) restoreBtn.setAttribute('aria-expanded', String(!minimized));
+
+        try {
+          localStorage.setItem(SEEK_SP_MINIMIZED_KEY, minimized ? '1' : '0');
+        } catch (e) {
+          console.warn('最小化状態の保存に失敗しました:', e);
+        }
+      }
+
       function mountSeekControlsSpFixed() {
         const slot = document.getElementById('seek-controls-sp-fixed');
         if (!slot || slot.querySelector('.frame-seek-clone--sp-fixed')) return;
 
         const clone = createFrameSeekClone('frame-seek-clone--sp-fixed');
-        if (clone) {
-          slot.appendChild(clone);
-          if (isRecording) updateScreenRecordButtonsUI(true);
-        }
+        if (!clone) return;
+
+        // 展開時ラッパー（左：横スクロール操作バー／右：固定の最小化ボタン）
+        const inner = document.createElement('div');
+        inner.className = 'seek-bar-inner';
+
+        const minimizeBtn = document.createElement('button');
+        minimizeBtn.type = 'button';
+        minimizeBtn.className = 'seek-minimize-btn';
+        minimizeBtn.title = '最小化して右下に収納';
+        minimizeBtn.setAttribute('aria-label', '操作バーを最小化');
+        minimizeBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        `;
+        minimizeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setSeekSpMinimized(true);
+        });
+
+        inner.appendChild(clone);
+        inner.appendChild(minimizeBtn);
+
+        // 最小化時に右下へ常駐する復帰ボタン
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'seek-restore-fab';
+        restoreBtn.title = '再生・シーク操作バーを表示';
+        restoreBtn.setAttribute('aria-label', '再生・シーク操作バーを表示');
+        restoreBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 19 22 12 13 5 13 19"></polygon>
+            <polygon points="2 19 11 12 2 5 2 19"></polygon>
+          </svg>
+        `;
+        restoreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setSeekSpMinimized(false);
+        });
+
+        slot.appendChild(inner);
+        slot.appendChild(restoreBtn);
+
+        // 前回の最小化状態を復元（未保存なら展開状態）
+        let isMin = false;
+        try {
+          isMin = localStorage.getItem(SEEK_SP_MINIMIZED_KEY) === '1';
+        } catch (e) {}
+        setSeekSpMinimized(isMin);
+
+        if (isRecording) updateScreenRecordButtonsUI(true);
       }
 
       function initClonedSeekControls() {
@@ -2636,6 +2715,11 @@
       function applyExtraSeekControlsVisibility() {
         document.body.classList.toggle('show-seek-below-video', recSubtitleSettings.showSeekBelowVideo === true);
         document.body.classList.toggle('show-seek-sp-footer', recSubtitleSettings.showSeekInSpFooter === true);
+
+        const offsetPx = Number.isInteger(recSubtitleSettings.seekSpBottomOffset)
+          ? Math.min(300, Math.max(0, recSubtitleSettings.seekSpBottomOffset))
+          : DEFAULT_REC_SETTINGS.seekSpBottomOffset;
+        document.body.style.setProperty('--sp-footer-offset', `${offsetPx}px`);
 
         if (recSubtitleSettings.showSeekBelowVideo) mountSeekControlsBelowVideo();
         if (recSubtitleSettings.showSeekInSpFooter) mountSeekControlsSpFixed();
@@ -3109,6 +3193,7 @@
             const recShowSeekBelowVideoInput = document.getElementById('rec-show-seek-below-video-input');
             const recShowSeekSpFooterInput = document.getElementById('rec-show-seek-sp-footer-input');
             const recActiveCardPosSelect = document.getElementById('rec-active-card-pos-select');
+            const recSeekSpOffsetInput = document.getElementById('rec-seek-sp-offset-input');
 
             function readRecSettingsFromForm() {
               return normalizeRecSettings({
@@ -3120,7 +3205,8 @@
                 showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : DEFAULT_REC_SETTINGS.showCardActions,
                 showSeekBelowVideo: recShowSeekBelowVideoInput ? recShowSeekBelowVideoInput.checked : DEFAULT_REC_SETTINGS.showSeekBelowVideo,
                 showSeekInSpFooter: recShowSeekSpFooterInput ? recShowSeekSpFooterInput.checked : DEFAULT_REC_SETTINGS.showSeekInSpFooter,
-                activeCardPosition: recActiveCardPosSelect ? recActiveCardPosSelect.value : DEFAULT_REC_SETTINGS.activeCardPosition
+                activeCardPosition: recActiveCardPosSelect ? recActiveCardPosSelect.value : DEFAULT_REC_SETTINGS.activeCardPosition,
+                seekSpBottomOffset: recSeekSpOffsetInput ? recSeekSpOffsetInput.value : DEFAULT_REC_SETTINGS.seekSpBottomOffset
               });
             }
 
@@ -3134,6 +3220,7 @@
               if (recShowSeekBelowVideoInput) recShowSeekBelowVideoInput.checked = settings.showSeekBelowVideo === true;
               if (recShowSeekSpFooterInput) recShowSeekSpFooterInput.checked = settings.showSeekInSpFooter === true;
               if (recActiveCardPosSelect) recActiveCardPosSelect.value = String(settings.activeCardPosition);
+              if (recSeekSpOffsetInput) recSeekSpOffsetInput.value = String(settings.seekSpBottomOffset);
               updateRecPreview(settings);
             }
 
@@ -3192,7 +3279,8 @@
                   showCardActions: recShowCardActionsInput ? recShowCardActionsInput.checked : recSubtitleSettings.showCardActions,
                   showSeekBelowVideo: recShowSeekBelowVideoInput ? recShowSeekBelowVideoInput.checked : recSubtitleSettings.showSeekBelowVideo,
                   showSeekInSpFooter: recShowSeekSpFooterInput ? recShowSeekSpFooterInput.checked : recSubtitleSettings.showSeekInSpFooter,
-                  activeCardPosition: recActiveCardPosSelect ? recActiveCardPosSelect.value : recSubtitleSettings.activeCardPosition
+                  activeCardPosition: recActiveCardPosSelect ? recActiveCardPosSelect.value : recSubtitleSettings.activeCardPosition,
+                  seekSpBottomOffset: recSeekSpOffsetInput ? recSeekSpOffsetInput.value : recSubtitleSettings.seekSpBottomOffset
                 });
                 syncRecSettingsForm(copied);
               });

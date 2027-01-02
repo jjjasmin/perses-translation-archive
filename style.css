@@ -195,7 +195,7 @@
 
     .layout-buttons {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap; /* 追加: 子要素の折り返しを許可 */
     }
 
@@ -1280,7 +1280,7 @@ body.dark-mode .search-clear-btn:hover {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          padding: 5px;
+          padding: 6px;
           cursor: pointer;
         }
 
@@ -1892,39 +1892,62 @@ body.show-seek-below-video:not(.mode-fullscreen) .seek-controls-slot--below-vide
   }
 }
 
-/* 2. スマホ用の独立固定バー（sp-floating-footer とは完全に別要素） */
+/* 2. スマホ用の独立固定バー（sp-floating-footer とは別要素・最小化対応） */
 .seek-controls-slot--sp-fixed {
   display: none;
 }
 
 @media (max-width: 768px) {
   body.show-seek-sp-footer:not(.mode-fullscreen) .seek-controls-slot--sp-fixed {
-    --sp-footer-offset: 76px; /* menu.css の下部メニュー高さ＋余白に合わせて調整 */
     display: block;
     position: fixed;
+    bottom: calc(var(--sp-footer-offset, 100px) + env(safe-area-inset-bottom, 0px));
+    z-index: 90; /* モーダル(9999)・タグ候補(200)より下 */
+  }
+
+  /* 展開時のみ全幅バーの見た目にする */
+  body.show-seek-sp-footer:not(.mode-fullscreen) .seek-controls-slot--sp-fixed:not(.is-minimized) {
     left: 0;
     right: 0;
-    bottom: calc(var(--sp-footer-offset) + env(safe-area-inset-bottom, 0px));
-    z-index: 90; /* モーダル(9999)より下で干渉を防止 */
     background: rgba(255, 255, 255, 0.96);
     border-top: 1px solid rgba(128, 128, 128, 0.22);
     border-bottom: 1px solid rgba(128, 128, 128, 0.22);
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
     backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
 
-  body.dark-mode.show-seek-sp-footer:not(.mode-fullscreen) .seek-controls-slot--sp-fixed {
+  body.dark-mode.show-seek-sp-footer:not(.mode-fullscreen) .seek-controls-slot--sp-fixed:not(.is-minimized) {
     background: rgba(30, 30, 30, 0.96);
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 最小化時は右下のみに配置（背面のタップを阻害しない） */
+  body.show-seek-sp-footer:not(.mode-fullscreen) .seek-controls-slot--sp-fixed.is-minimized {
+    left: auto;
+    right: 12px;
+  }
+
+  .seek-bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .seek-controls-slot--sp-fixed.is-minimized .seek-bar-inner {
+    display: none;
   }
 
   body.dark-mode .frame-seek-clone--sp-fixed,
   .frame-seek-clone--sp-fixed {
     display: flex;
+    flex: 1;
+    min-width: 0; /* 横スクロールを確実に効かせる */
     flex-wrap: nowrap;
     justify-content: flex-start;
     gap: 4px;
-    padding: 6px 10px;
+    padding: 0;
     margin: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -1936,8 +1959,60 @@ body.show-seek-below-video:not(.mode-fullscreen) .seek-controls-slot--below-vide
     flex-shrink: 0;
   }
 
-  /* インライン padding を上書きし、最下部要素が固定バーに隠れないようにする */
+  /* 右端の最小化ボタン（スクロールしない） */
+  .seek-minimize-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .seek-minimize-btn:active {
+    transform: scale(0.95);
+  }
+
+  body.dark-mode .seek-minimize-btn {
+    background: #2b303a;
+    border-color: #454c5a;
+    color: #e2e8f0;
+  }
+
+  /* 最小化時に右下へ常駐する復帰ボタン */
+  .seek-restore-fab {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
+    background: #3B82F6;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+
+  .seek-restore-fab:active {
+    transform: scale(0.94);
+  }
+
+  body.dark-mode .seek-restore-fab {
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .seek-controls-slot--sp-fixed.is-minimized .seek-restore-fab {
+    display: inline-flex;
+  }
+
+  /* 最下部要素が固定バーに隠れないように余白を確保 */
   body.show-seek-sp-footer:not(.mode-fullscreen) .site-footer {
-    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(var(--sp-footer-offset, 100px) + 56px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
